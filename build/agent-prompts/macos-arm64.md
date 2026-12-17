@@ -25,7 +25,7 @@ Clone `https://github.com/qodeca/erfana-electron` to `~/src/erfana-electron` (a 
 
 ## 2. Prerequisites
 Check each item of BUILD.md § 3 "macOS arm64" and record the versions you find. Specifically:
-- Xcode with the macOS 27.2 SDK or newer (`xcodebuild -version`, `xcode-select -p`); licence accepted; Metal toolchain (`xcrun -f metal`); Rosetta 2. Installing or selecting Xcode, accepting its licence and installing Rosetta need the owner (**admin**).
+- Xcode with the macOS 27.2 SDK or newer (`xcodebuild -version`, `xcode-select -p`); licence accepted; Metal toolchain (`xcrun -f metal`); Rosetta 2 is optional (only if a step asks). Installing or selecting Xcode and accepting its licence need the owner (**admin**).
 - Node.js ≥ 22.18, Python 3.9+, git, curl, zip, `gh`, `minisign` (`brew install gh minisign node` if missing).
 Missing user-level tools: install them. Anything marked **admin** in BUILD.md: ask the owner, wait, then re-check.
 

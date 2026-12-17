@@ -60,7 +60,7 @@ Versions are what Electron 46 / Chromium 160.0.8195.20 require. Items marked **a
 | macOS | 12 or newer; in practice the macOS that runs the Xcode below |
 | Xcode (**admin**: install from the App Store or developer.apple.com, licence) | Xcode with the macOS 27.2 SDK or newer (proven: Xcode 27.3). `sudo xcode-select -s /Applications/Xcode.app`, `sudo xcodebuild -license accept`. build-tools downloads the exact SDK Electron pins by itself |
 | Metal toolchain | `xcodebuild -downloadComponent MetalToolchain` |
-| Rosetta 2 (**admin**) | `softwareupdate --install-rosetta --agree-to-license` |
+| Rosetta 2 (**admin**, optional) | Not needed for the arm64 build so far (this Mac built without it); install only if a step asks: `softwareupdate --install-rosetta --agree-to-license` |
 | Node.js | 22.18 or newer (24 LTS is fine) |
 | Python | 3.9+ (`python3`); system or Homebrew |
 | git, curl, zip | Xcode command line tools |

@@ -320,7 +320,7 @@ verify_upload() { # sizes from the API, sha256 of a fresh download, signature
 }
 
 write_report() { # a draft for the agent's REPORT block
-  local tag; tag="$(tag_name 2>/dev/null || echo unknown)"
+  local tag=unknown; electron_version >/dev/null && tag="$(tag_name)"
   local r="$LOGDIR/REPORT-draft.md"
   {
     echo "PLATFORM: $PLAT-$ARCH"; echo "TAG: $tag"; echo "ELECTRON_REF: $REF"

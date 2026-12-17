@@ -10,7 +10,7 @@ platform_preflight() {
   xcode-select -p >/dev/null 2>&1 || die "no Xcode selected (sudo xcode-select -s /Applications/Xcode.app – ask the owner)"
   xcodebuild -version >>"$LOGDIR/preflight.log" 2>&1 || die "xcodebuild does not run – licence not accepted? (sudo xcodebuild -license accept – ask the owner)"
   xcrun -f metal >/dev/null 2>&1 || die "Metal toolchain missing (xcodebuild -downloadComponent MetalToolchain)"
-  /usr/bin/pgrep -q oahd || log "WARN: Rosetta 2 not running (softwareupdate --install-rosetta --agree-to-license)"
+  /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || log "WARN: Rosetta 2 not installed – not needed so far for arm64 builds; install it if a step asks for it (softwareupdate --install-rosetta, admin)"
   command -v zip >/dev/null || die "missing tool: zip"
 }
 platform_gn_args() {
