@@ -286,20 +286,20 @@ function Step-Publish {
   if (-not (Run 'publish' 'gh' (@('release', 'upload', $tag, '-R', $GhRepo, '--clobber') + $mine))) { Die 'upload' }
   if (-not (Run 'publish' 'gh' @('release', 'upload', $tag, '-R', $GhRepo, '--clobber', "$tmp\$Sums", "$tmp\$Sums.minisig"))) { Die "upload $Sums" }
   # Verify: API size, sha256 of a fresh download, signature
-  $sums = "$State\published-$tag.txt"; Set-Content $sums ''
+  $pubList = "$State\published-$tag.txt"; Set-Content $pubList ''
   foreach ($f in $mine) {
     $n = Split-Path $f -Leaf
     $api = (& gh release view $tag -R $GhRepo --json assets -q ".assets[] | select(.name==`"$n`") | .size")
     & gh release download $tag -R $GhRepo -p $n -D "$tmp\dl" *> $null
     $a = Sha256 $f; $b = Sha256 "$tmp\dl\$n"; $size = (Get-Item $f).Length
     if ($a -ne $b -or "$api" -ne "$size") { Die "upload check failed for $n (sha $a vs $b, size $size vs $api)" }
-    Add-Content $sums "$a  $size  $n"; Remove-Item "$tmp\dl\$n"
+    Add-Content $pubList "$a  $size  $n"; Remove-Item "$tmp\dl\$n"
   }
   & gh release download $tag -R $GhRepo -p $Sums -p "$Sums.minisig" -D "$tmp\check" *> $null
   if (-not (Test-Path "$tmp\check\$Sums") -or (Sha256 "$tmp\$Sums") -ne (Sha256 "$tmp\check\$Sums")) { Die "$Sums on the release differs from the one just uploaded" }
   & minisign -V -p $MinisignPub -m "$tmp\check\$Sums" -x "$tmp\check\$Sums.minisig" *>> "$LogDir\publish.log"
   if ($LASTEXITCODE -ne 0) { Die "signature of $Sums does not verify against build\keys\$KeyPlat.pub" }
-  Add-Content $sums "signature: $Sums verified with build/keys/$KeyPlat.pub"
+  Add-Content $pubList "signature: $Sums verified with build/keys/$KeyPlat.pub"
   Log "publish OK: https://github.com/$GhRepo/releases/tag/$tag"
 }
 
