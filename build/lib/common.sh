@@ -210,7 +210,8 @@ step_build() {
   platform_prebuild
   local t0=$SECONDS
   ( cd "$ROOT" && NINJA_SUMMARIZE_BUILD=1 run_logged build node "$BT/src/e" build \
-      --target electron:release_build electron:electron_chromedriver_zip ) || die "e build"
+      --target electron:release_build electron:electron_chromedriver_zip \
+      ${ERFANA_BUILD_JOBS:+-j "$ERFANA_BUILD_JOBS"} ) || die "e build"
   log "build OK in $(( (SECONDS - t0) / 60 )) min"
   # mksnapshot_args, as Electron's CI adds them to mksnapshot.zip
   ( cd "$SRC" && ELECTRON_DEPOT_TOOLS_DISABLE_LOG=1 node "$BT/src/e" d gn desc "out/$OUT_NAME" v8:run_mksnapshot_default args ) > "$OUT/mksnapshot_args" 2>>"$LOGDIR/build.log" || die "gn desc mksnapshot args"

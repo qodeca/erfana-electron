@@ -139,6 +139,7 @@ Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that b
 git clone https://github.com/qodeca/erfana-electron.git <clone folder>     # no node_modules in any parent
 cd <clone folder>
 # ERFANA_MINISIGN_KEY defaults to .local/keys/erfana-electron-<platform>.key; set it only if the key is elsewhere
+# ERFANA_BUILD_JOBS limits parallel compile jobs (macOS/Linux), e.g. 14 on a 32 GB machine; unset = build-tools default
 build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linux.sh
 ```
 
