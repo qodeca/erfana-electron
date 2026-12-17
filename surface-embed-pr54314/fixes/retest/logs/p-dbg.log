@@ -1,0 +1,63 @@
+sandbox_extension_issue_file_to_process failed for /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src/out/Testing/Electron.app: 1 (Operation not permitted)
+[probe] initial webview true
+[probe] check 7 start
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=3'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=3'
+}
+[probe] cycle 10
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=10'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=10'
+}
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=17'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=17'
+}
+[probe] cycle 20
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=24'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=24'
+}
+[probe] cycle 30
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=31'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=31'
+}
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=38'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=38'
+}
+[probe] cycle 40
+[84703:1217/191444.092603:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.092983:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[84703:1217/191444.092999:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.093006:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[84703:1217/191444.093014:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.093020:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[84703:1217/191444.093027:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.093033:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[84703:1217/191444.093041:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.093048:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[84703:1217/191444.093054:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[84703:1217/191444.093060:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=45'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=45'
+}
+[probe] cycle 50
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:57199/page.html?s=52'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:57199/page.html?s=52'
+}
+[probe] check 7 done 10573 ms
+[probe] done
+[84702:1217/191447.244708:ERROR:base/process/process_posix.cc:313] Unable to terminate process 84704: No such process (3)

@@ -1,0 +1,4 @@
+STEP {"label":"tap","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":0,"touchcancel":0,"mousedown":0,"click":0}
+STEP {"label":"after off","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"events":[]}
+[38966:1217/185455.990531:ERROR:base/process/process_posix.cc:313] Unable to terminate process 38974: No such process (3)

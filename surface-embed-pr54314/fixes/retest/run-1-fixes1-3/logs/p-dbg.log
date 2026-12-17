@@ -1,0 +1,77 @@
+sandbox_extension_issue_file_to_process failed for /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src/out/Testing/Electron.app: 1 (Operation not permitted)
+[probe] initial webview true
+[probe] check 7 start
+[46371:1217/171716.174657:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175011:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.175024:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175032:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.175041:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175048:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.175055:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175062:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.175071:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175078:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.175085:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.175091:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=3'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=3'
+}
+[46371:1217/171716.530685:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530742:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.530756:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530764:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.530773:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530780:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.530787:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530794:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.530851:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530862:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[46371:1217/171716.530898:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171716.530907:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+[probe] cycle 10
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=10'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=10'
+}
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=17'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=17'
+}
+[probe] cycle 20
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=24'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=24'
+}
+[probe] cycle 30
+[46371:1217/171721.440438:ERROR:gpu/command_buffer/service/shared_image/shared_image_manager.cc:376] SharedImageManager::ProduceOverlay: Trying to Produce a Overlay representation from a non-existent mailbox.
+[46371:1217/171721.440504:ERROR:components/viz/service/display_embedder/skia_output_device_buffer_queue.cc:258] Invalid mailbox.
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=31'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=31'
+}
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=38'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=38'
+}
+[probe] cycle 40
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=45'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=45'
+}
+[probe] cycle 50
+Error occurred in handler for 'GUEST_VIEW_MANAGER_CALL': [Error: ERR_FAILED (-2) loading 'http://127.0.0.1:55107/page.html?s=52'] {
+  errno: -2,
+  code: 'ERR_FAILED',
+  url: 'http://127.0.0.1:55107/page.html?s=52'
+}
+[probe] check 7 done 10848 ms
+[probe] done
+[46364:1217/171726.655760:ERROR:base/process/process_posix.cc:313] Unable to terminate process 46372: No such process (3)

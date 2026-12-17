@@ -170,3 +170,22 @@ A fourth carried Chromium patch joined the series after this report was written:
 | `./port-check.sh origin/main` (now `4423431f3b`) | PASS – Chromium 162.0.8220.0, all hunks match, 5 at shifted line numbers |
 
 The numbers in §§ 1–3 above ("6 commits", "3 Chromium patches") describe the state before this addendum. The tag `v46.0.0-beta.5-erfana.1` was not moved. As with the rest: applied on paper, **not compiled**.
+
+## Update 2026-12-17 evening – fixes 4 and 5 built on Chromium 155
+
+Fixes 4 and 5 were compiled and tested on the local Chromium 155 build (details: `fixes/4-select-outline-layer/README.md` § 12–13, `fixes/5-touch-emulation-scope/README.md` § 9). What changed in this series as a result:
+
+| Patch | Change | Why |
+|---|---|---|
+| `feat_overlay_persistent_outline.patch` | Test file only: three `GC_PLUGIN_IGNORE` marks + include | Blink's GC checker refused raw pointers to paint property nodes in a test struct. Product code compiled unchanged |
+| `surface_embed_keep_touch_emulation_inside_the_embedded_webcontents.patch` | New `TouchEmulatorImpl::CancelTouchForView()`, used by `RenderWidgetHostImpl::SetFocus(false)` and `LostCapture()` (new file in the patch: `render_widget_host_impl.cc`, hunks with 1 line of context so they apply on 160 and 162); gesture recogniser re-created when one of several scoped WebContents leaves; test helper subclass for the protected `set_agent_host_can_close()` | Two behaviour defects found on the build (host focus loss cancelled the page's touch → `input_handler.cc:2690` DCHECK; a page leaving device mode kept pending gestures → scrollbar DCHECK) and one test compile error |
+
+`tools/chromium-patch-files.txt` gained `content/browser/renderer_host/render_widget_host_impl.cc`. Branch tips (local, not pushed, author and committer Qodeca): `erfana/46-x-y` `b2910ee27b`, `erfana/main` `9d9b4d9c1a`; the two commits before were re-made, the four earlier ones are unchanged. The tag `v46.0.0-beta.5-erfana.1` still points at `a88bc456d3` (not moved).
+
+Port checks after the change:
+
+| Ref | Result |
+|---|---|
+| `origin/46-x-y` (`3234b44733`, Chromium 160.0.8195.20) | **PASS** – all 4 Chromium patches apply (fix 4: 7 hunks at shifted lines, fix 5: 2) |
+| `origin/main` (`5859457913`, Chromium 162.0.8220.0) | **FAIL, Electron side only** – new upstream commit #56291 ("detach guest WebContents on dispose", merged 2026-12-17) conflicts with PR #54314's refactor in `shell/browser/api/electron_api_web_contents_impl.cc`. Needs a person (and then a rule in `tools/port.sh`). All 4 Chromium patches still apply (fix 4: 10 hunks shifted, fix 5: 7) |
+| `680d2661dc` (the main commit `erfana/main` sits on) | PASS |

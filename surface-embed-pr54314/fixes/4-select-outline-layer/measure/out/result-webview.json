@@ -1,0 +1,390 @@
+{
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0",
+  "mode": "webview",
+  "ms": 4000,
+  "scenarios": [
+    {
+      "stage": "doc",
+      "driver": "gesture",
+      "error": "Error: ERR_ABORTED (-3) loading 'about:blank'"
+    },
+    {
+      "stage": "doc",
+      "driver": "js",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "nested",
+      "driver": "gesture",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 125,
+          "measured": 125,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 125,
+          "measured": 125,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 125,
+          "measured": 125,
+          "off": 101,
+          "maxSlipPx": 61
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "nested",
+      "driver": "js",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "iframe",
+      "driver": "gesture",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 126,
+          "measured": 126,
+          "off": 100,
+          "maxSlipPx": 60
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "iframe",
+      "driver": "js",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "oopif",
+      "driver": "gesture",
+      "mode": "webview",
+      "outOfProcessFrame": true,
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 126,
+          "measured": 126,
+          "off": 100,
+          "maxSlipPx": 60
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "oopif",
+      "driver": "js",
+      "mode": "webview",
+      "outOfProcessFrame": true,
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "transform",
+      "driver": "none",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 115,
+          "measured": 115,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 115,
+          "measured": 115,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 115,
+          "measured": 115,
+          "off": 111,
+          "maxSlipPx": 213
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    }
+  ],
+  "verdict": {
+    "newMarkOff": 0,
+    "newMarkMeasured": 977,
+    "inPageControlOff": 0,
+    "lateControlOff": 412,
+    "pass": true
+  }
+}

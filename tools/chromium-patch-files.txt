@@ -14,6 +14,7 @@ third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
 content/browser/devtools/protocol/emulation_handler.cc
 content/browser/renderer_host/input/touch_emulator_impl.cc
 content/browser/renderer_host/input/touch_emulator_impl.h
+content/browser/renderer_host/render_widget_host_impl.cc
 content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
 # Files our patches create; they must NOT exist upstream (a 404 is the pass).
 ?third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc

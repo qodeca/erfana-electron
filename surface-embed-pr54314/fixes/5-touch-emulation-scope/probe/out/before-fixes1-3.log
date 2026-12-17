@@ -1,0 +1,134 @@
+STEP {"label":"baseline","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"mousedown":1,"click":1}
+STEP {"label":"baseline","target":"A","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"host","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"mousedown":0,"click":0}
+[85703:1217/181410.183369:FATAL:cc/input/input_handler.cc:2690] DCHECK failed: !is_handling_touch_sequence || !is_handling_touch_sequence_. 
+0   Electron Framework                  0x000000012b1ccdc0 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x000000012b1b7db0 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x000000012b0a84b4 logging::LogMessage::Flush() + 180
+3   Electron Framework                  0x000000012b0a8324 logging::LogMessage::~LogMessage() + 36
+4   Electron Framework                  0x000000012b08fb48 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+5   Electron Framework                  0x000000012b08fbbc logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+6   Electron Framework                  0x000000012b08f384 logging::CheckError::~CheckError() + 44
+7   Electron Framework                  0x000000012b08f3e4 logging::CheckError::~CheckError() + 12
+8   Electron Framework                  0x000000012d9511b4 cc::InputHandler::SetIsHandlingTouchSequence(bool) + 196
+9   Electron Framework                  0x000000013066d76c blink::InputHandlerProxy::DispatchSingleInputEvent(std::__Cr::unique_ptr<blink::EventWithCallback, std::__Cr::default_delete<blink::EventWithCallback>>) + 852
+10  Electron Framework                  0x000000013066cf2c blink::InputHandlerProxy::HandleInputEventWithLatencyInfo(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::unique_ptr<cc::EventMetrics, std::__Cr::default_delete<cc::EventMetrics>>, base::OnceCallback<void (blink::InputHandlerProxy::EventDisposition, std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::unique_ptr<blink::InputHandlerProxy::DidOverscrollParams, std::__Cr::default_delete<blink::InputHandlerProxy::DidOverscrollParams>>, blink::WebInputEventAttribution const&, std::__Cr::unique_ptr<cc::EventMetrics, std::__Cr::default_delete<cc::EventMetrics>>)>) + 940
+11  Electron Framework                  0x0000000130681e64 blink::WidgetInputHandlerManager::DispatchEvent(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, base::OnceCallback<void (blink::mojom::InputEventResultSource, ui::LatencyInfo const&, blink::mojom::InputEventResultState, mojo::StructPtr<blink::mojom::blink::DidOverscrollParams>, mojo::StructPtr<blink::mojom::blink::TouchActionOptional>)>) + 1012
+12  Electron Framework                  0x000000013067c468 blink::WidgetInputHandlerImpl::DispatchEvent(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::optional<std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>>, base::OnceCallback<void (blink::mojom::InputEventResultSource, ui::LatencyInfo const&, blink::mojom::InputEventResultState, mojo::StructPtr<blink::mojom::blink::DidOverscrollParams>, mojo::StructPtr<blink::mojom::blink::TouchActionOptional>)>) + 168
+13  Electron Framework                  0x000000012a259054 blink::mojom::blink::WidgetInputHandlerStubDispatch::AcceptWithResponder(blink::mojom::blink::WidgetInputHandler*, mojo::Message*, std::__Cr::unique_ptr<mojo::MessageReceiverWithStatus, std::__Cr::default_delete<mojo::MessageReceiverWithStatus>>) + 828
+14  Electron Framework                  0x000000013067cd3c blink::mojom::blink::WidgetInputHandlerStub<mojo::RawPtrImplRefTraits<blink::mojom::blink::WidgetInputHandler>>::AcceptWithResponder(mojo::Message*, std::__Cr::unique_ptr<mojo::MessageReceiverWithStatus, std::__Cr::default_delete<mojo::MessageReceiverWithStatus>>) + 44
+15  Electron Framework                  0x000000012b5f7c64 mojo::InterfaceEndpointClient::HandleValidatedMessage(mojo::Message*) + 1068
+16  Electron Framework                  0x000000012b5ff4a4 mojo::MessageDispatcher::Accept(mojo::Message*) + 468
+17  Electron Framework                  0x000000012b5f9f10 mojo::InterfaceEndpointClient::HandleIncomingMessage(mojo::Message*) + 76
+18  Electron Framework                  0x000000012b604270 mojo::internal::MultiplexRouter::ProcessIncomingMessage(mojo::internal::MultiplexRouter::MessageWrapper*, mojo::internal::MultiplexRouter::ClientCallBehavior, base::SequencedTaskRunner*) + 1220
+19  Electron Framework                  0x000000012b6038ac mojo::internal::MultiplexRouter::Accept(mojo::Message*) + 536
+20  Electron Framework                  0x000000012b5ff4a4 mojo::MessageDispatcher::Accept(mojo::Message*) + 468
+21  Electron Framework                  0x000000012b5f359c mojo::Connector::DispatchMessage(mojo::ScopedHandleBase<mojo::MessageHandle>) + 636
+22  Electron Framework                  0x000000012b5f3e50 mojo::Connector::ReadAllAvailableMessages() + 224
+23  Electron Framework                  0x000000012b5f3c28 mojo::Connector::OnWatcherHandleReady(char const*, unsigned int) + 84
+24  Electron Framework                  0x0000000123ed4794 base::RepeatingCallback<void (std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&)>::Run(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const & + 84
+25  Electron Framework                  0x0000000123ed43e0 base::RepeatingCallback<void (std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&)>::Run(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const & + 96
+26  Electron Framework                  0x000000012b624234 mojo::SimpleWatcher::OnHandleReady(int, unsigned int, mojo::HandleSignalsState const&) + 276
+27  Electron Framework                  0x000000012b6243c8 mojo::SimpleWatcher::Context::Notify(unsigned int, MojoHandleSignalsState, unsigned int) + 164
+28  Electron Framework                  0x000000012b6234e8 mojo::SimpleWatcher::Context::CallNotify(MojoTrapEvent const*) + 40
+29  Electron Framework                  0x0000000124785f20 mojo::core::ipcz_driver::MojoTrap::DispatchEvent(MojoTrapEvent const&) + 84
+30  Electron Framework                  0x00000001247852b0 mojo::core::ipcz_driver::MojoTrap::DispatchOrQueueEvent(mojo::core::ipcz_driver::MojoTrap::Trigger&, MojoTrapEvent const&) + 592
+31  Electron Framework                  0x0000000124785c1c mojo::core::ipcz_driver::MojoTrap::HandleEvent(IpczTrapEvent const&) + 368
+32  Electron Framework                  0x00000001247c4e6c ipcz::TrapEventDispatcher::~TrapEventDispatcher() + 112
+33  Electron Framework                  0x00000001247b9f60 ipcz::Router::AcceptInboundParcel(std::__Cr::unique_ptr<ipcz::Parcel, std::__Cr::default_delete<ipcz::Parcel>>) + 432
+34  Electron Framework                  0x00000001247a9ad0 ipcz::NodeLink::AcceptCompleteParcel(ipcz::StrongAlias<ipcz::SublinkIdTag, unsigned long long>, std::__Cr::unique_ptr<ipcz::Parcel, std::__Cr::default_delete<ipcz::Parcel>>) + 2364
+35  Electron Framework                  0x00000001247ab4b4 ipcz::NodeLink::OnAcceptParcel(ipcz::msg::AcceptParcel&) + 1760
+36  Electron Framework                  0x00000001247b3734 ipcz::msg::NodeMessageListener::OnTransportMessage(ipcz::DriverTransport::RawMessage const&, ipcz::DriverTransport const&, unsigned long) + 3080
+37  Electron Framework                  0x00000001247988ec ipcz::(anonymous namespace)::NotifyTransport(unsigned long, void const*, unsigned long, unsigned long const*, unsigned long, unsigned int, IpczTransportActivityOptions const*) + 108
+38  Electron Framework                  0x000000012478c3b0 mojo::core::ipcz_driver::Transport::OnChannelMessage(void const*, unsigned long, std::__Cr::vector<mojo::PlatformHandle, std::__Cr::allocator<mojo::PlatformHandle>>, scoped_refptr<mojo::core::ipcz_driver::Envelope>) + 500
+39  Electron Framework                  0x0000000124778e48 mojo::core::Channel::TryDispatchMessage(base::span<char const, 18446744073709551615ul, char const*>, std::__Cr::optional<std::__Cr::vector<mojo::PlatformHandle, std::__Cr::allocator<mojo::PlatformHandle>>>, scoped_refptr<mojo::core::ipcz_driver::Envelope>, unsigned long*) + 756
+40  Electron Framework                  0x000000012478fb90 mojo::core::(anonymous namespace)::ChannelMac::OnMachMessageReceived(unsigned int) + 2576
+41  Electron Framework                  0x000000012b1f4c54 base::MessagePumpKqueue::ProcessEvents(base::MessagePump::Delegate*, unsigned long) + 112
+42  Electron Framework                  0x000000012b1f3794 base::MessagePumpKqueue::DoInternalWork(base::MessagePump::Delegate*, base::MessagePump::Delegate::NextWorkInfo*) + 284
+43  Electron Framework                  0x000000012b1f3634 base::MessagePumpKqueue::Run(base::MessagePump::Delegate*) + 260
+44  Electron Framework                  0x000000012b1501a4 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+45  Electron Framework                  0x000000012b0f4dd4 base::RunLoop::Run(base::Location const&) + 1056
+46  Electron Framework                  0x000000012a385558 blink::scheduler::NonMainThreadImpl::SimpleThreadImpl::Run() + 700
+47  Electron Framework                  0x000000012b1b58a0 base::(anonymous namespace)::ThreadFunc(void*) + 140
+48  libsystem_pthread.dylib             0x000000018a8f1ce4 _pthread_start + 136
+49  libsystem_pthread.dylib             0x000000018a8eccd0 thread_start + 8
+Crash keys:
+  "devtools_present" = "true"
+  "renderer_foreground" = "true"
+  "v8_ro_space_firstpage_address" = "0x37b300000000"
+  "v8_isolate_address" = "0x13c00ab0000"
+  "num-variations-runtime-overrides" = "0"
+  "num-experiments" = "0"
+  "chrome-trace-id" = "28244909176298980"
+  "platform" = "darwin"
+  "process_type" = "renderer"
+  "osarch" = "arm64"
+  "pid" = "85703"
+  "ptype" = "renderer"
+
+Received signal 6
+0   Electron Framework                  0x000000012b1ccdc0 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x000000012b1b7db0 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x000000012b1ccd18 base::debug::(anonymous namespace)::StackDumpSignalHandler(int, __siginfo*, void*) + 924
+3   libsystem_platform.dylib            0x000000018f94f144 _sigtramp + 56
+4   libsystem_pthread.dylib             0x000000018a8f1960 pthread_kill + 296
+5   libsystem_c.dylib                   0x000000018a9854ac abort + 148
+6   Electron Framework                  0x000000012b0a9048 logging::LogMessage::HandleFatal(unsigned long, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const + 456
+7   Electron Framework                  0x000000012b0a8ad4 logging::LogMessage::Flush() + 1748
+8   Electron Framework                  0x000000012b0a8324 logging::LogMessage::~LogMessage() + 36
+9   Electron Framework                  0x000000012b08fb48 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+10  Electron Framework                  0x000000012b08fbbc logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+11  Electron Framework                  0x000000012b08f384 logging::CheckError::~CheckError() + 44
+12  Electron Framework                  0x000000012b08f3e4 logging::CheckError::~CheckError() + 12
+13  Electron Framework                  0x000000012d9511b4 cc::InputHandler::SetIsHandlingTouchSequence(bool) + 196
+14  Electron Framework                  0x000000013066d76c blink::InputHandlerProxy::DispatchSingleInputEvent(std::__Cr::unique_ptr<blink::EventWithCallback, std::__Cr::default_delete<blink::EventWithCallback>>) + 852
+15  Electron Framework                  0x000000013066cf2c blink::InputHandlerProxy::HandleInputEventWithLatencyInfo(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::unique_ptr<cc::EventMetrics, std::__Cr::default_delete<cc::EventMetrics>>, base::OnceCallback<void (blink::InputHandlerProxy::EventDisposition, std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::unique_ptr<blink::InputHandlerProxy::DidOverscrollParams, std::__Cr::default_delete<blink::InputHandlerProxy::DidOverscrollParams>>, blink::WebInputEventAttribution const&, std::__Cr::unique_ptr<cc::EventMetrics, std::__Cr::default_delete<cc::EventMetrics>>)>) + 940
+16  Electron Framework                  0x0000000130681e64 blink::WidgetInputHandlerManager::DispatchEvent(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, base::OnceCallback<void (blink::mojom::InputEventResultSource, ui::LatencyInfo const&, blink::mojom::InputEventResultState, mojo::StructPtr<blink::mojom::blink::DidOverscrollParams>, mojo::StructPtr<blink::mojom::blink::TouchActionOptional>)>) + 1012
+17  Electron Framework                  0x000000013067c468 blink::WidgetInputHandlerImpl::DispatchEvent(std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>, std::__Cr::optional<std::__Cr::unique_ptr<blink::WebCoalescedInputEvent, std::__Cr::default_delete<blink::WebCoalescedInputEvent>>>, base::OnceCallback<void (blink::mojom::InputEventResultSource, ui::LatencyInfo const&, blink::mojom::InputEventResultState, mojo::StructPtr<blink::mojom::blink::DidOverscrollParams>, mojo::StructPtr<blink::mojom::blink::TouchActionOptional>)>) + 168
+18  Electron Framework                  0x000000012a259054 blink::mojom::blink::WidgetInputHandlerStubDispatch::AcceptWithResponder(blink::mojom::blink::WidgetInputHandler*, mojo::Message*, std::__Cr::unique_ptr<mojo::MessageReceiverWithStatus, std::__Cr::default_delete<mojo::MessageReceiverWithStatus>>) + 828
+19  Electron Framework                  0x000000013067cd3c blink::mojom::blink::WidgetInputHandlerStub<mojo::RawPtrImplRefTraits<blink::mojom::blink::WidgetInputHandler>>::AcceptWithResponder(mojo::Message*, std::__Cr::unique_ptr<mojo::MessageReceiverWithStatus, std::__Cr::default_delete<mojo::MessageReceiverWithStatus>>) + 44
+20  Electron Framework                  0x000000012b5f7c64 mojo::InterfaceEndpointClient::HandleValidatedMessage(mojo::Message*) + 1068
+21  Electron Framework                  0x000000012b5ff4a4 mojo::MessageDispatcher::Accept(mojo::Message*) + 468
+22  Electron Framework                  0x000000012b5f9f10 mojo::InterfaceEndpointClient::HandleIncomingMessage(mojo::Message*) + 76
+23  Electron Framework                  0x000000012b604270 mojo::internal::MultiplexRouter::ProcessIncomingMessage(mojo::internal::MultiplexRouter::MessageWrapper*, mojo::internal::MultiplexRouter::ClientCallBehavior, base::SequencedTaskRunner*) + 1220
+24  Electron Framework                  0x000000012b6038ac mojo::internal::MultiplexRouter::Accept(mojo::Message*) + 536
+25  Electron Framework                  0x000000012b5ff4a4 mojo::MessageDispatcher::Accept(mojo::Message*) + 468
+26  Electron Framework                  0x000000012b5f359c mojo::Connector::DispatchMessage(mojo::ScopedHandleBase<mojo::MessageHandle>) + 636
+27  Electron Framework                  0x000000012b5f3e50 mojo::Connector::ReadAllAvailableMessages() + 224
+28  Electron Framework                  0x000000012b5f3c28 mojo::Connector::OnWatcherHandleReady(char const*, unsigned int) + 84
+29  Electron Framework                  0x0000000123ed4794 base::RepeatingCallback<void (std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&)>::Run(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const & + 84
+30  Electron Framework                  0x0000000123ed43e0 base::RepeatingCallback<void (std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&)>::Run(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const & + 96
+31  Electron Framework                  0x000000012b624234 mojo::SimpleWatcher::OnHandleReady(int, unsigned int, mojo::HandleSignalsState const&) + 276
+32  Electron Framework                  0x000000012b6243c8 mojo::SimpleWatcher::Context::Notify(unsigned int, MojoHandleSignalsState, unsigned int) + 164
+33  Electron Framework                  0x000000012b6234e8 mojo::SimpleWatcher::Context::CallNotify(MojoTrapEvent const*) + 40
+34  Electron Framework                  0x0000000124785f20 mojo::core::ipcz_driver::MojoTrap::DispatchEvent(MojoTrapEvent const&) + 84
+35  Electron Framework                  0x00000001247852b0 mojo::core::ipcz_driver::MojoTrap::DispatchOrQueueEvent(mojo::core::ipcz_driver::MojoTrap::Trigger&, MojoTrapEvent const&) + 592
+36  Electron Framework                  0x0000000124785c1c mojo::core::ipcz_driver::MojoTrap::HandleEvent(IpczTrapEvent const&) + 368
+37  Electron Framework                  0x00000001247c4e6c ipcz::TrapEventDispatcher::~TrapEventDispatcher() + 112
+38  Electron Framework                  0x00000001247b9f60 ipcz::Router::AcceptInboundParcel(std::__Cr::unique_ptr<ipcz::Parcel, std::__Cr::default_delete<ipcz::Parcel>>) + 432
+39  Electron Framework                  0x00000001247a9ad0 ipcz::NodeLink::AcceptCompleteParcel(ipcz::StrongAlias<ipcz::SublinkIdTag, unsigned long long>, std::__Cr::unique_ptr<ipcz::Parcel, std::__Cr::default_delete<ipcz::Parcel>>) + 2364
+40  Electron Framework                  0x00000001247ab4b4 ipcz::NodeLink::OnAcceptParcel(ipcz::msg::AcceptParcel&) + 1760
+41  Electron Framework                  0x00000001247b3734 ipcz::msg::NodeMessageListener::OnTransportMessage(ipcz::DriverTransport::RawMessage const&, ipcz::DriverTransport const&, unsigned long) + 3080
+42  Electron Framework                  0x00000001247988ec ipcz::(anonymous namespace)::NotifyTransport(unsigned long, void const*, unsigned long, unsigned long const*, unsigned long, unsigned int, IpczTransportActivityOptions const*) + 108
+43  Electron Framework                  0x000000012478c3b0 mojo::core::ipcz_driver::Transport::OnChannelMessage(void const*, unsigned long, std::__Cr::vector<mojo::PlatformHandle, std::__Cr::allocator<mojo::PlatformHandle>>, scoped_refptr<mojo::core::ipcz_driver::Envelope>) + 500
+44  Electron Framework                  0x0000000124778e48 mojo::core::Channel::TryDispatchMessage(base::span<char const, 18446744073709551615ul, char const*>, std::__Cr::optional<std::__Cr::vector<mojo::PlatformHandle, std::__Cr::allocator<mojo::PlatformHandle>>>, scoped_refptr<mojo::core::ipcz_driver::Envelope>, unsigned long*) + 756
+45  Electron Framework                  0x000000012478fb90 mojo::core::(anonymous namespace)::ChannelMac::OnMachMessageReceived(unsigned int) + 2576
+46  Electron Framework                  0x000000012b1f4c54 base::MessagePumpKqueue::ProcessEvents(base::MessagePump::Delegate*, unsigned long) + 112
+47  Electron Framework                  0x000000012b1f3794 base::MessagePumpKqueue::DoInternalWork(base::MessagePump::Delegate*, base::MessagePump::Delegate::NextWorkInfo*) + 284
+48  Electron Framework                  0x000000012b1f3634 base::MessagePumpKqueue::Run(base::MessagePump::Delegate*) + 260
+49  Electron Framework                  0x000000012b1501a4 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+50  Electron Framework                  0x000000012b0f4dd4 base::RunLoop::Run(base::Location const&) + 1056
+51  Electron Framework                  0x000000012a385558 blink::scheduler::NonMainThreadImpl::SimpleThreadImpl::Run() + 700
+52  Electron Framework                  0x000000012b1b58a0 base::(anonymous namespace)::ThreadFunc(void*) + 140
+53  libsystem_pthread.dylib             0x000000018a8f1ce4 _pthread_start + 136
+54  libsystem_pthread.dylib             0x000000018a8eccd0 thread_start + 8
+[end of stack trace]
+(node:85698) electron: Error sending from webContents: Render frame was disposed before WebFrameMain could be accessed
+(Use `Electron --trace-warnings ...` to show where the warning was created)
+(node:85698) electron: Error sending from webContents: Render frame was disposed before WebFrameMain could be accessed
+STEP {"label":"phone","target":"host","how":"cdp","delivery":"TIMEOUT/error: Internal error","pointerType":"n/a"}
+Error: Render frame was disposed before WebFrameMain could be accessed
+    at WebContents.executeJavaScript (node:internal/electron/js2c/browser_init:3403:15)
+    at async resetAll (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:79:77)
+    at async step (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:108:5)
+    at async main (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:130:7)

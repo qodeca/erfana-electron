@@ -1,0 +1,145 @@
+{
+  "tag": "exp-tablet",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0",
+  "presets": {
+    "tablet": [
+      {
+        "label": "tablet",
+        "target": "host",
+        "how": "send",
+        "delivery": "sent",
+        "pointerType": "mouse",
+        "touchstart": 0,
+        "touchend": 0,
+        "mousedown": 1,
+        "click": 1
+      },
+      {
+        "label": "tablet",
+        "target": "host",
+        "how": "cdp",
+        "delivery": "ok/ok",
+        "pointerType": "mouse",
+        "touchstart": 0,
+        "touchend": 0,
+        "mousedown": 1,
+        "click": 1
+      },
+      {
+        "label": "tablet",
+        "target": "A",
+        "how": "send",
+        "delivery": "sent",
+        "pointerType": "touch",
+        "touchstart": 1,
+        "touchend": 0,
+        "mousedown": 0,
+        "click": 0
+      },
+      {
+        "label": "tablet",
+        "target": "B",
+        "how": "send",
+        "delivery": "sent",
+        "pointerType": "mouse",
+        "touchstart": 0,
+        "touchend": 0,
+        "mousedown": 1,
+        "click": 1
+      }
+    ]
+  },
+  "twoTabs": [
+    {
+      "label": "A+B on",
+      "target": "B",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "touch",
+      "touchstart": 1,
+      "touchend": 1,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "B off, A still on",
+      "target": "A",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "touch",
+      "touchstart": 1,
+      "touchend": 0,
+      "mousedown": 0,
+      "click": 0
+    },
+    {
+      "label": "B off, A still on",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "A removed",
+      "destroyed": true
+    },
+    {
+      "label": "A destroyed while on",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "A destroyed while on",
+      "target": "B",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "mousedown": 1,
+      "click": 1
+    }
+  ],
+  "events": [],
+  "baseline": [
+    {
+      "label": "baseline",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "baseline",
+      "target": "A",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "mousedown": 1,
+      "click": 1
+    }
+  ],
+  "verdict": {
+    "pass": false,
+    "problems": [
+      "A+B on: B touch"
+    ]
+  }
+}

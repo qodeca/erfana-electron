@@ -1,0 +1,9 @@
+STEP {"label":"baseline","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"baseline","target":"A","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"A+B on","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"B off, A still on","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"B off, A still on","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"A destroyed while on","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"A destroyed while on","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"pass":true,"problems":[]}
+[46281:1217/190545.106884:ERROR:base/process/process_posix.cc:313] Unable to terminate process 46283: No such process (3)

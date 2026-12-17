@@ -1,0 +1,30 @@
+== before Thu Dec 17 18:07:38 CET 2026
+aa9ec29b832602ac7fd912093a16bd4a7b6ff8e4
+ M third_party/boringssl/src
+ M third_party/ffmpeg
+ M third_party/libaddressinput/src
+ M third_party/perfetto
+ M third_party/sqlite/src
+ M third_party/webrtc
+ M v8
+== after Thu Dec 17 18:07:43 CET 2026
+ M content/browser/devtools/protocol/emulation_handler.cc
+ M content/browser/renderer_host/input/touch_emulator_impl.cc
+ M content/browser/renderer_host/input/touch_emulator_impl.h
+ M content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
+ M third_party/blink/public/devtools_protocol/domains/Overlay.pdl
+ M third_party/blink/renderer/core/inspector/build.gni
+ M third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc
+ M third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
+ M third_party/boringssl/src
+ M third_party/ffmpeg
+ M third_party/libaddressinput/src
+ M third_party/perfetto
+ M third_party/sqlite/src
+ M third_party/webrtc
+ M v8
+?? third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc
+?? third_party/blink/renderer/core/inspector/inspector_persistent_outline.h
+?? third_party/blink/renderer/core/inspector/inspector_persistent_outline_test.cc
+?? third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline-expected.txt
+?? third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline.js

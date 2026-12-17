@@ -1,0 +1,1156 @@
+Checking for build-tools updates
+Running "git pull origin main --rebase --autostash" in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools
+From https://github.com/electron/build-tools
+ * branch            main       -> FETCH_HEAD
+build-tools is up-to-date
+INFO Building electron with remote execution disabled
+Running "autoninja -k0 -C out/Testing electron" in /Users/marcinobel/Projects/erfana-electron-build/electron-src/src
+ninja: Entering directory `out/Testing'
+[1/1143] ACTION //electron:electron_lib_typecheck(//build/toolchain/mac:clang_arm64)
+[2/1143] ACTION //electron:electron_isolated_renderer_bundle(//build/toolchain/mac:clang_arm64)
+[3/1143] ACTION //electron:electron_browser_bundle(//build/toolchain/mac:clang_arm64)
+[4/1143] ACTION //electron:electron_utility_bundle(//build/toolchain/mac:clang_arm64)
+[5/1143] ACTION //electron:electron_node_bundle(//build/toolchain/mac:clang_arm64)
+[6/1143] ACTION //electron:electron_renderer_bundle(//build/toolchain/mac:clang_arm64)
+[7/1143] ACTION //electron:electron_webview_bundle(//build/toolchain/mac:clang_arm64)
+[8/1143] ACTION //electron:electron_worker_bundle(//build/toolchain/mac:clang_arm64)
+[9/1143] ACTION //electron:electron_js2c(//build/toolchain/mac:clang_arm64)
+[10/1143] CXX obj/third_party/electron_node/libnode/utils.o
+[11/1143] CXX obj/third_party/electron_node/libnode/callback.o
+[12/1143] CXX obj/third_party/electron_node/libnode/async_resource.o
+[13/1143] CXX obj/third_party/electron_node/libnode/electron_natives.o
+[14/1143] CXX obj/third_party/electron_node/libnode/async_context_frame.o
+[15/1143] CXX obj/third_party/electron_node/libnode/encoding.o
+[16/1143] CXX obj/third_party/electron_node/libnode/exceptions.o
+[17/1143] CXX obj/third_party/electron_node/libnode/embed_helpers.o
+[18/1143] CXX obj/third_party/electron_node/libnode/hooks.o
+[19/1143] CXX obj/third_party/electron_node/libnode/builtin_info.o
+[20/1143] CXX obj/third_party/electron_node/libnode/environment.o
+[21/1143] CXX obj/third_party/electron_node/libnode/base_object.o
+[22/1143] CXX obj/third_party/electron_node/libnode/embedded_data.o
+[23/1143] CXX obj/third_party/electron_node/libnode/cleanup_queue.o
+[24/1143] CXX obj/third_party/electron_node/libnode/node_javascript.o
+[25/1143] CXX obj/third_party/electron_node/libnode/async_wrap.o
+[26/1143] CXX obj/third_party/electron_node/libnode/connect_wrap.o
+[27/1143] CXX obj/third_party/electron_node/libnode/cppgc_helpers.o
+[28/1143] CXX obj/third_party/electron_node/libnode/connection_wrap.o
+[29/1143] CXX obj/third_party/electron_node/libnode/compile_cache.o
+[30/1143] CXX obj/third_party/electron_node/libnode/debug_utils.o
+[31/1143] CXX obj/third_party/electron_node/libnode/fs_event_wrap.o
+[32/1143] CXX obj/third_party/electron_node/libnode/json_utils.o
+[33/1143] CXX obj/third_party/electron_node/libnode/node_large_page.o
+[34/1143] CXX obj/third_party/electron_node/libnode/queue.o
+[35/1143] CXX obj/third_party/electron_node/libnode/internal_only_v8.o
+[36/1143] CXX obj/third_party/electron_node/libnode/encoding_binding.o
+[37/1143] CXX obj/third_party/electron_node/libnode/handle_wrap.o
+[38/1143] CXX obj/third_party/electron_node/libnode/heap_utils.o
+[39/1143] CXX obj/third_party/electron_node/libnode/cares_wrap.o
+[40/1143] CXX obj/third_party/electron_node/libnode/histogram.o
+[41/1143] CXX obj/third_party/electron_node/libnode/js_udp_wrap.o
+[42/1143] CXX obj/third_party/electron_node/libnode/js_stream.o
+[43/1143] CXX obj/third_party/electron_node/libnode/js_native_api_v8.o
+[44/1143] CXX obj/third_party/electron_node/libnode/module_wrap.o
+[45/1143] CXX obj/third_party/electron_node/libnode/env.o
+[46/1143] CXX obj/third_party/electron_node/libnode/node_binding.o
+[47/1143] CXX obj/third_party/electron_node/libnode/node_debug.o
+[48/1143] CXX obj/third_party/electron_node/libnode/node.o
+[49/1143] CXX obj/third_party/electron_node/libnode/node_api.o
+[50/1143] CXX obj/third_party/electron_node/libnode/node_blob.o
+[51/1143] CXX obj/third_party/electron_node/libnode/node_buffer.o
+[52/1143] CXX obj/third_party/electron_node/libnode/node_cjs_lexer.o
+[53/1143] CXX obj/third_party/electron_node/libnode/node_config.o
+[54/1143] CXX obj/third_party/electron_node/libnode/node_config_file.o
+[55/1143] CXX obj/third_party/electron_node/libnode/node_builtins.o
+[56/1143] CXX obj/third_party/electron_node/libnode/node_constants.o
+[57/1143] CXX obj/third_party/electron_node/libnode/node_diagnostics_channel.o
+[58/1143] CXX obj/third_party/electron_node/libnode/node_credentials.o
+[59/1143] CXX obj/third_party/electron_node/libnode/node_dotenv.o
+[60/1143] CXX obj/third_party/electron_node/libnode/node_dir.o
+[61/1143] CXX obj/third_party/electron_node/libnode/node_external_reference.o
+[62/1143] CXX obj/third_party/electron_node/libnode/node_env_var.o
+[63/1143] CXX obj/third_party/electron_node/libnode/node_errors.o
+[64/1143] CXX obj/third_party/electron_node/libnode/node_contextify.o
+[65/1143] CXX obj/third_party/electron_node/libnode/node_i18n.o
+[66/1143] CXX obj/third_party/electron_node/libnode/node_http_parser.o
+[67/1143] CXX obj/third_party/electron_node/libnode/node_ipc_serdes.o
+[68/1143] CXX obj/third_party/electron_node/libnode/node_main_instance.o
+[69/1143] CXX obj/third_party/electron_node/libnode/node_http2.o
+[70/1143] CXX obj/third_party/electron_node/libnode/node_metadata.o
+[71/1143] CXX obj/third_party/electron_node/libnode/node_locks.o
+[72/1143] CXX obj/third_party/electron_node/libnode/node_os.o
+[73/1143] CXX obj/third_party/electron_node/libnode/node_messaging.o
+[74/1143] CXX obj/third_party/electron_node/libnode/node_perf.o
+[75/1143] CXX obj/third_party/electron_node/libnode/node_modules.o
+[76/1143] CXX obj/third_party/electron_node/libnode/node_profiling.o
+[77/1143] CXX obj/third_party/electron_node/libnode/node_file.o
+[78/1143] CXX obj/third_party/electron_node/libnode/node_platform.o
+[79/1143] CXX obj/third_party/electron_node/libnode/node_postmortem_metadata.o
+[80/1143] CXX obj/third_party/electron_node/libnode/node_options.o
+[81/1143] CXX obj/third_party/electron_node/libnode/node_process_events.o
+[82/1143] CXX obj/third_party/electron_node/libnode/node_process_object.o
+[83/1143] CXX obj/third_party/electron_node/libnode/node_process_methods.o
+[84/1143] CXX obj/third_party/electron_node/libnode/node_report_utils.o
+[85/1143] CXX obj/third_party/electron_node/libnode/node_realm.o
+[86/1143] CXX obj/third_party/electron_node/libnode/node_report_module.o
+[87/1143] CXX obj/third_party/electron_node/libnode/node_sea_bin.o
+[88/1143] CXX obj/third_party/electron_node/libnode/node_report.o
+[89/1143] CXX obj/third_party/electron_node/libnode/node_serdes.o
+[90/1143] CXX obj/third_party/electron_node/libnode/node_shadow_realm.o
+[91/1143] CXX obj/third_party/electron_node/libnode/node_sea.o
+[92/1143] CXX obj/third_party/electron_node/libnode/node_stat_watcher.o
+[93/1143] CXX obj/third_party/electron_node/libnode/node_symbols.o
+[94/1143] CXX obj/third_party/electron_node/libnode/node_sockaddr.o
+[95/1143] CXX obj/third_party/electron_node/libnode/node_task_queue.o
+[96/1143] CXX obj/third_party/electron_node/libnode/node_types.o
+[97/1143] CXX obj/third_party/electron_node/libnode/node_trace_events.o
+[98/1143] CXX obj/third_party/electron_node/libnode/node_snapshotable.o
+[99/1143] CXX obj/third_party/electron_node/libnode/node_url.o
+[100/1143] CXX obj/third_party/electron_node/libnode/node_task_runner.o
+[101/1143] CXX obj/third_party/electron_node/libnode/addon_permission.o
+[102/1143] CXX obj/third_party/electron_node/libnode/child_process_permission.o
+[103/1143] CXX obj/third_party/electron_node/libnode/node_util.o
+[104/1143] CXX obj/third_party/electron_node/libnode/node_url_pattern.o
+[105/1143] CXX obj/third_party/electron_node/libnode/inspector_permission.o
+[106/1143] CXX obj/third_party/electron_node/libnode/openssl_store_permission.o
+[107/1143] CXX obj/third_party/electron_node/libnode/node_wasm_web_api.o
+[108/1143] CXX obj/third_party/electron_node/libnode/wasi_permission.o
+[109/1143] CXX obj/third_party/electron_node/libnode/node_v8.o
+[110/1143] CXX obj/third_party/electron_node/libnode/worker_permission.o
+[111/1143] CXX obj/third_party/electron_node/libnode/node_watchdog.o
+[112/1143] CXX obj/third_party/electron_node/libnode/node_wasi.o
+[113/1143] CXX obj/third_party/electron_node/libnode/path.o
+[114/1143] CXX obj/third_party/electron_node/libnode/node_zlib.o
+[115/1143] CXX obj/third_party/electron_node/libnode/node_worker.o
+[116/1143] CXX obj/third_party/electron_node/libnode/fs_permission.o
+[117/1143] CXX obj/third_party/electron_node/libnode/permission.o
+[118/1143] CXX obj/third_party/electron_node/libnode/signal_wrap.o
+[119/1143] CXX obj/third_party/electron_node/libnode/pipe_wrap.o
+[120/1143] CXX obj/third_party/electron_node/libnode/stream_pipe.o
+[121/1143] CXX obj/third_party/electron_node/libnode/process_wrap.o
+[122/1143] CXX obj/third_party/electron_node/libnode/stream_base.o
+[123/1143] CXX obj/third_party/electron_node/libnode/spawn_sync.o
+[124/1143] CXX obj/third_party/electron_node/libnode/string_bytes.o
+[125/1143] CXX obj/third_party/electron_node/libnode/stream_wrap.o
+[126/1143] CXX obj/third_party/electron_node/libnode/trace_event_perfetto.o
+[127/1143] CXX obj/third_party/electron_node/libnode/trace_event.o
+[128/1143] CXX obj/third_party/electron_node/libnode/agent.o
+[129/1143] CXX obj/third_party/electron_node/libnode/traced_value.o
+[130/1143] CXX obj/third_party/electron_node/libnode/string_decoder.o
+[131/1143] CXX obj/third_party/electron_node/libnode/tcp_wrap.o
+[132/1143] CXX obj/third_party/electron_node/libnode/timer_wrap.o
+[133/1143] CXX obj/third_party/electron_node/libnode/timers.o
+[134/1143] CXX obj/third_party/electron_node/libnode/crypto_clienthello.o
+[135/1143] CXX obj/third_party/electron_node/libnode/tty_wrap.o
+[136/1143] CXX obj/third_party/electron_node/libnode/agent_perfetto.o
+[137/1143] CXX obj/third_party/electron_node/libnode/uv.o
+[138/1143] CXX obj/third_party/electron_node/libnode/crypto_argon2.o
+[139/1143] CXX obj/third_party/electron_node/libnode/udp_wrap.o
+[140/1143] CXX obj/third_party/electron_node/libnode/util.o
+[141/1143] CXX obj/third_party/electron_node/libnode/crypto_bio.o
+[142/1143] CXX obj/third_party/electron_node/libnode/crypto_aes.o
+[143/1143] CXX obj/third_party/electron_node/libnode/crypto_cipher.o
+[144/1143] CXX obj/third_party/electron_node/libnode/crypto_chacha20_poly1305.o
+[145/1143] CXX obj/third_party/electron_node/libnode/crypto_common.o
+[146/1143] CXX obj/third_party/electron_node/libnode/crypto_context.o
+[147/1143] CXX obj/third_party/electron_node/libnode/crypto_dh.o
+[148/1143] CXX obj/third_party/electron_node/libnode/crypto_dsa.o
+[149/1143] CXX obj/third_party/electron_node/libnode/crypto_hkdf.o
+[150/1143] CXX obj/third_party/electron_node/libnode/crypto_hash.o
+[151/1143] CXX obj/third_party/electron_node/libnode/crypto_ec.o
+[152/1143] CXX obj/third_party/electron_node/libnode/crypto_hmac.o
+[153/1143] CXX obj/third_party/electron_node/libnode/crypto_kem.o
+[154/1143] CXX obj/third_party/electron_node/libnode/crypto_kmac.o
+[155/1143] CXX obj/third_party/electron_node/libnode/crypto_keygen.o
+[156/1143] CXX obj/third_party/electron_node/libnode/crypto_keys.o
+[157/1143] CXX obj/third_party/electron_node/libnode/crypto_pbkdf2.o
+[158/1143] CXX obj/third_party/electron_node/libnode/crypto_pqc.o
+[159/1143] CXX obj/third_party/electron_node/libnode/crypto_random.o
+[160/1143] CXX obj/third_party/electron_node/libnode/crypto_scrypt.o
+[161/1143] CXX obj/third_party/electron_node/libnode/crypto_spkac.o
+[162/1143] CXX obj/third_party/electron_node/libnode/crypto_timing.o
+[163/1143] CXX obj/third_party/electron_node/libnode/crypto_sig.o
+[164/1143] CXX obj/third_party/electron_node/libnode/crypto_rsa.o
+[165/1143] CXX obj/third_party/electron_node/libnode/inspector_object_utils.o
+[166/1143] CXX obj/third_party/electron_node/libnode/crypto_util.o
+[167/1143] CXX obj/third_party/electron_node/libnode/crypto_turboshake.o
+[168/1143] CXX obj/third_party/electron_node/libnode/io_agent.o
+[169/1143] CXX obj/third_party/electron_node/libnode/crypto_tls.o
+[170/1143] CXX obj/third_party/electron_node/libnode/notification_emitter.o
+[171/1143] CXX obj/third_party/electron_node/libnode/crypto_x509.o
+[172/1143] CXX obj/third_party/electron_node/libnode/network_resource_manager.o
+[173/1143] CXX obj/third_party/electron_node/libnode/node_json.o
+[174/1143] CXX obj/third_party/electron_node/libnode/node_crypto.o
+[175/1143] CXX obj/third_party/electron_node/libnode/node_string.o
+[176/1143] CXX obj/third_party/electron_node/libnode/node_webstorage.o
+[177/1143] CXX obj/third_party/electron_node/libnode/target_agent.o
+[178/1143] CXX obj/third_party/electron_node/libnode/dom_storage_agent.o
+[179/1143] CXX obj/third_party/electron_node/libnode/target_manager.o
+[180/1143] CXX obj/third_party/electron_node/libnode/network_inspector.o
+[181/1143] CXX obj/third_party/electron_node/libnode/worker_inspector.o
+[182/1143] CXX obj/third_party/electron_node/libnode/worker_agent.o
+[183/1143] CXX obj/third_party/electron_node/libnode/main_thread_interface.o
+[184/1143] CXX obj/third_party/electron_node/libnode/network_agent.o
+[185/1143] CXX obj/third_party/electron_node/libnode/node_sqlite.o
+[186/1143] CXX obj/third_party/electron_node/libnode/IO.o
+[187/1143] CXX obj/third_party/electron_node/libnode/runtime_agent.o
+[188/1143] CXX obj/third_party/electron_node/libnode/inspector_socket.o
+[189/1143] CXX obj/third_party/electron_node/libnode/DOMStorage.o
+[190/1143] CXX obj/third_party/electron_node/libnode/inspector_socket_server.o
+[191/1143] CXX obj/third_party/electron_node/libnode/Network.o
+[192/1143] CXX obj/third_party/electron_node/libnode/storage_agent.o
+[193/1143] CXX obj/third_party/electron_node/libnode/NodeRuntime.o
+[194/1143] CXX obj/third_party/electron_node/libnode/NodeWorker.o
+[195/1143] CXX obj/third_party/electron_node/libnode/NodeTracing.o
+[196/1143] CXX obj/third_party/electron_node/libnode/Target.o
+[197/1143] CXX obj/third_party/electron_node/libnode/Storage.o
+[198/1143] CXX obj/third_party/electron_node/libnode/Protocol.o
+[199/1143] CXX obj/third_party/electron_node/libnode/inspector_agent.o
+[200/1143] CXX obj/third_party/electron_node/libnode/inspector_js_api.o
+[201/1143] CXX obj/third_party/electron_node/libnode/inspector_io.o
+[202/1143] CXX obj/electron/electron_natives_codecache/electron_natives_codecache_main.o
+[203/1143] CXX obj/third_party/electron_node/libnode/inspector_profiler.o
+[204/1143] CXX obj/third_party/electron_node/node_mksnapshot/node_mksnapshot.o
+[205/1143] LINK ./electron_natives_codecache
+[206/1143] LINK ./node_mksnapshot
+[207/1143] ACTION //electron:run_electron_natives_codecache_sandbox(//build/toolchain/mac:clang_arm64)
+electron_natives_codecache[sandbox]: wrote 2 entries (108264 bytes) to gen/electron_natives_code_cache_sandbox.cc
+[208/1143] ACTION //electron:run_electron_natives_codecache_worker(//build/toolchain/mac:clang_arm64)
+electron_natives_codecache[worker]: wrote 2 entries (192496 bytes) to gen/electron_natives_code_cache_worker.cc
+[209/1143] ACTION //electron:run_electron_natives_codecache_utility(//build/toolchain/mac:clang_arm64)
+electron_natives_codecache[utility]: wrote 2 entries (238024 bytes) to gen/electron_natives_code_cache_utility.cc
+[210/1143] ACTION //electron:run_electron_natives_codecache_renderer(//build/toolchain/mac:clang_arm64)
+electron_natives_codecache[renderer]: wrote 390 entries (7659672 bytes) to gen/electron_natives_code_cache_renderer.cc
+[211/1143] ACTION //third_party/electron_node:run_node_mksnapshot(//build/toolchain/mac:clang_arm64)
+[212/1143] CXX obj/electron/electron_natives_codecache_snapshot/electron_natives_codecache_main.o
+[213/1143] CXX obj/third_party/electron_node/node_snapshot/node_snapshot.o
+[214/1143] LINK ./electron_natives_codecache_snapshot
+[215/1143] ACTION //electron:run_electron_natives_codecache_browser(//build/toolchain/mac:clang_arm64)
+electron_natives_codecache[browser]: wrote 3 entries (417688 bytes) to gen/electron_natives_code_cache_browser.cc
+[216/1143] CXX obj/electron/electron_lib/command_line_args.o
+[217/1143] CXX obj/electron/electron_lib/uv_task_runner.o
+[218/1143] OBJCXX obj/electron/electron_framework_shared_library/electron_library_main.o
+[219/1143] CXX obj/electron/electron_lib/electron_crash_reporter_client.o
+[220/1143] CXX obj/electron/electron_lib/electron_content_client.o
+[221/1143] CXX obj/electron/electron_lib/node_main.o
+[222/1143] CXX obj/electron/electron_lib/electron_api_clipboard.o
+[223/1143] CXX obj/electron/electron_lib/electron_api_clipboard_item.o
+[224/1143] CXX obj/electron/electron_lib/electron_api_content_tracing.o
+[225/1143] CXX obj/electron/electron_lib/electron_api_crash_reporter.o
+[226/1143] CXX obj/electron/electron_lib/electron_api_auto_updater.o
+[227/1143] CXX obj/electron/electron_lib/electron_api_cookies.o
+[228/1143] OBJCXX obj/electron/electron_lib/electron_api_desktop_capturer_mac.o
+[229/1143] CXX obj/electron/electron_lib/electron_main_delegate.o
+[230/1143] CXX obj/electron/electron_lib/electron_api_data_pipe_holder.o
+[231/1143] CXX obj/electron/electron_lib/electron_api_debugger.o
+[232/1143] CXX obj/electron/electron_lib/electron_api_download_item.o
+[233/1143] CXX obj/electron/electron_lib/electron_api_desktop_capturer.o
+[234/1143] CXX obj/electron/electron_lib/electron_api_event_emitter.o
+[235/1143] CXX obj/electron/electron_lib/electron_api_in_app_purchase.o
+[236/1143] CXX obj/electron/electron_lib/electron_api_ipc_event.o
+[237/1143] CXX obj/electron/electron_lib/electron_api_menu_template.o
+[238/1143] CXX obj/electron/electron_lib/electron_api_browser_window.o
+[239/1143] CXX obj/electron/electron_lib/electron_api_dialog.o
+[240/1143] CXX obj/electron/electron_lib/electron_api_msix_updater.o
+[241/1143] CXX obj/electron/electron_lib/electron_api_native_theme.o
+[242/1143] CXX obj/electron/electron_lib/electron_api_base_window.o
+[243/1143] CXX obj/electron/electron_lib/electron_api_global_shortcut.o
+[244/1143] CXX obj/electron/electron_lib/electron_api_printing.o
+[245/1143] CXX obj/electron/electron_lib/electron_api_power_monitor.o
+[246/1143] CXX obj/electron/electron_lib/electron_api_net_log.o
+[247/1143] CXX obj/electron/electron_lib/electron_api_app.o
+[248/1143] CXX obj/electron/electron_lib/electron_api_ipc_dispatch.o
+[249/1143] CXX obj/electron/electron_lib/electron_api_power_save_blocker.o
+[250/1143] CXX obj/electron/electron_lib/electron_api_push_notifications.o
+[251/1143] CXX obj/electron/electron_lib/electron_api_notification.o
+[252/1143] CXX obj/electron/electron_lib/electron_api_menu_roles.o
+[253/1143] CXX obj/electron/electron_lib/electron_api_menu_item.o
+[254/1143] CXX obj/electron/electron_lib/electron_api_menu.o
+[255/1143] CXX obj/electron/electron_lib/electron_api_screen.o
+[256/1143] CXX obj/electron/electron_lib/electron_api_service_worker_context.o
+[257/1143] CXX obj/electron/electron_lib/electron_api_system_preferences.o
+[258/1143] CXX obj/electron/electron_lib/electron_api_safe_storage.o
+[259/1143] CXX obj/electron/electron_lib/electron_api_tray.o
+[260/1143] CXX obj/electron/electron_lib/electron_api_protocol.o
+[261/1143] CXX obj/electron/electron_lib/electron_api_view.o
+[262/1143] CXX obj/electron/electron_lib/gpu_info_enumerator.o
+[263/1143] CXX obj/electron/electron_lib/electron_api_service_worker_main.o
+[264/1143] CXX obj/electron/electron_lib/frame_subscriber.o
+[265/1143] CXX obj/electron/electron_lib/electron_api_web_view_manager.o
+[266/1143] CXX obj/electron/electron_lib/electron_api_web_socket.o
+[267/1143] CXX obj/electron/electron_lib/load_url_promises.o
+[268/1143] CXX obj/electron/electron_lib/electron_api_utility_process.o
+[269/1143] CXX obj/electron/electron_lib/ui_event.o
+[270/1143] CXX obj/electron/electron_lib/gpuinfo_manager.o
+[271/1143] CXX obj/electron/electron_lib/auto_updater.o
+[272/1143] CXX obj/electron/electron_lib/process_metric.o
+[273/1143] CXX obj/electron/electron_lib/app_package.o
+[274/1143] CXX obj/electron/electron_lib/badge_manager_factory.o
+[275/1143] CXX obj/electron/electron_lib/electron_api_web_contents_view.o
+[276/1143] CXX obj/electron/electron_lib/save_page_handler.o
+[277/1143] CXX obj/electron/electron_lib/badge_manager.o
+[278/1143] CXX obj/electron/electron_lib/electron_api_image_view.o
+[279/1143] CXX obj/electron/electron_lib/message_port.o
+[280/1143] CXX obj/electron/electron_lib/electron_api_web_request.o
+[281/1143] CXX obj/electron/electron_lib/browser.o
+[282/1143] CXX obj/electron/electron_lib/electron_api_session.o
+[283/1143] CXX obj/electron/electron_lib/child_web_contents_tracker.o
+[284/1143] CXX obj/electron/electron_lib/browser_process_impl.o
+[285/1143] CXX obj/electron/electron_lib/electron_api_web_contents_impl.o
+[286/1143] CXX obj/electron/electron_lib/cookie_change_notifier.o
+[287/1143] CXX obj/electron/electron_lib/electron_api_sw_ipc_handler_impl.o
+[288/1143] CXX obj/electron/electron_lib/electron_autofill_driver_factory.o
+[289/1143] CXX obj/electron/electron_lib/electron_api_web_frame_main.o
+[290/1143] CXX obj/electron/electron_lib/electron_bluetooth_delegate.o
+[291/1143] CXX obj/electron/electron_lib/electron_crypto_module_delegate_nss.o
+[292/1143] CXX obj/electron/electron_lib/electron_preconnect_manager_delegate.o
+[293/1143] CXX obj/electron/electron_lib/electron_gpu_client.o
+[294/1143] CXX obj/electron/electron_lib/electron_speech_recognition_manager_delegate.o
+[295/1143] CXX obj/electron/electron_lib/electron_api_ipc_handler_impl.o
+[296/1143] OBJCXX obj/electron/electron_lib/feature_list_mac.o
+[297/1143] CXX obj/electron/electron_lib/feature_list.o
+[298/1143] CXX obj/electron/electron_lib/electron_web_ui_controller_factory.o
+[299/1143] CXX obj/electron/electron_lib/electron_autofill_driver.o
+[300/1143] CXX obj/electron/electron_lib/electron_download_manager_delegate.o
+[301/1143] OBJCXX obj/electron/electron_lib/file_select_helper_mac.o
+[302/1143] CXX obj/electron/electron_lib/file_system_access_permission_context_factory.o
+[303/1143] CXX obj/electron/electron_lib/electron_browser_context.o
+[304/1143] CXX obj/electron/electron_lib/electron_browser_main_parts.o
+[305/1143] CXX obj/electron/electron_lib/font_defaults.o
+[306/1143] CXX obj/electron/electron_lib/electron_api_web_contents.o
+[307/1143] CXX obj/electron/electron_lib/electron_permission_manager.o
+[308/1143] CXX obj/electron/electron_lib/file_system_access_web_contents_helper.o
+[309/1143] CXX obj/electron/electron_lib/electron_web_contents_utility_handler_impl.o
+[310/1143] CXX obj/electron/electron_lib/hid_chooser_context_factory.o
+[311/1143] CXX obj/electron/electron_lib/electron_hid_delegate.o
+[312/1143] CXX obj/electron/electron_lib/electron_navigation_throttle.o
+[313/1143] CXX obj/electron/electron_lib/javascript_environment.o
+[314/1143] CXX obj/electron/electron_lib/media_capture_devices_dispatcher.o
+[315/1143] CXX obj/electron/electron_lib/media_device_id_salt.o
+[316/1143] CXX obj/electron/electron_lib/hid_chooser_context.o
+[317/1143] CXX obj/electron/electron_lib/file_select_helper.o
+[318/1143] CXX obj/electron/electron_lib/electron_metrics_log_uploader.o
+[319/1143] CXX obj/electron/electron_lib/asar_file_validator.o
+[320/1143] CXX obj/electron/electron_lib/electron_metrics_service_client.o
+[321/1143] CXX obj/electron/electron_lib/microtasks_runner.o
+[322/1143] CXX obj/electron/electron_lib/file_system_access_permission_context.o
+[323/1143] CXX obj/electron/electron_lib/asar_url_loader_factory.o
+[324/1143] CXX obj/electron/electron_lib/asar_url_loader.o
+[325/1143] CXX obj/electron/electron_lib/electron_browser_client.o
+[326/1143] CXX obj/electron/electron_lib/cert_verifier_client.o
+[327/1143] CXX obj/electron/electron_lib/bluetooth_chooser.o
+[328/1143] CXX obj/electron/electron_lib/client_certificate_responder_delegate.o
+[329/1143] CXX obj/electron/electron_lib/network_context_service_factory.o
+[330/1143] CXX obj/electron/electron_lib/login_handler.o
+[331/1143] CXX obj/electron/electron_lib/native_window.o
+[332/1143] CXX obj/electron/electron_lib/node_stream_loader.o
+[333/1143] CXX obj/electron/electron_lib/network_context_service.o
+[334/1143] CXX obj/electron/electron_lib/resolve_host_function.o
+[335/1143] CXX obj/electron/electron_lib/proxying_websocket.o
+[336/1143] CXX obj/electron/electron_lib/notification.o
+[337/1143] CXX obj/electron/electron_lib/electron_url_loader_factory.o
+[338/1143] CXX obj/electron/electron_lib/notification_presenter.o
+[339/1143] CXX obj/electron/electron_lib/resolve_proxy_helper.o
+[340/1143] CXX obj/electron/electron_lib/url_loader_network_observer.o
+[341/1143] CXX obj/electron/electron_lib/network_hints_handler_impl.o
+[342/1143] CXX obj/electron/electron_lib/hid_chooser_controller.o
+[343/1143] CXX obj/electron/electron_lib/osr_view_proxy.o
+[344/1143] CXX obj/electron/electron_lib/proxying_url_loader_factory.o
+[345/1143] CXX obj/electron/electron_lib/osr_paint_event.o
+[346/1143] CXX obj/electron/electron_lib/osr_host_display_client.o
+[347/1143] CXX obj/electron/electron_lib/plugin_utils.o
+[348/1143] CXX obj/electron/electron_lib/platform_notification_service.o
+[349/1143] CXX obj/electron/electron_lib/system_network_context_manager.o
+[350/1143] CXX obj/electron/electron_lib/url_loader_factory_gate.o
+[351/1143] CXX obj/electron/electron_lib/preload_script.o
+[352/1143] CXX obj/electron/electron_lib/relauncher.o
+[353/1143] CXX obj/electron/electron_lib/preload_code_cache.o
+[354/1143] CXX obj/electron/electron_lib/session_preferences.o
+[355/1143] CXX obj/electron/electron_lib/special_storage_policy.o
+[356/1143] CXX obj/electron/electron_lib/accelerator_util.o
+[357/1143] CXX obj/electron/electron_lib/electron_tracing_delegate.o
+[358/1143] CXX obj/electron/electron_lib/serial_chooser_context_factory.o
+[359/1143] CXX obj/electron/electron_lib/protocol_registry.o
+[360/1143] CXX obj/electron/electron_lib/serial_chooser_context.o
+[361/1143] CXX obj/electron/electron_lib/electron_background_tracing_metrics_provider.o
+[362/1143] CXX obj/electron/electron_lib/osr_video_consumer.o
+[363/1143] CXX obj/electron/electron_lib/devtools_ui.o
+[364/1143] CXX obj/electron/electron_lib/osr_render_widget_host_view.o
+[365/1143] CXX obj/electron/electron_lib/serial_chooser_controller.o
+[366/1143] CXX obj/electron/electron_lib/renderer_startup_data.o
+[367/1143] CXX obj/electron/electron_lib/devtools_context_menu.o
+[368/1143] CXX obj/electron/electron_lib/drag_util.o
+[369/1143] CXX obj/electron/electron_lib/inspectable_web_contents_view_delegate.o
+[370/1143] CXX obj/electron/electron_lib/devtools_ui_bundle_data_source.o
+[371/1143] CXX obj/electron/electron_lib/electron_menu_model.o
+[372/1143] CXX obj/electron/electron_lib/tray_icon.o
+[373/1143] CXX obj/electron/electron_lib/devtools_manager_delegate.o
+[374/1143] CXX obj/electron/electron_lib/devtools_ui_theme_data_source.o
+[375/1143] CXX obj/electron/electron_lib/electron_serial_delegate.o
+[376/1143] CXX obj/electron/electron_lib/usb_chooser_context_factory.o
+[377/1143] CXX obj/electron/electron_lib/draggable_region_debugger.o
+[378/1143] CXX obj/electron/electron_lib/autofill_popup.o
+[379/1143] CXX obj/electron/electron_lib/osr_web_contents_view.o
+[380/1143] CXX obj/electron/electron_lib/usb_chooser_controller.o
+[381/1143] CXX obj/electron/electron_lib/usb_chooser_context.o
+[382/1143] CXX obj/electron/electron_lib/inspectable_web_contents_view.o
+[383/1143] CXX obj/electron/electron_lib/web_contents_zoom_controller.o
+[384/1143] CXX obj/electron/electron_lib/zoom_level_delegate.o
+[385/1143] CXX obj/electron/electron_lib/web_view_manager.o
+[386/1143] CXX obj/electron/electron_lib/electron_usb_delegate.o
+[387/1143] CXX obj/electron/electron_lib/accessibility_ui.o
+[388/1143] CXX obj/electron/electron_lib/inspectable_web_contents.o
+[389/1143] CXX obj/electron/electron_lib/web_contents_preferences.o
+[390/1143] CXX obj/electron/electron_lib/window_list.o
+[391/1143] CXX obj/electron/electron_lib/electron_authenticator_request_delegate.o
+[392/1143] CXX obj/electron/electron_lib/crashpad_support.o
+[393/1143] CXX obj/electron/electron_lib/electron_authenticator_request_client_delegate.o
+[394/1143] CXX obj/electron/electron_lib/electron_api_asar.o
+[395/1143] CXX obj/electron/electron_lib/electron_api_command_line.o
+[396/1143] CXX obj/electron/electron_lib/electron_api_events.o
+[397/1143] CXX obj/electron/electron_lib/application_info.o
+[398/1143] CXX obj/electron/electron_lib/electron_api_shell.o
+[399/1143] CXX obj/electron/electron_lib/electron_api_native_image.o
+[400/1143] CXX obj/electron/electron_lib/electron_api_v8_util.o
+[401/1143] CXX obj/electron/electron_lib/web_contents_permission_helper.o
+[402/1143] CXX obj/electron/electron_lib/archive.o
+[403/1143] CXX obj/electron/electron_lib/color_util.o
+[404/1143] CXX obj/electron/electron_lib/scoped_temporary_file.o
+[405/1143] CXX obj/electron/electron_lib/electron_command_line.o
+[406/1143] CXX obj/electron/electron_lib/features.o
+[407/1143] CXX obj/electron/electron_lib/electron_paths.o
+[408/1143] CXX obj/electron/electron_lib/crash_keys.o
+[409/1143] CXX obj/electron/electron_lib/asar_util.o
+[410/1143] CXX obj/electron/electron_lib/electron_bindings.o
+[411/1143] CXX obj/electron/electron_lib/accelerator_converter.o
+[412/1143] CXX obj/electron/electron_lib/electron_api_net.o
+[413/1143] CXX obj/electron/electron_lib/electron_api_testing.o
+[414/1143] CXX obj/electron/electron_lib/image_converter.o
+[415/1143] CXX obj/electron/electron_lib/gfx_converter.o
+[416/1143] CXX obj/electron/electron_lib/login_item_settings_converter.o
+[417/1143] CXX obj/electron/electron_lib/message_box_converter.o
+[418/1143] CXX obj/electron/electron_lib/serialized_value_converter.o
+[419/1143] CXX obj/electron/electron_lib/service_worker_converter.o
+[420/1143] CXX obj/electron/electron_lib/time_converter.o
+[421/1143] CXX obj/electron/electron_lib/media_converter.o
+[422/1143] CXX obj/electron/electron_lib/blink_converter.o
+[423/1143] CXX obj/electron/electron_lib/cleaned_up_at_exit.o
+[424/1143] CXX obj/electron/electron_lib/frame_converter.o
+[425/1143] CXX obj/electron/electron_lib/value_converter.o
+[426/1143] CXX obj/electron/electron_lib/conversion_error.o
+[427/1143] CXX obj/electron/electron_lib/destroyable.o
+[428/1143] CXX obj/electron/electron_lib/error_thrower.o
+[429/1143] CXX obj/electron/electron_lib/electron_api_shared_texture.o
+[430/1143] CXX obj/electron/electron_lib/locker.o
+[431/1143] CXX obj/electron/electron_lib/event.o
+[432/1143] CXX obj/electron/electron_lib/event_emitter_template.o
+[433/1143] CXX obj/electron/electron_lib/object_builder.o
+[434/1143] CXX obj/electron/electron_lib/interned_strings.o
+[435/1143] CXX obj/electron/electron_lib/function_template.o
+[436/1143] CXX obj/electron/electron_lib/node_event_emitter.o
+[437/1143] CXX obj/electron/electron_lib/electron_api_url_loader.o
+[438/1143] CXX obj/electron/electron_lib/callback.o
+[439/1143] CXX obj/electron/electron_lib/object_template_builder.o
+[440/1143] CXX obj/electron/electron_lib/per_context_template_data.o
+[441/1143] CXX obj/electron/electron_lib/persistent_dictionary.o
+[442/1143] CXX obj/electron/electron_lib/options_reader.o
+[443/1143] CXX obj/electron/electron_lib/osr_converter.o
+[444/1143] CXX obj/electron/electron_lib/event_emitter_caller.o
+[445/1143] CXX obj/electron/electron_lib/node_entry_scope.o
+[446/1143] CXX obj/electron/electron_lib/heap_snapshot.o
+[447/1143] CXX obj/electron/electron_lib/logging.o
+[448/1143] CXX obj/electron/electron_lib/wrappable.o
+[449/1143] CXX obj/electron/electron_lib/keyboard_util.o
+[450/1143] CXX obj/electron/electron_lib/promise.o
+[451/1143] CXX obj/electron/electron_lib/trackable_object.o
+[452/1143] CXX obj/electron/electron_lib/process_util.o
+[453/1143] CXX obj/electron/electron_lib/v8_oom_diagnostics.o
+[454/1143] CXX obj/electron/electron_lib/platform_util.o
+[455/1143] CXX obj/electron/electron_lib/content_converter.o
+[456/1143] CXX obj/electron/electron_lib/file_dialog_converter.o
+[457/1143] CXX obj/electron/electron_lib/net_converter.o
+[458/1143] CXX obj/electron/electron_lib/skia_util.o
+[459/1143] CXX obj/electron/electron_lib/reply_channel.o
+[460/1143] CXX obj/electron/electron_lib/object_cache.o
+[461/1143] CXX obj/electron/electron_lib/node_natives_code_cache.o
+[462/1143] CXX obj/electron/electron_lib/v8_util.o
+[463/1143] CXX obj/electron/electron_lib/electron_api_spell_check_client.o
+[464/1143] CXX obj/electron/electron_lib/node_util.o
+[465/1143] CXX obj/electron/electron_lib/browser_exposed_renderer_interfaces.o
+[466/1143] CXX obj/electron/electron_lib/electron_api_crash_reporter_renderer.o
+[467/1143] CXX obj/electron/electron_lib/electron_api_web_utils.o
+[468/1143] CXX obj/electron/electron_lib/electron_smooth_round_rect.o
+[469/1143] CXX obj/electron/electron_lib/content_settings_observer.o
+[470/1143] CXX obj/electron/electron_lib/oom_stack_trace.o
+[471/1143] CXX obj/electron/electron_lib/electron_autofill_agent.o
+[472/1143] CXX obj/electron/electron_lib/electron_api_service_impl.o
+[473/1143] CXX obj/electron/electron_lib/electron_ipc_native.o
+[474/1143] CXX obj/electron/electron_lib/preload_environment.o
+[475/1143] CXX obj/electron/electron_lib/node_bindings.o
+[476/1143] CXX obj/electron/electron_lib/electron_api_ipc_renderer.o
+[477/1143] CXX obj/electron/electron_lib/electron_api_context_bridge.o
+[478/1143] CXX obj/electron/electron_lib/electron_sandboxed_renderer_client.o
+[479/1143] CXX obj/electron/electron_lib/electron_api_web_frame.o
+[480/1143] CXX obj/electron/electron_lib/preload_utils.o
+[481/1143] CXX obj/electron/electron_lib/service_worker_data.o
+[482/1143] CXX obj/electron/electron_lib/preload_realm_context.o
+[483/1143] OBJCXX obj/electron/electron_lib/animation_util_mac.o
+[484/1143] CXX obj/electron/electron_lib/web_worker_observer.o
+[485/1143] CXX obj/electron/electron_lib/electron_renderer_client.o
+[486/1143] CXX obj/electron/electron_lib/electron_api_local_ai_handler.o
+[487/1143] OBJCXX obj/electron/electron_lib/electron_main_delegate_mac.o
+[488/1143] CXX obj/electron/electron_lib/electron_render_frame_observer.o
+[489/1143] OBJCXX obj/electron/electron_lib/electron_api_clipboard_mac.o
+[490/1143] CXX obj/electron/electron_lib/parent_port.o
+[491/1143] OBJCXX obj/electron/electron_lib/electron_api_native_theme_mac.o
+[492/1143] CXX obj/electron/electron_lib/electron_content_utility_client.o
+[493/1143] CXX obj/electron/electron_lib/node_service.o
+[494/1143] OBJCXX obj/electron/electron_lib/electron_api_power_monitor_mac.o
+[495/1143] OBJCXX obj/electron/electron_lib/electron_api_push_notifications_mac.o
+[496/1143] CXX obj/electron/electron_lib/window_setup.o
+[497/1143] OBJCXX obj/electron/electron_lib/electron_api_app_mac.o
+[498/1143] CXX obj/electron/electron_lib/renderer_client_base.o
+[499/1143] OBJCXX obj/electron/electron_lib/dict_util.o
+[500/1143] OBJCXX obj/electron/electron_lib/electron_api_system_preferences_mac.o
+[501/1143] OBJCXX obj/electron/electron_lib/auto_updater_mac.o
+[502/1143] OBJCXX obj/electron/electron_lib/electron_api_menu_mac.o
+[503/1143] CXX obj/electron/electron_lib/security_warnings.o
+[504/1143] OBJCXX obj/electron/electron_lib/electron_api_base_window_mac.o
+[505/1143] OBJCXX obj/electron/electron_lib/electron_application.o
+[506/1143] OBJCXX obj/electron/electron_lib/in_app_purchase.o
+[507/1143] OBJCXX obj/electron/electron_lib/in_app_purchase_product.o
+[508/1143] OBJCXX obj/electron/electron_lib/in_app_purchase_observer.o
+[509/1143] OBJCXX obj/electron/electron_lib/electron_application_delegate.o
+[510/1143] OBJCXX obj/electron/electron_lib/notification_center_delegate.o
+[511/1143] OBJCXX obj/electron/electron_lib/notification_presenter_mac.o
+[512/1143] CXX obj/electron/electron_lib/relauncher_mac.o
+[513/1143] OBJCXX obj/electron/electron_lib/cocoa_notification.o
+[514/1143] OBJCXX obj/electron/electron_lib/certificate_viewer_mac.o
+[515/1143] OBJCXX obj/electron/electron_lib/browser_mac.o
+[516/1143] OBJCXX obj/electron/electron_lib/electron_ns_panel.o
+[517/1143] OBJCXX obj/electron/electron_lib/osr_host_display_client_mac.o
+[518/1143] OBJCXX obj/electron/electron_lib/electron_browser_main_parts_mac.o
+[519/1143] OBJCXX obj/electron/electron_lib/electron_preview_item.o
+[520/1143] OBJCXX obj/electron/electron_lib/event_dispatching_window.o
+[521/1143] OBJCXX obj/electron/electron_lib/electron_native_widget_mac.o
+[522/1143] OBJCXX obj/electron/electron_lib/certificate_trust_mac.o
+[523/1143] OBJCXX obj/electron/electron_lib/NSString+ANSI.o
+[524/1143] OBJCXX obj/electron/electron_lib/native_window_mac.o
+[525/1143] OBJCXX obj/electron/electron_lib/electron_bundle_mover.o
+[526/1143] OBJCXX obj/electron/electron_lib/window_buttons_proxy.o
+[527/1143] OBJCXX obj/electron/electron_lib/electron_api_web_contents_mac.o
+[528/1143] OBJCXX obj/electron/electron_lib/electron_menu_controller.o
+[529/1143] OBJCXX obj/electron/electron_lib/drag_util_mac.o
+[530/1143] OBJCXX obj/electron/electron_lib/views_delegate_mac.o
+[531/1143] OBJCXX obj/electron/electron_lib/tray_icon_cocoa.o
+[532/1143] OBJCXX obj/electron/electron_lib/root_view_mac.o
+[533/1143] OBJCXX obj/electron/electron_lib/electron_platform_passkeys_discovery_mac.o
+[534/1143] OBJCXX obj/electron/electron_lib/electron_ns_window_delegate.o
+[535/1143] OBJCXX obj/electron/electron_lib/electron_touch_bar.o
+[536/1143] OBJCXX obj/electron/electron_lib/integrity_digest.o
+[537/1143] OBJCXX obj/electron/electron_lib/application_info_mac.o
+[538/1143] OBJCXX obj/electron/electron_lib/electron_api_native_image_mac.o
+[539/1143] OBJCXX obj/electron/electron_lib/language_util_mac.o
+[540/1143] OBJCXX obj/electron/electron_lib/main_application_bundle.o
+[541/1143] CXX obj/electron/electron_lib/codesign_util.o
+[542/1143] OBJCXX obj/electron/electron_lib/archive_mac.o
+[543/1143] CXX obj/electron/electron_lib/node_bindings_mac.o
+[544/1143] OBJCXX obj/electron/electron_lib/mac_util.o
+[545/1143] OBJCXX obj/electron/electron_lib/message_box_mac.o
+[546/1143] OBJCXX obj/electron/electron_lib/file_dialog_mac.o
+[547/1143] OBJCXX obj/electron/electron_lib/osr_web_contents_view_mac.o
+[548/1143] OBJCXX obj/electron/electron_lib/platform_util_mac.o
+[549/1143] CXX obj/electron/electron_lib/electron_browser_main_parts_posix.o
+[550/1143] OBJCXX obj/electron/electron_lib/electron_platform_passkeys_authenticator_mac.o
+[551/1143] CXX obj/electron/electron_lib/fake_location_provider.o
+[552/1143] CXX obj/electron/electron_lib/plugin_info.o
+[553/1143] CXX obj/electron/electron_lib/electron_natives_code_cache_sandbox.o
+[554/1143] OBJCXX obj/electron/electron_lib/electron_ns_window.o
+[555/1143] CXX obj/electron/electron_lib/electron_natives_code_cache_browser.o
+[556/1143] CXX obj/electron/electron_lib/electron_natives_code_cache_utility.o
+[557/1143] CXX obj/electron/electron_lib/electron_natives_code_cache_worker.o
+[558/1143] CXX obj/electron/electron_lib/electron_plugin_info_host_impl.o
+[559/1143] CXX obj/electron/electron_lib/autofill_popup_view.o
+[560/1143] CXX obj/electron/electron_lib/extension_action_api.o
+[561/1143] CXX obj/electron/electron_lib/utility_ai_manager.o
+[562/1143] CXX obj/electron/electron_lib/utility_ai_language_model.o
+[563/1143] CXX obj/electron/electron_lib/electron_runtime_api_delegate.o
+[564/1143] CXX obj/electron/electron_lib/electron_management_api_delegate.o
+[565/1143] CXX obj/electron/electron_lib/electron_api_extensions.o
+[566/1143] CXX obj/electron/electron_lib/electron_browser_context_keyed_service_factories.o
+[567/1143] CXX obj/electron/electron_lib/print_render_frame_helper_delegate.o
+[568/1143] CXX obj/electron/electron_lib/electron_natives_code_cache_renderer.o
+[569/1143] CXX obj/electron/electron_lib/resources_private_api.o
+[570/1143] CXX obj/electron/electron_lib/electron_component_extension_resource_manager.o
+[571/1143] CXX obj/electron/electron_lib/print_to_pdf.o
+[572/1143] CXX obj/electron/electron_lib/electron_extension_system_factory.o
+[573/1143] CXX obj/electron/electron_lib/proxying_ai_manager.o
+[574/1143] CXX obj/electron/electron_lib/print_view_manager_electron.o
+[575/1143] CXX obj/electron/electron_lib/electron_kiosk_delegate.o
+[576/1143] CXX obj/electron/electron_lib/electron_extension_loader.o
+[577/1143] CXX obj/electron/electron_lib/printing_utils.o
+[578/1143] CXX obj/electron/electron_lib/electron_extension_system.o
+[579/1143] CXX obj/electron/electron_lib/electron_extension_web_contents_observer.o
+[580/1143] CXX obj/electron/electron_lib/electron_extensions_browser_api_provider.o
+[581/1143] CXX obj/electron/electron_lib/electron_process_manager_delegate.o
+[582/1143] CXX obj/electron/electron_lib/electron_extensions_api_provider.o
+[583/1143] CXX obj/electron/electron_lib/electron_extensions_client.o
+[584/1143] CXX obj/electron/electron_lib/extension_converter.o
+[585/1143] CXX obj/electron/electron_lib/fuses.o
+[586/1143] CXX obj/electron/electron_lib/electron_extensions_renderer_api_provider.o
+[587/1143] CXX obj/electron/electron_lib/streams_private_api.o
+[588/1143] CXX obj/electron/electron_lib/electron_extension_host_delegate.o
+[589/1143] CXX obj/electron/electron_lib/electron_extension_tab_util.o
+[590/1143] CXX obj/electron/electron_lib/electron_extensions_renderer_client.o
+[591/1143] CXX obj/electron/electron_lib/tabs_api.o
+[592/1143] CXX obj/electron/electron_lib/electron_messaging_delegate.o
+[593/1143] CXX obj/electron/electron_lib/electron_extensions_browser_client.o
+[594/1143] CXX obj/electron/electron_lib/electron_extensions_api_client.o
+[595/1143] CXX obj/electron/electron_lib/pdf_viewer_private_api.o
+[596/1143] CXX obj/electron/electron_lib/electron_pdf_document_helper_client.o
+[597/1143] SOLINK 'obj/electron/electron_framework_shared_library/Electron Framework' 'obj/electron/electron_framework_shared_library/Electron Framework.TOC'
+[598/1143] ACTION //electron:electron_resource_allowlist(//build/toolchain/mac:clang_arm64)
+[599/1143] ACTION //electron:packed_resources_locales_am_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[600/1143] ACTION //electron:packed_resources_locales_am_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[601/1143] ACTION //electron:packed_resources_locales_ar_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[602/1143] ACTION //electron:packed_resources_locales_am__repack(//build/toolchain/mac:clang_arm64)
+[603/1143] ACTION //electron:packed_resources_locales_am_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[604/1143] ACTION //electron:packed_resources_locales_af_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[605/1143] ACTION //electron:packed_resources_locales_af__repack(//build/toolchain/mac:clang_arm64)
+[606/1143] ACTION //electron:packed_resources_locales_ar_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[607/1143] ACTION //electron:packed_resources_locales_af_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[608/1143] ACTION //electron:packed_resources_locales_af_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[609/1143] ACTION //electron:packed_resources_locales_ar__repack(//build/toolchain/mac:clang_arm64)
+[610/1143] ACTION //electron:packed_resources_locales_bg_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[611/1143] ACTION //electron:packed_resources_locales_ar_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[612/1143] ACTION //electron:packed_resources_locales_bg_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[613/1143] ACTION //electron:packed_resources_locales_bg_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[614/1143] ACTION //electron:packed_resources_locales_bg__repack(//build/toolchain/mac:clang_arm64)
+[615/1143] ACTION //electron:packed_resources_locales_bn_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[616/1143] ACTION //electron:packed_resources_locales_bn_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[617/1143] ACTION //electron:packed_resources_locales_bn_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[618/1143] ACTION //electron:packed_resources_locales_bn__repack(//build/toolchain/mac:clang_arm64)
+[619/1143] ACTION //electron:packed_resources_locales_cs_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[620/1143] ACTION //electron:packed_resources_locales_ca_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[621/1143] ACTION //electron:packed_resources_locales_ca__repack(//build/toolchain/mac:clang_arm64)
+[622/1143] ACTION //electron:packed_resources_locales_ca_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[623/1143] ACTION //electron:packed_resources_locales_ca_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[624/1143] ACTION //electron:packed_resources_locales_cs_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[625/1143] ACTION //electron:packed_resources_locales_da_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[626/1143] ACTION //electron:packed_resources_locales_cs_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[627/1143] ACTION //electron:packed_resources_locales_cs__repack(//build/toolchain/mac:clang_arm64)
+[628/1143] ACTION //electron:packed_resources_locales_da_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[629/1143] ACTION //electron:packed_resources_locales_da__repack(//build/toolchain/mac:clang_arm64)
+[630/1143] ACTION //electron:packed_resources_locales_de__repack(//build/toolchain/mac:clang_arm64)
+[631/1143] ACTION //electron:packed_resources_locales_da_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[632/1143] ACTION //electron:packed_resources_locales_de_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[633/1143] ACTION //electron:packed_resources_locales_de_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[634/1143] ACTION //electron:packed_resources_locales_de_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[635/1143] ACTION //electron:packed_resources_locales_el_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[636/1143] ACTION //electron:packed_resources_locales_el_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[637/1143] ACTION //electron:packed_resources_locales_el_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[638/1143] ACTION //electron:packed_resources_locales_el__repack(//build/toolchain/mac:clang_arm64)
+[639/1143] ACTION //electron:packed_resources_locales_en-GB_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[640/1143] ACTION //electron:packed_resources_locales_en-GB__repack(//build/toolchain/mac:clang_arm64)
+[641/1143] ACTION //electron:packed_resources_locales_en-GB_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[642/1143] ACTION //electron:packed_resources_locales_en-US_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[643/1143] ACTION //electron:packed_resources_locales_en-US_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[644/1143] ACTION //electron:packed_resources_locales_en-US_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[645/1143] ACTION //electron:packed_resources_locales_en-GB_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[646/1143] ACTION //electron:packed_resources_locales_es-419_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[647/1143] ACTION //electron:packed_resources_locales_en-US__repack(//build/toolchain/mac:clang_arm64)
+[648/1143] ACTION //electron:packed_resources_locales_es-419_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[649/1143] ACTION //electron:packed_resources_locales_es-419_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[650/1143] ACTION //electron:packed_resources_locales_es_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[651/1143] ACTION //electron:packed_resources_locales_es_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[652/1143] ACTION //electron:packed_resources_locales_es_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[653/1143] ACTION //electron:packed_resources_locales_es-419__repack(//build/toolchain/mac:clang_arm64)
+[654/1143] ACTION //electron:packed_resources_locales_et_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[655/1143] ACTION //electron:packed_resources_locales_et_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[656/1143] ACTION //electron:packed_resources_locales_et_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[657/1143] ACTION //electron:packed_resources_locales_et__repack(//build/toolchain/mac:clang_arm64)
+[658/1143] ACTION //electron:packed_resources_locales_es__repack(//build/toolchain/mac:clang_arm64)
+[659/1143] ACTION //electron:packed_resources_locales_fa_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[660/1143] ACTION //electron:packed_resources_locales_fa_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[661/1143] ACTION //electron:packed_resources_locales_fa_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[662/1143] ACTION //electron:packed_resources_locales_fi_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[663/1143] ACTION //electron:packed_resources_locales_fi_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[664/1143] ACTION //electron:packed_resources_locales_fil_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[665/1143] ACTION //electron:packed_resources_locales_fa__repack(//build/toolchain/mac:clang_arm64)
+[666/1143] ACTION //electron:packed_resources_locales_fi_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[667/1143] ACTION //electron:packed_resources_locales_fil_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[668/1143] ACTION //electron:packed_resources_locales_fi__repack(//build/toolchain/mac:clang_arm64)
+[669/1143] ACTION //electron:packed_resources_locales_fil_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[670/1143] ACTION //electron:packed_resources_locales_fr_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[671/1143] ACTION //electron:packed_resources_locales_fr_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[672/1143] ACTION //electron:packed_resources_locales_fr_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[673/1143] ACTION //electron:packed_resources_locales_gu_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[674/1143] ACTION //electron:packed_resources_locales_gu_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[675/1143] ACTION //electron:packed_resources_locales_gu__repack(//build/toolchain/mac:clang_arm64)
+[676/1143] ACTION //electron:packed_resources_locales_gu_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[677/1143] ACTION //electron:packed_resources_locales_fr__repack(//build/toolchain/mac:clang_arm64)
+[678/1143] ACTION //electron:packed_resources_locales_fil__repack(//build/toolchain/mac:clang_arm64)
+[679/1143] ACTION //electron:packed_resources_locales_he_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[680/1143] ACTION //electron:packed_resources_locales_he_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[681/1143] ACTION //electron:packed_resources_locales_he_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[682/1143] ACTION //electron:packed_resources_locales_hi_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[683/1143] ACTION //electron:packed_resources_locales_hi_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[684/1143] ACTION //electron:packed_resources_locales_he__repack(//build/toolchain/mac:clang_arm64)
+[685/1143] ACTION //electron:packed_resources_locales_hr_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[686/1143] ACTION //electron:packed_resources_locales_hi_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[687/1143] ACTION //electron:packed_resources_locales_hi__repack(//build/toolchain/mac:clang_arm64)
+[688/1143] ACTION //electron:packed_resources_locales_hr_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[689/1143] ACTION //electron:packed_resources_locales_hr_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[690/1143] ACTION //electron:packed_resources_locales_hu_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[691/1143] ACTION //electron:packed_resources_locales_hr__repack(//build/toolchain/mac:clang_arm64)
+[692/1143] ACTION //electron:packed_resources_locales_hu_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[693/1143] ACTION //electron:packed_resources_locales_hu_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[694/1143] ACTION //electron:packed_resources_locales_hu__repack(//build/toolchain/mac:clang_arm64)
+[695/1143] ACTION //electron:packed_resources_locales_id_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[696/1143] ACTION //electron:packed_resources_locales_id_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[697/1143] ACTION //electron:packed_resources_locales_id_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[698/1143] ACTION //electron:packed_resources_locales_id__repack(//build/toolchain/mac:clang_arm64)
+[699/1143] ACTION //electron:packed_resources_locales_it_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[700/1143] ACTION //electron:packed_resources_locales_ja_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[701/1143] ACTION //electron:packed_resources_locales_ja_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[702/1143] ACTION //electron:packed_resources_locales_it_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[703/1143] ACTION //electron:packed_resources_locales_it__repack(//build/toolchain/mac:clang_arm64)
+[704/1143] ACTION //electron:packed_resources_locales_ja_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[705/1143] ACTION //electron:packed_resources_locales_kn_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[706/1143] ACTION //electron:packed_resources_locales_it_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[707/1143] ACTION //electron:packed_resources_locales_ja__repack(//build/toolchain/mac:clang_arm64)
+[708/1143] ACTION //electron:packed_resources_locales_kn_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[709/1143] ACTION //electron:packed_resources_locales_kn__repack(//build/toolchain/mac:clang_arm64)
+[710/1143] ACTION //electron:packed_resources_locales_ko__repack(//build/toolchain/mac:clang_arm64)
+[711/1143] ACTION //electron:packed_resources_locales_ko_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[712/1143] ACTION //electron:packed_resources_locales_ko_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[713/1143] ACTION //electron:packed_resources_locales_kn_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[714/1143] ACTION //electron:packed_resources_locales_lt_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[715/1143] ACTION //electron:packed_resources_locales_ko_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[716/1143] ACTION //electron:packed_resources_locales_lt_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[717/1143] ACTION //electron:packed_resources_locales_lt_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[718/1143] ACTION //electron:packed_resources_locales_lv_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[719/1143] ACTION //electron:packed_resources_locales_lv_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[720/1143] ACTION //electron:packed_resources_locales_lt__repack(//build/toolchain/mac:clang_arm64)
+[721/1143] ACTION //electron:packed_resources_locales_lv_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[722/1143] ACTION //electron:packed_resources_locales_ml_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[723/1143] ACTION //electron:packed_resources_locales_ml_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[724/1143] ACTION //electron:packed_resources_locales_mr_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[725/1143] ACTION //electron:packed_resources_locales_lv__repack(//build/toolchain/mac:clang_arm64)
+[726/1143] ACTION //electron:packed_resources_locales_ml_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[727/1143] ACTION //electron:packed_resources_locales_mr_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[728/1143] ACTION //electron:packed_resources_locales_ml__repack(//build/toolchain/mac:clang_arm64)
+[729/1143] ACTION //electron:packed_resources_locales_mr_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[730/1143] ACTION //electron:packed_resources_locales_ms_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[731/1143] ACTION //electron:packed_resources_locales_ms_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[732/1143] ACTION //electron:packed_resources_locales_ms_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[733/1143] ACTION //electron:packed_resources_locales_mr__repack(//build/toolchain/mac:clang_arm64)
+[734/1143] ACTION //electron:packed_resources_locales_nb_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[735/1143] ACTION //electron:packed_resources_locales_ms__repack(//build/toolchain/mac:clang_arm64)
+[736/1143] ACTION //electron:packed_resources_locales_nb__repack(//build/toolchain/mac:clang_arm64)
+[737/1143] ACTION //electron:packed_resources_locales_nl_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[738/1143] ACTION //electron:packed_resources_locales_nb_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[739/1143] ACTION //electron:packed_resources_locales_nb_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[740/1143] ACTION //electron:packed_resources_locales_nl_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[741/1143] ACTION //electron:packed_resources_locales_nl_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[742/1143] ACTION //electron:packed_resources_locales_nl__repack(//build/toolchain/mac:clang_arm64)
+[743/1143] ACTION //electron:packed_resources_locales_pl_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[744/1143] ACTION //electron:packed_resources_locales_pl_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[745/1143] ACTION //electron:packed_resources_locales_pt-BR__repack(//build/toolchain/mac:clang_arm64)
+[746/1143] ACTION //electron:packed_resources_locales_pl_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[747/1143] ACTION //electron:packed_resources_locales_pt-BR_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[748/1143] ACTION //electron:packed_resources_locales_pl__repack(//build/toolchain/mac:clang_arm64)
+[749/1143] ACTION //electron:packed_resources_locales_pt-BR_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[750/1143] ACTION //electron:packed_resources_locales_pt-BR_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[751/1143] ACTION //electron:packed_resources_locales_pt-PT_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[752/1143] ACTION //electron:packed_resources_locales_pt-PT__repack(//build/toolchain/mac:clang_arm64)
+[753/1143] ACTION //electron:packed_resources_locales_ru_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[754/1143] ACTION //electron:packed_resources_locales_pt-PT_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[755/1143] ACTION //electron:packed_resources_locales_ro__repack(//build/toolchain/mac:clang_arm64)
+[756/1143] ACTION //electron:packed_resources_locales_ro_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[757/1143] ACTION //electron:packed_resources_locales_pt-PT_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[758/1143] ACTION //electron:packed_resources_locales_ro_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[759/1143] ACTION //electron:packed_resources_locales_ru_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[760/1143] ACTION //electron:packed_resources_locales_ro_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[761/1143] ACTION //electron:packed_resources_locales_ru_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[762/1143] ACTION //electron:packed_resources_locales_ru__repack(//build/toolchain/mac:clang_arm64)
+[763/1143] ACTION //electron:packed_resources_locales_sk_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[764/1143] ACTION //electron:packed_resources_locales_sk_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[765/1143] ACTION //electron:packed_resources_locales_sl_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[766/1143] ACTION //electron:packed_resources_locales_sk_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[767/1143] ACTION //electron:packed_resources_locales_sl_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[768/1143] ACTION //electron:packed_resources_locales_sk__repack(//build/toolchain/mac:clang_arm64)
+[769/1143] ACTION //electron:packed_resources_locales_sr_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[770/1143] ACTION //electron:packed_resources_locales_sl__repack(//build/toolchain/mac:clang_arm64)
+[771/1143] ACTION //electron:packed_resources_locales_sr_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[772/1143] ACTION //electron:packed_resources_locales_sl_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[773/1143] ACTION //electron:packed_resources_locales_sr_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[774/1143] ACTION //electron:packed_resources_locales_sw_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[775/1143] ACTION //electron:packed_resources_locales_sv_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[776/1143] ACTION //electron:packed_resources_locales_sv_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[777/1143] ACTION //electron:packed_resources_locales_sv_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[778/1143] ACTION //electron:packed_resources_locales_sw_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[779/1143] ACTION //electron:packed_resources_locales_sr__repack(//build/toolchain/mac:clang_arm64)
+[780/1143] ACTION //electron:packed_resources_locales_sv__repack(//build/toolchain/mac:clang_arm64)
+[781/1143] ACTION //electron:packed_resources_locales_sw_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[782/1143] ACTION //electron:packed_resources_locales_sw__repack(//build/toolchain/mac:clang_arm64)
+[783/1143] ACTION //electron:packed_resources_locales_ta_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[784/1143] ACTION //electron:packed_resources_locales_te_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[785/1143] ACTION //electron:packed_resources_locales_te_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[786/1143] ACTION //electron:packed_resources_locales_ta_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[787/1143] ACTION //electron:packed_resources_locales_ta__repack(//build/toolchain/mac:clang_arm64)
+[788/1143] ACTION //electron:packed_resources_locales_ta_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[789/1143] ACTION //electron:packed_resources_locales_te_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[790/1143] ACTION //electron:packed_resources_locales_te__repack(//build/toolchain/mac:clang_arm64)
+[791/1143] ACTION //electron:packed_resources_locales_th_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[792/1143] ACTION //electron:packed_resources_locales_th_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[793/1143] ACTION //electron:packed_resources_locales_th_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[794/1143] ACTION //electron:packed_resources_locales_tr_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[795/1143] ACTION //electron:packed_resources_locales_tr_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[796/1143] ACTION //electron:packed_resources_locales_tr_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[797/1143] ACTION //electron:packed_resources_locales_th__repack(//build/toolchain/mac:clang_arm64)
+[798/1143] ACTION //electron:packed_resources_locales_uk_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[799/1143] ACTION //electron:packed_resources_locales_uk_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[800/1143] ACTION //electron:packed_resources_locales_tr__repack(//build/toolchain/mac:clang_arm64)
+[801/1143] ACTION //electron:packed_resources_locales_uk_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[802/1143] ACTION //electron:packed_resources_locales_ur_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[803/1143] ACTION //electron:packed_resources_locales_uk__repack(//build/toolchain/mac:clang_arm64)
+[804/1143] ACTION //electron:packed_resources_locales_ur_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[805/1143] ACTION //electron:packed_resources_locales_vi__repack(//build/toolchain/mac:clang_arm64)
+[806/1143] ACTION //electron:packed_resources_locales_ur_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[807/1143] ACTION //electron:packed_resources_locales_zh-CN_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[808/1143] ACTION //electron:packed_resources_locales_ur__repack(//build/toolchain/mac:clang_arm64)
+[809/1143] ACTION //electron:packed_resources_locales_vi_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[810/1143] ACTION //electron:packed_resources_locales_vi_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[811/1143] ACTION //electron:packed_resources_locales_vi_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[812/1143] ACTION //electron:packed_resources_locales_zh-CN_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[813/1143] ACTION //electron:packed_resources_locales_zh-CN_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[814/1143] ACTION //electron:packed_resources_locales_zh-CN__repack(//build/toolchain/mac:clang_arm64)
+[815/1143] ACTION //electron:packed_resources_locales_zh-TW_FEMININE__repack(//build/toolchain/mac:clang_arm64)
+[816/1143] ACTION //electron:packed_resources_locales_zh-TW_MASCULINE__repack(//build/toolchain/mac:clang_arm64)
+[817/1143] ACTION //electron:packed_resources_locales_zh-TW_NEUTER__repack(//build/toolchain/mac:clang_arm64)
+[818/1143] ACTION //electron:packed_resources_locales_zh-TW__repack(//build/toolchain/mac:clang_arm64)
+[819/1143] COPY_BUNDLE_DATA gen/electron/electron_framework_info_plist.plist 'Electron Framework.framework/Versions/A/Resources/Info.plist'
+[820/1143] COPY_BUNDLE_DATA libffmpeg.dylib 'Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib'
+[821/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/af_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/af_MASCULINE.lproj/locale.pak'
+[822/1143] COPY_BUNDLE_DATA icudtl.dat 'Electron Framework.framework/Versions/A/Resources/icudtl.dat'
+[823/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/af_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/af_FEMININE.lproj/locale.pak'
+[824/1143] COPY_BUNDLE_DATA 'obj/electron/electron_framework_shared_library/Electron Framework' 'Electron Framework.framework/Versions/A/Electron Framework'
+[825/1143] COPY_BUNDLE_DATA gen/electron_repack/chrome_100_percent.pak 'Electron Framework.framework/Versions/A/Resources/chrome_100_percent.pak'
+[826/1143] COPY_BUNDLE_DATA v8_context_snapshot.arm64.bin 'Electron Framework.framework/Versions/A/Resources/v8_context_snapshot.arm64.bin'
+[827/1143] COPY_BUNDLE_DATA gen/electron_repack/resources.pak 'Electron Framework.framework/Versions/A/Resources/resources.pak'
+[828/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/af.pak 'Electron Framework.framework/Versions/A/Resources/af.lproj/locale.pak'
+[829/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/af_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/af_NEUTER.lproj/locale.pak'
+[830/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/am.pak 'Electron Framework.framework/Versions/A/Resources/am.lproj/locale.pak'
+[831/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/am_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/am_MASCULINE.lproj/locale.pak'
+[832/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/am_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/am_FEMININE.lproj/locale.pak'
+[833/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/am_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/am_NEUTER.lproj/locale.pak'
+[834/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ar_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ar_MASCULINE.lproj/locale.pak'
+[835/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ar.pak 'Electron Framework.framework/Versions/A/Resources/ar.lproj/locale.pak'
+[836/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bg_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/bg_FEMININE.lproj/locale.pak'
+[837/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bg_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/bg_NEUTER.lproj/locale.pak'
+[838/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ar_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ar_FEMININE.lproj/locale.pak'
+[839/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ar_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ar_NEUTER.lproj/locale.pak'
+[840/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bg.pak 'Electron Framework.framework/Versions/A/Resources/bg.lproj/locale.pak'
+[841/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bn_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/bn_FEMININE.lproj/locale.pak'
+[842/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bg_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/bg_MASCULINE.lproj/locale.pak'
+[843/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bn.pak 'Electron Framework.framework/Versions/A/Resources/bn.lproj/locale.pak'
+[844/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bn_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/bn_NEUTER.lproj/locale.pak'
+[845/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/bn_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/bn_MASCULINE.lproj/locale.pak'
+[846/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ca_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ca_FEMININE.lproj/locale.pak'
+[847/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ca_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ca_MASCULINE.lproj/locale.pak'
+[848/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ca_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ca_NEUTER.lproj/locale.pak'
+[849/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/cs_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/cs_NEUTER.lproj/locale.pak'
+[850/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/cs_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/cs_MASCULINE.lproj/locale.pak'
+[851/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ca.pak 'Electron Framework.framework/Versions/A/Resources/ca.lproj/locale.pak'
+[852/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/cs.pak 'Electron Framework.framework/Versions/A/Resources/cs.lproj/locale.pak'
+[853/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/da_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/da_MASCULINE.lproj/locale.pak'
+[854/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/da_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/da_FEMININE.lproj/locale.pak'
+[855/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/da.pak 'Electron Framework.framework/Versions/A/Resources/da.lproj/locale.pak'
+[856/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/da_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/da_NEUTER.lproj/locale.pak'
+[857/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/cs_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/cs_FEMININE.lproj/locale.pak'
+[858/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/de_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/de_NEUTER.lproj/locale.pak'
+[859/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/de_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/de_FEMININE.lproj/locale.pak'
+[860/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/de.pak 'Electron Framework.framework/Versions/A/Resources/de.lproj/locale.pak'
+[861/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/de_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/de_MASCULINE.lproj/locale.pak'
+[862/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/el.pak 'Electron Framework.framework/Versions/A/Resources/el.lproj/locale.pak'
+[863/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/el_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/el_MASCULINE.lproj/locale.pak'
+[864/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_GB.pak 'Electron Framework.framework/Versions/A/Resources/en_GB.lproj/locale.pak'
+[865/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/el_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/el_NEUTER.lproj/locale.pak'
+[866/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/el_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/el_FEMININE.lproj/locale.pak'
+[867/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en.pak 'Electron Framework.framework/Versions/A/Resources/en.lproj/locale.pak'
+[868/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/en_FEMININE.lproj/locale.pak'
+[869/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/en_NEUTER.lproj/locale.pak'
+[870/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_GB_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/en_GB_MASCULINE.lproj/locale.pak'
+[871/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_GB_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/en_GB_FEMININE.lproj/locale.pak'
+[872/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/en_MASCULINE.lproj/locale.pak'
+[873/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/es_MASCULINE.lproj/locale.pak'
+[874/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/es_NEUTER.lproj/locale.pak'
+[875/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_419_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/es_419_NEUTER.lproj/locale.pak'
+[876/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/en_GB_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/en_GB_NEUTER.lproj/locale.pak'
+[877/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es.pak 'Electron Framework.framework/Versions/A/Resources/es.lproj/locale.pak'
+[878/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/es_FEMININE.lproj/locale.pak'
+[879/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_419_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/es_419_FEMININE.lproj/locale.pak'
+[880/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/et.pak 'Electron Framework.framework/Versions/A/Resources/et.lproj/locale.pak'
+[881/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_419.pak 'Electron Framework.framework/Versions/A/Resources/es_419.lproj/locale.pak'
+[882/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/es_419_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/es_419_MASCULINE.lproj/locale.pak'
+[883/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fa_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/fa_FEMININE.lproj/locale.pak'
+[884/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fa.pak 'Electron Framework.framework/Versions/A/Resources/fa.lproj/locale.pak'
+[885/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fa_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/fa_MASCULINE.lproj/locale.pak'
+[886/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/et_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/et_FEMININE.lproj/locale.pak'
+[887/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fi.pak 'Electron Framework.framework/Versions/A/Resources/fi.lproj/locale.pak'
+[888/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/et_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/et_MASCULINE.lproj/locale.pak'
+[889/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fi_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/fi_FEMININE.lproj/locale.pak'
+[890/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fa_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/fa_NEUTER.lproj/locale.pak'
+[891/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/et_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/et_NEUTER.lproj/locale.pak'
+[892/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fi_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/fi_MASCULINE.lproj/locale.pak'
+[893/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fil.pak 'Electron Framework.framework/Versions/A/Resources/fil.lproj/locale.pak'
+[894/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fi_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/fi_NEUTER.lproj/locale.pak'
+[895/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fil_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/fil_MASCULINE.lproj/locale.pak'
+[896/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fr.pak 'Electron Framework.framework/Versions/A/Resources/fr.lproj/locale.pak'
+[897/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fil_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/fil_FEMININE.lproj/locale.pak'
+[898/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fil_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/fil_NEUTER.lproj/locale.pak'
+[899/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fr_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/fr_MASCULINE.lproj/locale.pak'
+[900/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fr_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/fr_FEMININE.lproj/locale.pak'
+[901/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/he.pak 'Electron Framework.framework/Versions/A/Resources/he.lproj/locale.pak'
+[902/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/fr_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/fr_NEUTER.lproj/locale.pak'
+[903/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/gu.pak 'Electron Framework.framework/Versions/A/Resources/gu.lproj/locale.pak'
+[904/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/gu_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/gu_FEMININE.lproj/locale.pak'
+[905/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/gu_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/gu_MASCULINE.lproj/locale.pak'
+[906/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/gu_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/gu_NEUTER.lproj/locale.pak'
+[907/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/he_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/he_MASCULINE.lproj/locale.pak'
+[908/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/he_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/he_FEMININE.lproj/locale.pak'
+[909/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hi.pak 'Electron Framework.framework/Versions/A/Resources/hi.lproj/locale.pak'
+[910/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/he_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/he_NEUTER.lproj/locale.pak'
+[911/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hi_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/hi_FEMININE.lproj/locale.pak'
+[912/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hi_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/hi_NEUTER.lproj/locale.pak'
+[913/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hr_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/hr_MASCULINE.lproj/locale.pak'
+[914/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hr_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/hr_NEUTER.lproj/locale.pak'
+[915/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hi_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/hi_MASCULINE.lproj/locale.pak'
+[916/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hr.pak 'Electron Framework.framework/Versions/A/Resources/hr.lproj/locale.pak'
+[917/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hr_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/hr_FEMININE.lproj/locale.pak'
+[918/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hu.pak 'Electron Framework.framework/Versions/A/Resources/hu.lproj/locale.pak'
+[919/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hu_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/hu_NEUTER.lproj/locale.pak'
+[920/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hu_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/hu_MASCULINE.lproj/locale.pak'
+[921/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/hu_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/hu_FEMININE.lproj/locale.pak'
+[922/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/id_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/id_NEUTER.lproj/locale.pak'
+[923/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/id.pak 'Electron Framework.framework/Versions/A/Resources/id.lproj/locale.pak'
+[924/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/id_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/id_MASCULINE.lproj/locale.pak'
+[925/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/it_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/it_FEMININE.lproj/locale.pak'
+[926/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/it_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/it_MASCULINE.lproj/locale.pak'
+[927/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/it_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/it_NEUTER.lproj/locale.pak'
+[928/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/it.pak 'Electron Framework.framework/Versions/A/Resources/it.lproj/locale.pak'
+[929/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/id_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/id_FEMININE.lproj/locale.pak'
+[930/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ja.pak 'Electron Framework.framework/Versions/A/Resources/ja.lproj/locale.pak'
+[931/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/kn_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/kn_FEMININE.lproj/locale.pak'
+[932/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/kn_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/kn_MASCULINE.lproj/locale.pak'
+[933/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/kn_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/kn_NEUTER.lproj/locale.pak'
+[934/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ja_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ja_FEMININE.lproj/locale.pak'
+[935/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/kn.pak 'Electron Framework.framework/Versions/A/Resources/kn.lproj/locale.pak'
+[936/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ko_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ko_MASCULINE.lproj/locale.pak'
+[937/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ko_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ko_FEMININE.lproj/locale.pak'
+[938/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ko.pak 'Electron Framework.framework/Versions/A/Resources/ko.lproj/locale.pak'
+[939/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ja_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ja_MASCULINE.lproj/locale.pak'
+[940/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ja_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ja_NEUTER.lproj/locale.pak'
+[941/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ko_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ko_NEUTER.lproj/locale.pak'
+[942/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lt_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/lt_MASCULINE.lproj/locale.pak'
+[943/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lt_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/lt_FEMININE.lproj/locale.pak'
+[944/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lt.pak 'Electron Framework.framework/Versions/A/Resources/lt.lproj/locale.pak'
+[945/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lt_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/lt_NEUTER.lproj/locale.pak'
+[946/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lv_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/lv_MASCULINE.lproj/locale.pak'
+[947/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lv_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/lv_NEUTER.lproj/locale.pak'
+[948/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ml_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ml_NEUTER.lproj/locale.pak'
+[949/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lv.pak 'Electron Framework.framework/Versions/A/Resources/lv.lproj/locale.pak'
+[950/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/mr.pak 'Electron Framework.framework/Versions/A/Resources/mr.lproj/locale.pak'
+[951/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ml.pak 'Electron Framework.framework/Versions/A/Resources/ml.lproj/locale.pak'
+[952/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ml_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ml_FEMININE.lproj/locale.pak'
+[953/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/lv_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/lv_FEMININE.lproj/locale.pak'
+[954/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ml_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ml_MASCULINE.lproj/locale.pak'
+[955/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/mr_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/mr_MASCULINE.lproj/locale.pak'
+[956/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ms_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ms_MASCULINE.lproj/locale.pak'
+[957/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/mr_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/mr_NEUTER.lproj/locale.pak'
+[958/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ms.pak 'Electron Framework.framework/Versions/A/Resources/ms.lproj/locale.pak'
+[959/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ms_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ms_NEUTER.lproj/locale.pak'
+[960/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/mr_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/mr_FEMININE.lproj/locale.pak'
+[961/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ms_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ms_FEMININE.lproj/locale.pak'
+[962/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nb.pak 'Electron Framework.framework/Versions/A/Resources/nb.lproj/locale.pak'
+[963/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nb_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/nb_MASCULINE.lproj/locale.pak'
+[964/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nl.pak 'Electron Framework.framework/Versions/A/Resources/nl.lproj/locale.pak'
+[965/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nl_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/nl_FEMININE.lproj/locale.pak'
+[966/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pl.pak 'Electron Framework.framework/Versions/A/Resources/pl.lproj/locale.pak'
+[967/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nb_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/nb_FEMININE.lproj/locale.pak'
+[968/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nl_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/nl_MASCULINE.lproj/locale.pak'
+[969/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pl_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/pl_FEMININE.lproj/locale.pak'
+[970/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nl_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/nl_NEUTER.lproj/locale.pak'
+[971/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/nb_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/nb_NEUTER.lproj/locale.pak'
+[972/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pl_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/pl_MASCULINE.lproj/locale.pak'
+[973/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pl_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/pl_NEUTER.lproj/locale.pak'
+[974/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_BR.pak 'Electron Framework.framework/Versions/A/Resources/pt_BR.lproj/locale.pak'
+[975/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_PT.pak 'Electron Framework.framework/Versions/A/Resources/pt_PT.lproj/locale.pak'
+[976/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_BR_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/pt_BR_NEUTER.lproj/locale.pak'
+[977/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_PT_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/pt_PT_MASCULINE.lproj/locale.pak'
+[978/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_BR_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/pt_BR_MASCULINE.lproj/locale.pak'
+[979/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_PT_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/pt_PT_FEMININE.lproj/locale.pak'
+[980/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_BR_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/pt_BR_FEMININE.lproj/locale.pak'
+[981/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ro_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ro_MASCULINE.lproj/locale.pak'
+[982/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ro.pak 'Electron Framework.framework/Versions/A/Resources/ro.lproj/locale.pak'
+[983/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ro_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ro_FEMININE.lproj/locale.pak'
+[984/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ru.pak 'Electron Framework.framework/Versions/A/Resources/ru.lproj/locale.pak'
+[985/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ru_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ru_MASCULINE.lproj/locale.pak'
+[986/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/pt_PT_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/pt_PT_NEUTER.lproj/locale.pak'
+[987/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ro_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ro_NEUTER.lproj/locale.pak'
+[988/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ru_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ru_NEUTER.lproj/locale.pak'
+[989/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sk_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/sk_FEMININE.lproj/locale.pak'
+[990/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sk_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/sk_NEUTER.lproj/locale.pak'
+[991/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ru_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ru_FEMININE.lproj/locale.pak'
+[992/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sk_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/sk_MASCULINE.lproj/locale.pak'
+[993/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sl_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/sl_MASCULINE.lproj/locale.pak'
+[994/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sl.pak 'Electron Framework.framework/Versions/A/Resources/sl.lproj/locale.pak'
+[995/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sk.pak 'Electron Framework.framework/Versions/A/Resources/sk.lproj/locale.pak'
+[996/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sl_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/sl_FEMININE.lproj/locale.pak'
+[997/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sr_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/sr_MASCULINE.lproj/locale.pak'
+[998/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sl_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/sl_NEUTER.lproj/locale.pak'
+[999/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sr_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/sr_FEMININE.lproj/locale.pak'
+[1000/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sr_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/sr_NEUTER.lproj/locale.pak'
+[1001/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sv_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/sv_MASCULINE.lproj/locale.pak'
+[1002/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sv.pak 'Electron Framework.framework/Versions/A/Resources/sv.lproj/locale.pak'
+[1003/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sv_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/sv_FEMININE.lproj/locale.pak'
+[1004/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sv_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/sv_NEUTER.lproj/locale.pak'
+[1005/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sr.pak 'Electron Framework.framework/Versions/A/Resources/sr.lproj/locale.pak'
+[1006/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sw_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/sw_MASCULINE.lproj/locale.pak'
+[1007/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sw.pak 'Electron Framework.framework/Versions/A/Resources/sw.lproj/locale.pak'
+[1008/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sw_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/sw_NEUTER.lproj/locale.pak'
+[1009/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ta.pak 'Electron Framework.framework/Versions/A/Resources/ta.lproj/locale.pak'
+[1010/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/te.pak 'Electron Framework.framework/Versions/A/Resources/te.lproj/locale.pak'
+[1011/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ta_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ta_NEUTER.lproj/locale.pak'
+[1012/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ta_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ta_MASCULINE.lproj/locale.pak'
+[1013/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/sw_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/sw_FEMININE.lproj/locale.pak'
+[1014/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/te_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/te_FEMININE.lproj/locale.pak'
+[1015/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/te_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/te_MASCULINE.lproj/locale.pak'
+[1016/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ta_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ta_FEMININE.lproj/locale.pak'
+[1017/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/te_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/te_NEUTER.lproj/locale.pak'
+[1018/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/th.pak 'Electron Framework.framework/Versions/A/Resources/th.lproj/locale.pak'
+[1019/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/tr.pak 'Electron Framework.framework/Versions/A/Resources/tr.lproj/locale.pak'
+[1020/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/th_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/th_MASCULINE.lproj/locale.pak'
+[1021/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/th_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/th_NEUTER.lproj/locale.pak'
+[1022/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/th_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/th_FEMININE.lproj/locale.pak'
+[1023/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/tr_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/tr_MASCULINE.lproj/locale.pak'
+[1024/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/uk.pak 'Electron Framework.framework/Versions/A/Resources/uk.lproj/locale.pak'
+[1025/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/tr_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/tr_FEMININE.lproj/locale.pak'
+[1026/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/tr_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/tr_NEUTER.lproj/locale.pak'
+[1027/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/uk_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/uk_FEMININE.lproj/locale.pak'
+[1028/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ur_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/ur_MASCULINE.lproj/locale.pak'
+[1029/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/uk_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/uk_MASCULINE.lproj/locale.pak'
+[1030/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/uk_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/uk_NEUTER.lproj/locale.pak'
+[1031/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ur_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/ur_FEMININE.lproj/locale.pak'
+[1032/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ur.pak 'Electron Framework.framework/Versions/A/Resources/ur.lproj/locale.pak'
+[1033/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/ur_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/ur_NEUTER.lproj/locale.pak'
+[1034/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/vi_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/vi_MASCULINE.lproj/locale.pak'
+[1035/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/vi.pak 'Electron Framework.framework/Versions/A/Resources/vi.lproj/locale.pak'
+[1036/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/vi_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/vi_FEMININE.lproj/locale.pak'
+[1037/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_CN.pak 'Electron Framework.framework/Versions/A/Resources/zh_CN.lproj/locale.pak'
+[1038/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/vi_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/vi_NEUTER.lproj/locale.pak'
+[1039/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_CN_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/zh_CN_NEUTER.lproj/locale.pak'
+[1040/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_TW_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/zh_TW_MASCULINE.lproj/locale.pak'
+[1041/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_CN_MASCULINE.pak 'Electron Framework.framework/Versions/A/Resources/zh_CN_MASCULINE.lproj/locale.pak'
+[1042/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_CN_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/zh_CN_FEMININE.lproj/locale.pak'
+[1043/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_TW.pak 'Electron Framework.framework/Versions/A/Resources/zh_TW.lproj/locale.pak'
+[1044/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_TW_FEMININE.pak 'Electron Framework.framework/Versions/A/Resources/zh_TW_FEMININE.lproj/locale.pak'
+[1045/1143] COPY_BUNDLE_DATA gen/electron_repack/locales/zh_TW_NEUTER.pak 'Electron Framework.framework/Versions/A/Resources/zh_TW_NEUTER.lproj/locale.pak'
+[1046/1143] COPY_BUNDLE_DATA chrome_crashpad_handler 'Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler'
+[1047/1143] COPY_BUNDLE_DATA vk_intermediates/libvk_swiftshader.dylib 'Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib'
+[1048/1143] COPY_BUNDLE_DATA vk_intermediates/vk_swiftshader_icd.json 'Electron Framework.framework/Versions/A/Libraries/vk_swiftshader_icd.json'
+[1049/1143] COPY_BUNDLE_DATA gen/electron/electron_xibs_compile_ibtool/MainMenu.nib 'Electron Framework.framework/Versions/A/Resources/MainMenu.nib'
+[1050/1143] COPY_BUNDLE_DATA gen/electron_repack/chrome_200_percent.pak 'Electron Framework.framework/Versions/A/Resources/chrome_200_percent.pak'
+[1051/1143] CXX obj/electron/electron_helper_app_default_executable/uv_stdio_fix.o
+[1052/1143] CXX obj/electron/electron_helper_app_plugin_executable/uv_stdio_fix.o
+[1053/1143] CXX obj/electron/electron_helper_app_gpu_executable/uv_stdio_fix.o
+[1054/1143] CXX obj/electron/electron_helper_app_renderer_executable/uv_stdio_fix.o
+[1055/1143] CXX obj/electron/electron_helper_app_renderer_executable/electron_main_mac.o
+[1056/1143] CXX obj/electron/electron_helper_app_plugin_executable/electron_main_mac.o
+[1057/1143] CXX obj/electron/electron_helper_app_gpu_executable/electron_main_mac.o
+[1058/1143] CXX obj/electron/electron_helper_app_default_executable/electron_main_mac.o
+[1059/1143] LINK obj/electron/electron_helper_app_renderer_executable/Electron Helper (Renderer)
+[1060/1143] LINK obj/electron/electron_helper_app_gpu_executable/Electron Helper (GPU)
+[1061/1143] LINK obj/electron/electron_helper_app_plugin_executable/Electron Helper (Plugin)
+[1062/1143] COPY_BUNDLE_DATA 'obj/electron/electron_helper_app_gpu_executable/Electron Helper (GPU)' 'Electron Helper (GPU).app/Contents/MacOS/Electron Helper (GPU)'
+[1063/1143] COPY_BUNDLE_DATA 'obj/electron/electron_helper_app_renderer_executable/Electron Helper (Renderer)' 'Electron Helper (Renderer).app/Contents/MacOS/Electron Helper (Renderer)'
+[1064/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_gpu_info_plist.plist 'Electron Helper (GPU).app/Contents/Info.plist'
+[1065/1143] COPY_BUNDLE_DATA 'obj/electron/electron_helper_app_plugin_executable/Electron Helper (Plugin)' 'Electron Helper (Plugin).app/Contents/MacOS/Electron Helper (Plugin)'
+[1066/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_plugin_pkg_info 'Electron Helper (Plugin).app/Contents/PkgInfo'
+[1067/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_gpu_pkg_info 'Electron Helper (GPU).app/Contents/PkgInfo'
+[1068/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_renderer_pkg_info 'Electron Helper (Renderer).app/Contents/PkgInfo'
+[1069/1143] LINK obj/electron/electron_helper_app_default_executable/Electron Helper
+[1070/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_renderer_info_plist.plist 'Electron Helper (Renderer).app/Contents/Info.plist'
+[1071/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_plugin_info_plist.plist 'Electron Helper (Plugin).app/Contents/Info.plist'
+[1072/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_default_info_plist.plist 'Electron Helper.app/Contents/Info.plist'
+[1073/1143] COPY_BUNDLE_DATA 'obj/electron/electron_helper_app_default_executable/Electron Helper' 'Electron Helper.app/Contents/MacOS/Electron Helper'
+[1074/1143] COPY_BUNDLE_DATA gen/electron/electron_helper_app_default_pkg_info 'Electron Helper.app/Contents/PkgInfo'
+[1075/1143] LINK obj/electron/electron_app_executable/Electron
+[1076/1143] COPY_BUNDLE_DATA obj/electron/stripped_frameworks/Mantle.framework Electron.app/Contents/Frameworks/Mantle.framework
+[1077/1143] COPY_BUNDLE_DATA 'Electron Helper.app' 'Electron.app/Contents/Frameworks/Electron Helper.app'
+[1078/1143] COPY_BUNDLE_DATA 'Electron Helper (GPU).app' 'Electron.app/Contents/Frameworks/Electron Helper (GPU).app'
+[1079/1143] COPY_BUNDLE_DATA 'Electron Helper (Renderer).app' 'Electron.app/Contents/Frameworks/Electron Helper (Renderer).app'
+[1080/1143] COPY_BUNDLE_DATA obj/electron/stripped_frameworks/Squirrel.framework Electron.app/Contents/Frameworks/Squirrel.framework
+[1081/1143] COPY_BUNDLE_DATA ../../electron/shell/browser/resources/mac/electron.icns Electron.app/Contents/Resources/electron.icns
+[1082/1143] COPY_BUNDLE_DATA resources/default_app.asar Electron.app/Contents/Resources/default_app.asar
+[1083/1143] COPY_BUNDLE_DATA obj/electron/stripped_frameworks/ReactiveObjC.framework Electron.app/Contents/Frameworks/ReactiveObjC.framework
+[1084/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ar.lproj Electron.app/Contents/Resources/ar.lproj
+[1085/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/af.lproj Electron.app/Contents/Resources/af.lproj
+[1086/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/bg.lproj Electron.app/Contents/Resources/bg.lproj
+[1087/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ca.lproj Electron.app/Contents/Resources/ca.lproj
+[1088/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/cs.lproj Electron.app/Contents/Resources/cs.lproj
+[1089/1143] COPY_BUNDLE_DATA 'Electron Helper (Plugin).app' 'Electron.app/Contents/Frameworks/Electron Helper (Plugin).app'
+[1090/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/da.lproj Electron.app/Contents/Resources/da.lproj
+[1091/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/bn.lproj Electron.app/Contents/Resources/bn.lproj
+[1092/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/am.lproj Electron.app/Contents/Resources/am.lproj
+[1093/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/de.lproj Electron.app/Contents/Resources/de.lproj
+[1094/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/el.lproj Electron.app/Contents/Resources/el.lproj
+[1095/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/en_GB.lproj Electron.app/Contents/Resources/en_GB.lproj
+[1096/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/en.lproj Electron.app/Contents/Resources/en.lproj
+[1097/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/es.lproj Electron.app/Contents/Resources/es.lproj
+[1098/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/es_419.lproj Electron.app/Contents/Resources/es_419.lproj
+[1099/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/et.lproj Electron.app/Contents/Resources/et.lproj
+[1100/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/fi.lproj Electron.app/Contents/Resources/fi.lproj
+[1101/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/fr.lproj Electron.app/Contents/Resources/fr.lproj
+[1102/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/fa.lproj Electron.app/Contents/Resources/fa.lproj
+[1103/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/fil.lproj Electron.app/Contents/Resources/fil.lproj
+[1104/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/hr.lproj Electron.app/Contents/Resources/hr.lproj
+[1105/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/gu.lproj Electron.app/Contents/Resources/gu.lproj
+[1106/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/he.lproj Electron.app/Contents/Resources/he.lproj
+[1107/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/hi.lproj Electron.app/Contents/Resources/hi.lproj
+[1108/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/hu.lproj Electron.app/Contents/Resources/hu.lproj
+[1109/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/it.lproj Electron.app/Contents/Resources/it.lproj
+[1110/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ko.lproj Electron.app/Contents/Resources/ko.lproj
+[1111/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/lt.lproj Electron.app/Contents/Resources/lt.lproj
+[1112/1143] COPY_BUNDLE_DATA 'Electron Framework.framework' 'Electron.app/Contents/Frameworks/Electron Framework.framework'
+[1113/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/id.lproj Electron.app/Contents/Resources/id.lproj
+[1114/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/kn.lproj Electron.app/Contents/Resources/kn.lproj
+[1115/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ja.lproj Electron.app/Contents/Resources/ja.lproj
+[1116/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/lv.lproj Electron.app/Contents/Resources/lv.lproj
+[1117/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ms.lproj Electron.app/Contents/Resources/ms.lproj
+[1118/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/nb.lproj Electron.app/Contents/Resources/nb.lproj
+[1119/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ml.lproj Electron.app/Contents/Resources/ml.lproj
+[1120/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/mr.lproj Electron.app/Contents/Resources/mr.lproj
+[1121/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/pt_BR.lproj Electron.app/Contents/Resources/pt_BR.lproj
+[1122/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ro.lproj Electron.app/Contents/Resources/ro.lproj
+[1123/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/nl.lproj Electron.app/Contents/Resources/nl.lproj
+[1124/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/pl.lproj Electron.app/Contents/Resources/pl.lproj
+[1125/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/sk.lproj Electron.app/Contents/Resources/sk.lproj
+[1126/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/sl.lproj Electron.app/Contents/Resources/sl.lproj
+[1127/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/pt_PT.lproj Electron.app/Contents/Resources/pt_PT.lproj
+[1128/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ru.lproj Electron.app/Contents/Resources/ru.lproj
+[1129/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/sr.lproj Electron.app/Contents/Resources/sr.lproj
+[1130/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/sv.lproj Electron.app/Contents/Resources/sv.lproj
+[1131/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/sw.lproj Electron.app/Contents/Resources/sw.lproj
+[1132/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ta.lproj Electron.app/Contents/Resources/ta.lproj
+[1133/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/te.lproj Electron.app/Contents/Resources/te.lproj
+[1134/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/tr.lproj Electron.app/Contents/Resources/tr.lproj
+[1135/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/vi.lproj Electron.app/Contents/Resources/vi.lproj
+[1136/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/zh_CN.lproj Electron.app/Contents/Resources/zh_CN.lproj
+[1137/1143] COPY_BUNDLE_DATA gen/electron/electron_app_info_plist.plist Electron.app/Contents/Info.plist
+[1138/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/ur.lproj Electron.app/Contents/Resources/ur.lproj
+[1139/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/zh_TW.lproj Electron.app/Contents/Resources/zh_TW.lproj
+[1140/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/th.lproj Electron.app/Contents/Resources/th.lproj
+[1141/1143] COPY_BUNDLE_DATA obj/electron/electron_app_executable/Electron Electron.app/Contents/MacOS/Electron
+[1142/1143] COPY_BUNDLE_DATA gen/electron/app_infoplist_strings/uk.lproj Electron.app/Contents/Resources/uk.lproj
+[1143/1143] COPY_BUNDLE_DATA gen/electron/electron_app_pkg_info Electron.app/Contents/PkgInfo

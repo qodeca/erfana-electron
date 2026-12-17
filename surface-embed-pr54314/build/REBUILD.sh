@@ -29,3 +29,13 @@ ROOT=/Users/marcinobel/Projects/erfana-electron-build/electron-src   # $B/electr
 # (tools/typescript/ts_library.py) walk up the folder tree, find Erfana's own node_modules/ and fail
 # (build-2.log: //ui/webui/resources/tools/eslint:build_ts - type clash with erfana/node_modules/@types/estree,
 # then "Undeclared dependencies to definition files"). Hence the checkout lives outside the Erfana folder.
+
+# 6. Fixes 4 and 5 (2026-12-17 evening) – Chromium patches applied on top of the synced tree, uncommitted:
+#    cd $ROOT/src && git apply $B/../fixes/4-select-outline-layer/4-select-outline-layer.patch
+#    cd $ROOT/src && git apply $B/../fixes/5-touch-emulation-scope/5-touch-emulation-scope.chromium-155.patch
+#    (git status before/after: logs/apply-4-5.log)
+#    cd $B/build-tools && node src/e build -k0                > $B/logs/build-5.log   (then build-6, build-7 after fix 5 corrections)
+#    Test sources only (no test binary link):
+#    cd $B/build-tools && node src/e build --gen off -k0 obj/content/test/content_browsertests/surface_embed_connector_impl_browsertest.o \
+#        obj/third_party/blink/renderer/core/unit_tests/inspector_persistent_outline_test.o   > $B/logs/build-9-test-objects.log
+#    NOTE: a later `gclient sync` would wipe these uncommitted changes; re-apply the two patches afterwards.

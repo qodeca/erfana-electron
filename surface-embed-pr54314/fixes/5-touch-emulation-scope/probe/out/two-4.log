@@ -1,0 +1,82 @@
+STEP {"label":"baseline","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"baseline","target":"A","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"A+B on","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+[46304:1217/190548.030328:FATAL:third_party/blink/renderer/core/scroll/scrollable_area.cc:916] DCHECK failed: GetPageScrollbarTheme().BlinkControlsOverlayVisibility(). 
+0   Electron Framework                  0x00000001291e2b40 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x00000001291cdb30 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x00000001290be234 logging::LogMessage::Flush() + 180
+3   Electron Framework                  0x00000001290be0a4 logging::LogMessage::~LogMessage() + 36
+4   Electron Framework                  0x00000001290a58c8 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+5   Electron Framework                  0x00000001290a593c logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+6   Electron Framework                  0x00000001290a5104 logging::CheckError::~CheckError() + 44
+7   Electron Framework                  0x00000001290a5164 logging::CheckError::~CheckError() + 12
+8   Electron Framework                  0x000000012de0f38c blink::ScrollableArea::SetScrollbarsHiddenIfOverlay(bool) + 220
+9   Electron Framework                  0x000000012e62fe58 blink::TimerBase::RunInternal() + 388
+10  Electron Framework                  0x0000000128348c9c blink::ThreadCheckingCallbackWrapper<base::OnceCallback<void ()>, void ()>::Run() + 88
+11  Electron Framework                  0x00000001291363b8 base::TaskAnnotator::RunTaskImpl(base::PendingTask&) + 376
+12  Electron Framework                  0x0000000129165364 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWorkImpl(base::LazyNow*) + 1668
+13  Electron Framework                  0x0000000129164b50 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWork() + 96
+14  Electron Framework                  0x00000001290ce034 base::MessagePumpDefault::Run(base::MessagePump::Delegate*) + 352
+15  Electron Framework                  0x0000000129165f24 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+16  Electron Framework                  0x000000012910ab54 base::RunLoop::Run(base::Location const&) + 1056
+17  Electron Framework                  0x000000012c296b2c content::RendererMain(content::MainFunctionParams) + 1888
+18  Electron Framework                  0x000000012277d354 content::RunOtherNamedProcessTypeMain(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, content::MainFunctionParams, content::ContentMainDelegate*) + 844
+19  Electron Framework                  0x000000012277f15c content::ContentMainRunnerImpl::Run() + 1740
+20  Electron Framework                  0x000000012277c358 content::RunContentProcess(content::ContentMainParams, content::ContentMainRunner*) + 1084
+21  Electron Framework                  0x000000012277c524 content::ContentMain(content::ContentMainParams) + 112
+22  Electron Framework                  0x0000000121ed5728 ElectronMain + 352
+23  Electron Helper (Renderer)          0x0000000102334a80 main + 320
+24  dyld                                0x000000018a81cf90 start + 6652
+Task trace:
+0   Electron Framework                  0x000000012de0e1dc blink::ScrollableArea::ShowNonMacOverlayScrollbars() + 932
+1   Electron Framework                  0x0000000129dac1bc IPC::ChannelAssociatedGroupController::Accept(mojo::Message*) + 1140
+Crash keys:
+  "devtools_present" = "true"
+  "renderer_foreground" = "true"
+  "v8_ro_space_firstpage_address" = "0x14c00000000"
+  "v8_isolate_address" = "0x12400ab0000"
+  "num-variations-runtime-overrides" = "0"
+  "num-experiments" = "0"
+  "chrome-trace-id" = "17104087857714400983"
+  "platform" = "darwin"
+  "process_type" = "renderer"
+  "osarch" = "arm64"
+  "pid" = "46304"
+  "ptype" = "renderer"
+
+Received signal 6
+0   Electron Framework                  0x00000001291e2b40 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x00000001291cdb30 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x00000001291e2a98 base::debug::(anonymous namespace)::StackDumpSignalHandler(int, __siginfo*, void*) + 924
+3   libsystem_platform.dylib            0x000000018f94f144 _sigtramp + 56
+4   libsystem_pthread.dylib             0x000000018a8f1960 pthread_kill + 296
+5   libsystem_c.dylib                   0x000000018a9854ac abort + 148
+6   Electron Framework                  0x00000001290bedc8 logging::LogMessage::HandleFatal(unsigned long, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const + 456
+7   Electron Framework                  0x00000001290be854 logging::LogMessage::Flush() + 1748
+8   Electron Framework                  0x00000001290be0a4 logging::LogMessage::~LogMessage() + 36
+9   Electron Framework                  0x00000001290a58c8 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+10  Electron Framework                  0x00000001290a593c logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+11  Electron Framework                  0x00000001290a5104 logging::CheckError::~CheckError() + 44
+12  Electron Framework                  0x00000001290a5164 logging::CheckError::~CheckError() + 12
+13  Electron Framework                  0x000000012de0f38c blink::ScrollableArea::SetScrollbarsHiddenIfOverlay(bool) + 220
+14  Electron Framework                  0x000000012e62fe58 blink::TimerBase::RunInternal() + 388
+15  Electron Framework                  0x0000000128348c9c blink::ThreadCheckingCallbackWrapper<base::OnceCallback<void ()>, void ()>::Run() + 88
+16  Electron Framework                  0x00000001291363b8 base::TaskAnnotator::RunTaskImpl(base::PendingTask&) + 376
+17  Electron Framework                  0x0000000129165364 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWorkImpl(base::LazyNow*) + 1668
+18  Electron Framework                  0x0000000129164b50 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWork() + 96
+19  Electron Framework                  0x00000001290ce034 base::MessagePumpDefault::Run(base::MessagePump::Delegate*) + 352
+20  Electron Framework                  0x0000000129165f24 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+21  Electron Framework                  0x000000012910ab54 base::RunLoop::Run(base::Location const&) + 1056
+22  Electron Framework                  0x000000012c296b2c content::RendererMain(content::MainFunctionParams) + 1888
+23  Electron Framework                  0x000000012277d354 content::RunOtherNamedProcessTypeMain(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, content::MainFunctionParams, content::ContentMainDelegate*) + 844
+24  Electron Framework                  0x000000012277f15c content::ContentMainRunnerImpl::Run() + 1740
+25  Electron Framework                  0x000000012277c358 content::RunContentProcess(content::ContentMainParams, content::ContentMainRunner*) + 1084
+26  Electron Framework                  0x000000012277c524 content::ContentMain(content::ContentMainParams) + 112
+27  Electron Framework                  0x0000000121ed5728 ElectronMain + 352
+28  Electron Helper (Renderer)          0x0000000102334a80 main + 320
+29  dyld                                0x000000018a81cf90 start + 6652
+[end of stack trace]
+[46297:1217/190725.284900:ERROR:content/browser/gpu/gpu_process_host.cc:1026] GPU process exited unexpectedly: exit_code=15
+[46297:1217/190725.288018:ERROR:content/browser/network_service_instance_impl.cc:653] Network service crashed or was terminated, restarting service.
+[Error: target closed while handling command]
+[46297:1217/190725.374234:ERROR:base/process/process_posix.cc:313] Unable to terminate process 46773: No such process (3)

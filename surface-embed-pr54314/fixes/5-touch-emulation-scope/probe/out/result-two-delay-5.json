@@ -1,0 +1,103 @@
+{
+  "tag": "two-delay-5",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0",
+  "presets": {},
+  "twoTabs": [
+    {
+      "label": "A+B on",
+      "target": "B",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "touch",
+      "touchstart": 1,
+      "touchend": 1,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "B off, A still on",
+      "target": "A",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "touch",
+      "touchstart": 1,
+      "touchend": 1,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "B off, A still on",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "A removed",
+      "destroyed": true
+    },
+    {
+      "label": "A destroyed while on",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "A destroyed while on",
+      "target": "B",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    }
+  ],
+  "events": [],
+  "baseline": [
+    {
+      "label": "baseline",
+      "target": "host",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    },
+    {
+      "label": "baseline",
+      "target": "A",
+      "how": "send",
+      "delivery": "sent",
+      "pointerType": "mouse",
+      "touchstart": 0,
+      "touchend": 0,
+      "touchcancel": 0,
+      "mousedown": 1,
+      "click": 1
+    }
+  ],
+  "verdict": {
+    "pass": true,
+    "problems": []
+  }
+}

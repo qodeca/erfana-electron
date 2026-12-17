@@ -1,0 +1,501 @@
+{
+ "tag": "p-b",
+ "started": "2026-12-17T18:13:24.604Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app-fixed",
+  "--out=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/out",
+  "--tag=p-b",
+  "--tmp=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/tmp",
+  "--emulate-fix3=0",
+  "--checks=1,2,4,5b"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/tmp/se-probe-EPiqAG",
+ "checks": {
+  "1": {
+   "dom": {
+    "shadowHTML": "<style>:host { display: flex; }</style><embed tabindex=\"0\" data-content-id=\"ED5213AA1B6C0BCCAD128ADE84AD6ADE\" type=\"application/x-chromium-surface-embed\" style=\"flex: 1 1 auto; width: 100%; border: 0px;\">",
+    "contentWindowIn": false,
+    "contentWindowType": "undefined",
+    "iframesInShadow": 0,
+    "embedType": "application/x-chromium-surface-embed",
+    "contentId": "ED5213AA1B6C0BCCAD128ADE84AD6ADE",
+    "windowFrames": 0
+   },
+   "hostFramesInSubtree": 1,
+   "guestType": "webview",
+   "guestUrl": "http://127.0.0.1:57174/page.html",
+   "hostPid": 82324,
+   "guestPid": 82326,
+   "hasTokenMethod": "function",
+   "token": "ED5213AA1B6C0BCCAD128ADE84AD6ADE",
+   "hostWebContents": 1,
+   "tokenMatchesDomContentId": true,
+   "metrics": [
+    {
+     "pid": 82319,
+     "type": "Browser"
+    },
+    {
+     "pid": 82320,
+     "type": "GPU",
+     "serviceName": "GPU"
+    },
+    {
+     "pid": 82321,
+     "type": "Utility",
+     "name": "Network Service",
+     "serviceName": "network.mojom.NetworkService"
+    },
+    {
+     "pid": 82324,
+     "type": "Tab"
+    },
+    {
+     "pid": 82326,
+     "type": "Tab"
+    }
+   ],
+   "allWebContents": [
+    {
+     "id": 2,
+     "type": "webview",
+     "url": "http://127.0.0.1:57174/page.html"
+    },
+    {
+     "id": 1,
+     "type": "window",
+     "url": "file:///Users/marcinobel/Projects/erfana/.local/downloads/el"
+    }
+   ],
+   "cmdEnable": "",
+   "cmdDisable": "",
+   "capturePagePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "capturePageLeftStripeIsGuestMagenta": true,
+   "screencaptureErr": {
+    "err": "Command failed: screencapture -x -o -l1592 /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/out/shots/p-b-c1-screencapture.png\ncould not create image from window\n",
+    "stderr": "could not create image from window\n"
+   }
+  },
+  "2": {
+   "guestFramesAdvanced": 141,
+   "capturePage": {
+    "sampled": 5750,
+    "changedPixelsUnderOverlay": 1550,
+    "overlayOverPageBg": [
+     139,
+     182,
+     252
+    ],
+    "pageBgOutsideOverlay": [
+     244,
+     244,
+     244
+    ],
+    "overlayBorderPixel": [
+     255,
+     255,
+     255
+    ]
+   },
+   "screencapture": {
+    "err": "Command failed: screencapture -x -o -l1592 /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/out/shots/p-b-c2-overlay-screen-a.png\ncould not create image from window\n"
+   },
+   "expectedBlend": "rgba(0,120,255,.5) over #f4f4f4 = about [122,182,250]"
+  },
+  "4": {
+   "display": 30,
+   "scaleFactor": 1,
+   "webview": {
+    "timing": {
+     "frames": 152,
+     "p50": 33.3,
+     "p95": 34.9,
+     "p99": 35.2,
+     "max": 35.3,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "guestDuring": {
+     "frames": 152,
+     "resizeEvents": 151
+    },
+    "timingWhileOsCapture": {
+     "frames": 151,
+     "p50": 33.3,
+     "p95": 34.2,
+     "p99": 35.3,
+     "max": 35.3,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "osShots": {
+     "frames": 0,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 0,
+     "minYellowPx": null,
+     "framesCyanCovered": 0,
+     "minCyanPx": null,
+     "framesNotAdjacent": 0,
+     "distinctEdgeX": 0
+    },
+    "osWorst": [],
+    "timingWhileCapturePage": {
+     "frames": 151,
+     "p50": 33.3,
+     "p95": 34.7,
+     "p99": 35.2,
+     "max": 35.3,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "capturePageShots": {
+     "frames": 150,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 0,
+     "minYellowPx": 8,
+     "framesCyanCovered": 0,
+     "minCyanPx": 8,
+     "framesNotAdjacent": 0,
+     "distinctEdgeX": 45
+    }
+   },
+   "wcv": {
+    "timing": {
+     "frames": 151,
+     "p50": 33.3,
+     "p95": 34.4,
+     "p99": 35,
+     "max": 35.1,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "guestDuring": {
+     "frames": 0,
+     "resizeEvents": 0
+    },
+    "timingWhileOsCapture": {
+     "frames": 151,
+     "p50": 33.3,
+     "p95": 34.7,
+     "p99": 35.2,
+     "max": 35.3,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "osShots": {
+     "frames": 0,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 0,
+     "minYellowPx": null,
+     "framesCyanCovered": 0,
+     "minCyanPx": null,
+     "framesNotAdjacent": 0,
+     "distinctEdgeX": 0
+    },
+    "osWorst": [],
+    "setBoundsCalls": 302
+   }
+  },
+  "1-ms": 2397,
+  "2-ms": 5057,
+  "4-ms": 29315,
+  "5b": {
+   "base": {
+    "frames": 19,
+    "ticks": 10,
+    "resizes": 1,
+    "moves": 0,
+    "wheels": 0,
+    "clicks": 0,
+    "iw": 800,
+    "ih": 500,
+    "dpr": 1,
+    "vis": "visible",
+    "focus": false,
+    "scrollTop": 0
+   },
+   "css-zoom-0.5": {
+    "guest": {
+     "iw": 400,
+     "ih": 250,
+     "dpr": 1,
+     "resizeEventsCaused": 1
+    },
+    "pixels": {
+     "magentaPx": 8,
+     "yellowPx": 8,
+     "yellowLastX": 399,
+     "expectedStripePx": 4,
+     "expectedYellowLastX": 399
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 400,
+     "h": 250
+    },
+    "screenPxPerGuestPx": 1,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": 0.19,
+      "dy": 0.5
+     },
+     "#tiny": {
+      "target": null,
+      "ok": false
+     }
+    }
+   },
+   "zoomFactor-plus-resize-0.5": {
+    "guest": {
+     "iw": 800,
+     "ih": 500,
+     "dpr": 0.5,
+     "resizeEventsCaused": 1
+    },
+    "pixels": {
+     "magentaPx": 4,
+     "yellowPx": 4,
+     "yellowLastX": 399,
+     "expectedStripePx": 4,
+     "expectedYellowLastX": 399
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 400,
+     "h": 250
+    },
+    "screenPxPerGuestPx": 0.5,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": -0.19,
+      "dy": 0
+     },
+     "#tiny": {
+      "target": "tiny",
+      "ok": true,
+      "dx": 0.78,
+      "dy": 0
+     }
+    }
+   },
+   "cdp-emulation-scale-0.5": {
+    "guest": {
+     "iw": 800,
+     "ih": 500,
+     "dpr": 1,
+     "resizeEventsCaused": 0
+    },
+    "pixels": {
+     "magentaPx": 4,
+     "yellowPx": 4,
+     "yellowLastX": 399,
+     "expectedStripePx": 4,
+     "expectedYellowLastX": 399
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 400,
+     "h": 250
+    },
+    "screenPxPerGuestPx": 0.5,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": 0.76,
+      "dy": -0.5
+     },
+     "#tiny": {
+      "target": "tiny",
+      "ok": true,
+      "dx": -0.31,
+      "dy": -0.5
+     }
+    }
+   },
+   "css-zoom-1.5": {
+    "guest": {
+     "iw": 1200,
+     "ih": 750,
+     "dpr": 1,
+     "resizeEventsCaused": 1
+    },
+    "pixels": {
+     "magentaPx": 8,
+     "yellowPx": 8,
+     "yellowLastX": 1199,
+     "expectedStripePx": 12,
+     "expectedYellowLastX": 1199
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 1200,
+     "h": 750
+    },
+    "screenPxPerGuestPx": 1,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": -0.24,
+      "dy": 0.5
+     },
+     "#tiny": {
+      "target": "tiny",
+      "ok": true,
+      "dx": -0.31,
+      "dy": 0.5
+     }
+    }
+   },
+   "zoomFactor-plus-resize-1.5": {
+    "guest": {
+     "iw": 800,
+     "ih": 500,
+     "dpr": 1.5,
+     "resizeEventsCaused": 1
+    },
+    "pixels": {
+     "magentaPx": 12,
+     "yellowPx": 12,
+     "yellowLastX": 1199,
+     "expectedStripePx": 12,
+     "expectedYellowLastX": 1199
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 1200,
+     "h": 750
+    },
+    "screenPxPerGuestPx": 1.5,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": -0.26,
+      "dy": -0.67
+     },
+     "#tiny": {
+      "target": "tiny",
+      "ok": true,
+      "dx": -0.35,
+      "dy": -0.67
+     }
+    }
+   },
+   "cdp-emulation-scale-1.5": {
+    "guest": {
+     "iw": 800,
+     "ih": 500,
+     "dpr": 1,
+     "resizeEventsCaused": 0
+    },
+    "pixels": {
+     "magentaPx": 12,
+     "yellowPx": 12,
+     "yellowLastX": 1199,
+     "expectedStripePx": 12,
+     "expectedYellowLastX": 1199
+    },
+    "webviewRect": {
+     "x": 0,
+     "y": 40,
+     "w": 1200,
+     "h": 750
+    },
+    "screenPxPerGuestPx": 1.5,
+    "hits": {
+     "#gb": {
+      "target": "gb",
+      "ok": true,
+      "dx": -0.24,
+      "dy": -0.5
+     },
+     "#tiny": {
+      "target": "tiny",
+      "ok": true,
+      "dx": -0.31,
+      "dy": -0.5
+     }
+    }
+   }
+  },
+  "5b-ms": 21873
+ },
+ "events": [],
+ "profileDir": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/tmp/se-probe-EPiqAG/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/retest/tmp/se-probe-EPiqAG/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:57174/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T18:14:24.204Z",
+ "gateLogCount": 2
+}

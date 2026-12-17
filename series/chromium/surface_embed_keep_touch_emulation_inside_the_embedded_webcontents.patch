@@ -26,10 +26,21 @@ shows the touch cursor only while the pointer is there, stays enabled until
 the last WebContents in scope leaves, and drops a scope whose WebContents
 was destroyed. A top-level WebContents keeps the unscoped behaviour.
 
+A widget that loses focus or mouse capture called CancelTouch() on that
+shared emulator, so a click in the embedder followed by a tap in the
+embedded page cancelled the page's new touch sequence when focus moved from
+the embedder to the page: the touchend was dropped, the page's renderer kept
+a touch sequence open, and the next tap tripped the same DCHECK. With a
+scope, RenderWidgetHostImpl now asks CancelTouchForView(), which ends only a
+touch that the widget itself started. And when one WebContents leaves
+while another stays in scope, the gesture provider is re-created, so the
+leaving page's pending gestures are dropped as Disable() would. (Both found
+when testing the first version of this patch on a build.)
+
 This should be upstreamed to Chromium.
 
 diff --git a/content/browser/devtools/protocol/emulation_handler.cc b/content/browser/devtools/protocol/emulation_handler.cc
-index 6b8efe2dadebe43a879da41a7ce1cc5006d7023c..0c9ff3a7098212e7940f22d56953013d41c4fd55 100644
+index 6b8efe2..0c9ff3a 100644
 --- a/content/browser/devtools/protocol/emulation_handler.cc
 +++ b/content/browser/devtools/protocol/emulation_handler.cc
 @@ -1133,17 +1133,33 @@ void EmulationHandler::UpdateTouchEventEmulationState() {
@@ -71,7 +82,7 @@ index 6b8efe2dadebe43a879da41a7ce1cc5006d7023c..0c9ff3a7098212e7940f22d56953013d
    }
    if (WebContentsImpl* web_contents = GetWebContents()) {
 diff --git a/content/browser/renderer_host/input/touch_emulator_impl.cc b/content/browser/renderer_host/input/touch_emulator_impl.cc
-index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb57ef3580f 100644
+index f752d8a..dc6811f 100644
 --- a/content/browser/renderer_host/input/touch_emulator_impl.cc
 +++ b/content/browser/renderer_host/input/touch_emulator_impl.cc
 @@ -4,8 +4,10 @@
@@ -95,7 +106,7 @@ index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb5
  #include "content/grit/content_resources.h"
  #include "content/public/common/content_client.h"
  #include "content/public/common/content_switches.h"
-@@ -152,6 +157,54 @@ void TouchEmulatorImpl::Disable() {
+@@ -152,6 +157,73 @@ void TouchEmulatorImpl::Disable() {
    ResetState();
  }
  
@@ -125,9 +136,28 @@ index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb5
 +  // one, and otherwise just end a touch that may belong to the one leaving.
 +  if (mouse_scopes_.empty()) {
 +    Disable();
-+  } else {
-+    CancelTouch();
++    return;
 +  }
++  auto weak_this = weak_ptr_factory_.GetWeakPtr();
++  CancelTouch();
++  if (!weak_this || !gesture_provider_) {
++    return;
++  }
++  // Also drop gestures still pending from the leaving WebContents' last touch
++  // (for example the end of a tap): with its emulation off they would reach
++  // a page that no longer runs the mobile scrollbar theme. Same as Enable()
++  // does when the configuration changes.
++  gesture_provider_->Shutdown();
++  gesture_provider_ = nullptr;
++  Enable(mode_, gesture_provider_config_type_);
++}
++
++void TouchEmulatorImpl::CancelTouchForView(
++    input::RenderWidgetHostViewInput* view) {
++  if (!mouse_scopes_.empty() && view != last_emulated_start_target_) {
++    return;
++  }
++  CancelTouch();
 +}
 +
 +bool TouchEmulatorImpl::IsInMouseScope(
@@ -150,7 +180,7 @@ index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb5
  base::WeakPtr<input::TouchEmulator> TouchEmulatorImpl::GetWeakPtr() {
    return weak_ptr_factory_.GetWeakPtr();
  }
-@@ -209,6 +262,25 @@ bool TouchEmulatorImpl::HandleMouseEvent(
+@@ -209,6 +281,25 @@ bool TouchEmulatorImpl::HandleMouseEvent(
    if (!IsEnabled() || mode_ != Mode::kEmulatingTouchFromMouse)
      return false;
  
@@ -176,7 +206,7 @@ index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb5
    UpdateCursor();
  
    if (mouse_event.button == WebMouseEvent::Button::kRight &&
-@@ -529,8 +601,10 @@ void TouchEmulatorImpl::CancelTouch() {
+@@ -529,8 +620,10 @@ void TouchEmulatorImpl::CancelTouch() {
  
  void TouchEmulatorImpl::UpdateCursor() {
    CHECK(IsEnabled(), base::NotFatalUntil::M152);
@@ -189,7 +219,7 @@ index f752d8a8b2c2fe2b125be31c27161421d9e7804d..946367ba546c7d3a9cbde83e60ebadb5
  
  bool TouchEmulatorImpl::UpdateShiftPressed(bool shift_pressed) {
 diff --git a/content/browser/renderer_host/input/touch_emulator_impl.h b/content/browser/renderer_host/input/touch_emulator_impl.h
-index a295b34992f1c7472cd7ab1aab6de1002e70bbea..29c71ae470d3ac26e3215b956fab7de7adc2f16c 100644
+index a295b34..774df1c 100644
 --- a/content/browser/renderer_host/input/touch_emulator_impl.h
 +++ b/content/browser/renderer_host/input/touch_emulator_impl.h
 @@ -5,6 +5,8 @@
@@ -210,7 +240,7 @@ index a295b34992f1c7472cd7ab1aab6de1002e70bbea..29c71ae470d3ac26e3215b956fab7de7
  class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
   public:
    TouchEmulatorImpl(input::TouchEmulatorClient* client,
-@@ -58,6 +62,18 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
+@@ -58,6 +62,24 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
    void Enable(Mode mode, ui::GestureProviderConfigType config_type);
    void Disable();
  
@@ -226,10 +256,16 @@ index a295b34992f1c7472cd7ab1aab6de1002e70bbea..29c71ae470d3ac26e3215b956fab7de7
 +                         ui::GestureProviderConfigType config_type);
 +  void DisableForContents(WebContents* contents);
 +
++  // CancelTouch() for a widget that lost focus or mouse capture. When the
++  // emulator is scoped (EnableForContents), it is shared by every widget in
++  // the window, so a widget ends only a touch that it started: the embedder
++  // losing focus to the emulated page must not cancel the page's touch.
++  void CancelTouchForView(input::RenderWidgetHostViewInput* view);
++
    // Returns |true| if the event was consumed. Consumed event should not
    // propagate any further.
    // TODO(dgozman): maybe pass latency info together with events.
-@@ -94,6 +110,9 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
+@@ -94,6 +116,9 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
    void UpdateCursor();
    bool UpdateShiftPressed(bool shift_pressed);
  
@@ -239,7 +275,7 @@ index a295b34992f1c7472cd7ab1aab6de1002e70bbea..29c71ae470d3ac26e3215b956fab7de7
    // Whether we should convert scrolls into pinches.
    bool InPinchGestureMode() const;
  
-@@ -128,6 +147,13 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
+@@ -128,6 +153,13 @@ class CONTENT_EXPORT TouchEmulatorImpl : public input::TouchEmulator {
    Mode mode_;
    bool double_tap_enabled_;
  
@@ -253,8 +289,22 @@ index a295b34992f1c7472cd7ab1aab6de1002e70bbea..29c71ae470d3ac26e3215b956fab7de7
    // While emulation is on, default cursor is touch. Pressing shift changes
    // cursor to the pinch one.
    ui::Cursor touch_cursor_;
+diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/browser/renderer_host/render_widget_host_impl.cc
+index aa537a2..f5a9bb4 100644
+--- a/content/browser/renderer_host/render_widget_host_impl.cc
++++ b/content/browser/renderer_host/render_widget_host_impl.cc
+@@ -1562,3 +1562,3 @@ void RenderWidgetHostImpl::SetPageFocus(bool focused) {
+             GetTouchEmulator(/*create_if_necessary=*/false)) {
+-      touch_emulator->CancelTouch();
++      touch_emulator->CancelTouchForView(GetView());
+     }
+@@ -1599,3 +1599,3 @@ void RenderWidgetHostImpl::LostCapture() {
+   if (auto* touch_emulator = GetTouchEmulator(/*create_if_necessary=*/false)) {
+-    touch_emulator->CancelTouch();
++    touch_emulator->CancelTouchForView(GetView());
+   }
 diff --git a/content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc b/content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
-index a94284005906a8a6e3e44a7a7cc4d7b23668475e..de7cebba20166c8d84a340baae48a395edd73e51 100644
+index a942840..423a161 100644
 --- a/content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
 +++ b/content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
 @@ -17,7 +17,9 @@
@@ -284,7 +334,7 @@ index a94284005906a8a6e3e44a7a7cc4d7b23668475e..de7cebba20166c8d84a340baae48a395
  #include "third_party/blink/public/mojom/frame/intrinsic_sizing_info.mojom.h"
  #include "third_party/blink/public/mojom/frame/lifecycle.mojom.h"
  #include "third_party/blink/public/mojom/input/pointer_lock_result.mojom.h"
-@@ -1567,6 +1572,102 @@ IN_PROC_BROWSER_TEST_F(SurfaceEmbedConnectorImplBrowserTest, UpdateCursor) {
+@@ -1567,6 +1572,109 @@ IN_PROC_BROWSER_TEST_F(SurfaceEmbedConnectorImplBrowserTest, UpdateCursor) {
    }
  }
  
@@ -293,6 +343,13 @@ index a94284005906a8a6e3e44a7a7cc4d7b23668475e..de7cebba20166c8d84a340baae48a395
 +// that WebContents only. The child shares the parent's TouchEmulator, which
 +// sees the mouse events of every widget in the window, so without a scope the
 +// parent's own mouse input is turned into touch as well.
++// TestDevToolsProtocolClient::set_agent_host_can_close() is protected; the
++// touch test destroys a WebContents its client is still attached to.
++class TouchEmulationTestClient : public TestDevToolsProtocolClient {
++ public:
++  using TestDevToolsProtocolClient::set_agent_host_can_close;
++};
++
 +IN_PROC_BROWSER_TEST_F(SurfaceEmbedConnectorImplBrowserTest,
 +                       TouchEmulationFromMouseStaysInChild) {
 +  // The delegates must outlive the WebContents they are attached to.
@@ -339,7 +396,7 @@ index a94284005906a8a6e3e44a7a7cc4d7b23668475e..de7cebba20166c8d84a340baae48a395
 +                                       std::move(params)));
 +  };
 +
-+  TestDevToolsProtocolClient child_client;
++  TouchEmulationTestClient child_client;
 +  child_client.AttachToWebContents(child.get());
 +  TestDevToolsProtocolClient other_client;
 +  other_client.AttachToWebContents(other_child.get());

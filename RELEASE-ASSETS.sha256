@@ -56,3 +56,7 @@ f410428039e2c922a14058df067a4482691c9304a5c01a75847f9f3f2d3307f6  pr54314-source
 a6f54defb6fd7c84f41dba13d61e78e9b4e0961712cf61f29715c05f5ced94fc  pr54314-source-2026-12-17/node-v24.21.0.tar.xz
 7cb6abd33e142a8c8047183df80a8048c9f86bc5cf8aaa432755ef6f18bb86a0  pr54314-source-2026-12-17/pr54314.patch
 # rejoined: d8689f66f486058df14d1f6253e2f9ba4dae8889374f54c6ff69b545ae6146c0  chromium-155.0.8046.0.tar.xz
+
+## release pr54314-erfana-fixes-1-5-macos-arm64
+a2291311851ae0fbd9a73f92a459e06b828fdc9a45aad9487c835d17535a7bfa  pr54314-erfana-fixes-1-5-macos-arm64/electron-pr54314-erfana-fixes-1-5-macos-arm64.zip
+02241d627f4de767a35dc200bfb3e379d9f86d13d6e69c76d50c1cef122af48b  pr54314-erfana-fixes-1-5-macos-arm64/electron-pr54314-erfana-fixes-1-5-macos-arm64.zip.sha256

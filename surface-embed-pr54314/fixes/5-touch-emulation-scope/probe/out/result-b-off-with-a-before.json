@@ -1,0 +1,9 @@
+{
+  "tag": "b-off-with-a-before",
+  "electron": "46.0.0-nightly.20260924",
+  "alive": {
+    "A": "ok",
+    "B": "ok"
+  },
+  "events": []
+}

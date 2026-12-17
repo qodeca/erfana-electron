@@ -1,0 +1,5 @@
+STEP {"label":"warm-up","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"warm-up","target":"A","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"warm-up","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"alive":{"A":"ok","B":"ok"},"events":[]}
+[41827:1217/185930.562601:ERROR:base/process/process_posix.cc:313] Unable to terminate process 41829: No such process (3)

@@ -27,6 +27,10 @@ Small text and code files are in git. Large binaries are GitHub Release assets o
 | Folder | What it is | Original location |
 |---|---|---|
 | `surface-embed-pr54314/fixes/` | The three fixes: `1-transform-scale.patch`, `2-focus-return-to-host.patch`, `3-guest-lifetime-on-embedder-reload.patch`, all three in `combined.patch` (apply to the Electron checkout at `d2ebbd30`); the raw Chromium diffs (`chromium/`), the commit message headers (`headers/`), evidence logs (`evidence/`) and the re-test script (`retest/run.sh`) | `.local/downloads/electron-surface-embed-pr54314/fixes/` |
+| `surface-embed-pr54314/fixes/4-select-outline-layer/` | Fix 4 – `Overlay.setPersistentOutline`, a Select outline drawn by Chromium in the element's own paint state: the Chromium patch (155), the Electron-format patch, changed/original files, the Erfana glue sketch, and the lag measurement tool with its results (`measure/out/`). README §§ 12–13: build and measurement results | `…/fixes/4-select-outline-layer/` |
+| `surface-embed-pr54314/fixes/5-touch-emulation-scope/` | Fix 5 – device mode (touch emulation) kept inside the embedded page: patches for Chromium 155 and 160/162, the Electron-format patch, changed/original files, the first version (`v1-before-build/`) and the touch probe with its results (`probe/`). README § 9: build, tests and the two corrections | `…/fixes/5-touch-emulation-scope/` |
+| `surface-embed-pr54314/fixes/retest/` | Re-test of fixes 1–3: `run.sh`, results and logs of the latest run (fixes 1–5 build), the first run in `run-1-fixes1-3/` | `…/fixes/retest/` |
+| `surface-embed-pr54314/run/darwin_arm64-patched-v2/` | Version string and sha256 of the fixes 1–5 build (the app itself is a release asset) | `…/run/darwin_arm64-patched-v2/` |
 | `surface-embed-pr54314/probe-app/` | Probe app (Electron main process + generated host pages) used to test Surface Embed on stock builds | `…/probe-app/` |
 | `surface-embed-pr54314/probe-app-fixed/` | The same probe, adjusted for the patched build | `…/probe-app-fixed/` |
 | `surface-embed-pr54314/probe-app-linux/` | The probe adapted for Linux (adds an AT-SPI accessibility dump) | `…/probe-app-linux/` |
@@ -52,6 +56,7 @@ All "Original location" paths are under `/Users/marcinobel/Projects/erfana/.loca
 | Release | Contents |
 |---|---|
 | [`pr54314-ci-builds-2026-12-17`](../../releases/tag/pr54314-ci-builds-2026-12-17) | The PR #54314 CI test builds for 6 platforms (`darwin_arm64`, `darwin_x64`, `linux_arm64`, `linux_x64`, `win_arm64`, `win_x64`): `dist.zip` (the runnable Electron), `chromedriver.zip`, `mksnapshot.zip`, `node_headers.tar.gz`, `xcache.zip`, `electron_ninja_log`, `siso-report-*.tgz`, plus `linux_arm64` cross-arch snapshots. Asset name = `<platform>__<file name>` (a `/` in the original path became `__`). These expire on GitHub's CI on 2026-12-23 and cannot be downloaded again after that |
+| [`pr54314-erfana-fixes-1-5-macos-arm64`](../../releases/tag/pr54314-erfana-fixes-1-5-macos-arm64) | The locally built Electron with PR #54314 and Erfana's fixes 1–5 (macOS arm64, Chromium 155.0.8046.0, testing build with DCHECKs, ad-hoc signed): `electron-pr54314-erfana-fixes-1-5-macos-arm64.zip` (`Electron.app`) and its `.sha256`. Built 2026-12-17; results in `research/browser-tab-direction/surface-embed-fixes.md` § 8 |
 | [`pr54314-source-2026-12-17`](../../releases/tag/pr54314-source-2026-12-17) | `chromium-155.0.8046.0.tar.xz` split into three parts, `node-v24.21.0.tar.xz`, their hash files and `pr54314.patch` |
 
 Original locations: `…/builds/<platform>/` and `…/source/`.

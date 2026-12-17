@@ -1,0 +1,6 @@
+STEP {"label":"warm-up mouse click","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tap","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tap 2","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"after off","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"events":[]}
+[45503:1217/190345.538595:ERROR:base/process/process_posix.cc:313] Unable to terminate process 45505: No such process (3)

@@ -1,0 +1,12 @@
+sandbox_extension_issue_file_to_process failed for /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src/out/Testing/Electron.app: 1 (Operation not permitted)
+[probe] initial webview true
+[probe] check 1 start
+[probe] check 1 done 2397 ms
+[probe] check 2 start
+[probe] check 2 done 5057 ms
+[probe] check 4 start
+[probe] check 4 done 29315 ms
+[probe] check 5b start
+[probe] check 5b done 21873 ms
+[probe] done
+[82319:1217/191424.240791:ERROR:base/process/process_posix.cc:313] Unable to terminate process 82321: No such process (3)

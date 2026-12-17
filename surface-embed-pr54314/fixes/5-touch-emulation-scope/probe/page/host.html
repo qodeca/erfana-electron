@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>touch-scope host</title>
+<style>
+  html, body { margin: 0; background: #ddd; }
+  #hostBtn { position: absolute; left: 20px; top: 20px; width: 200px; height: 40px; }
+  webview { position: absolute; top: 100px; width: 400px; height: 500px; border: 0; }
+  #A { left: 0; } #B { left: 420px; }
+</style></head>
+<body>
+<button id="hostBtn">host button</button>
+<webview id="A" partition="probe"></webview>
+<webview id="B" partition="probe"></webview>
+<script>
+  window.__log = { pointerTypes: [], touchstart: 0, touchend: 0, touchcancel: 0, mousedown: 0, click: 0 };
+  const btn = document.getElementById('hostBtn');
+  btn.addEventListener('pointerdown', (e) => window.__log.pointerTypes.push(e.pointerType));
+  btn.addEventListener('touchstart', () => window.__log.touchstart++);
+  btn.addEventListener('touchend', () => window.__log.touchend++, { passive: true });
+  btn.addEventListener('touchcancel', () => window.__log.touchcancel++, { passive: true });
+  btn.addEventListener('mousedown', () => window.__log.mousedown++);
+  btn.addEventListener('click', () => window.__log.click++);
+  window.__reset = () => { window.__log = { pointerTypes: [], touchstart: 0, touchend: 0, touchcancel: 0, mousedown: 0, click: 0 }; };
+  const q = new URLSearchParams(location.search);
+  if (q.get('swap') === '1') { document.getElementById('A').style.left = '420px'; document.getElementById('B').style.left = '0'; }
+  document.getElementById('A').src = q.get('guest') + '?name=A';
+  document.getElementById('B').src = q.get('guest') + '?name=B';
+</script>
+</body></html>

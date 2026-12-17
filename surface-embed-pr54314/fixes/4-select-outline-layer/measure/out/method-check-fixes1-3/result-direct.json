@@ -1,0 +1,431 @@
+{
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0",
+  "mode": "direct",
+  "ms": 4000,
+  "scenarios": [
+    {
+      "stage": "doc",
+      "driver": "gesture",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 119,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 119,
+          "measured": 119,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 119,
+          "measured": 119,
+          "off": 65,
+          "maxSlipPx": 49
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "doc",
+      "driver": "js",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 122,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "nested",
+      "driver": "gesture",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 127,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 127,
+          "measured": 127,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 127,
+          "measured": 127,
+          "off": 67,
+          "maxSlipPx": 50
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "nested",
+      "driver": "js",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "iframe",
+      "driver": "gesture",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 123,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 123,
+          "measured": 123,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 123,
+          "measured": 123,
+          "off": 61,
+          "maxSlipPx": 49
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "iframe",
+      "driver": "js",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 122,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 122,
+          "measured": 122,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "oopif",
+      "driver": "gesture",
+      "mode": "direct",
+      "outOfProcessFrame": true,
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 123,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 123,
+          "measured": 123,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 123,
+          "measured": 123,
+          "off": 90,
+          "maxSlipPx": 50
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "oopif",
+      "driver": "js",
+      "mode": "direct",
+      "outOfProcessFrame": true,
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    },
+    {
+      "stage": "transform",
+      "driver": "none",
+      "mode": "direct",
+      "newCommand": "failed: 'Overlay.setPersistentOutline' wasn't found",
+      "internalCaptures": {
+        "a": {
+          "captures": 121,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 121,
+          "measured": 121,
+          "off": 0,
+          "maxSlipPx": 1
+        },
+        "c": {
+          "captures": 121,
+          "measured": 121,
+          "off": 117,
+          "maxSlipPx": 214
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    }
+  ],
+  "verdict": {
+    "newMarkOff": 0,
+    "newMarkMeasured": 0,
+    "inPageControlOff": 0,
+    "lateControlOff": 400,
+    "pass": false
+  }
+}

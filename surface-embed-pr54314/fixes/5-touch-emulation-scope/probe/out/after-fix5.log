@@ -1,0 +1,112 @@
+STEP {"label":"baseline","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"baseline","target":"A","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phone","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0}
+STEP {"label":"phone","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"preset":"phone","rows":[{"label":"phone","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"phone","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"phone","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"phone","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"phone","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0},{"label":"phone","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}]}
+STEP {"label":"phoneLandscape","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phoneLandscape","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phoneLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phoneLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"phoneLandscape","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0}
+STEP {"label":"phoneLandscape","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"preset":"phoneLandscape","rows":[{"label":"phoneLandscape","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"phoneLandscape","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"phoneLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"phoneLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"phoneLandscape","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0},{"label":"phoneLandscape","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}]}
+STEP {"label":"tablet","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tablet","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tablet","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tablet","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tablet","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0}
+STEP {"label":"tablet","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"preset":"tablet","rows":[{"label":"tablet","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"tablet","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"tablet","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"tablet","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"tablet","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0},{"label":"tablet","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}]}
+STEP {"label":"tabletLandscape","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tabletLandscape","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tabletLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tabletLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+STEP {"label":"tabletLandscape","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0}
+STEP {"label":"tabletLandscape","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}
+{"preset":"tabletLandscape","rows":[{"label":"tabletLandscape","target":"host","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"tabletLandscape","target":"host","how":"cdp","delivery":"ok/ok","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1},{"label":"tabletLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"tabletLandscape","target":"A","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1},{"label":"tabletLandscape","target":"A","how":"cdp","delivery":"TIMEOUT/TIMEOUT","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":0,"click":0},{"label":"tabletLandscape","target":"B","how":"send","delivery":"sent","pointerType":"mouse","touchstart":0,"touchend":0,"touchcancel":0,"mousedown":1,"click":1}]}
+STEP {"label":"A+B on","target":"B","how":"send","delivery":"sent","pointerType":"touch","touchstart":1,"touchend":1,"touchcancel":0,"mousedown":1,"click":1}
+[38471:1217/185434.935553:FATAL:third_party/blink/renderer/core/scroll/scrollable_area.cc:916] DCHECK failed: GetPageScrollbarTheme().BlinkControlsOverlayVisibility(). 
+0   Electron Framework                  0x0000000129c92a80 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x0000000129c7da70 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x0000000129b6e174 logging::LogMessage::Flush() + 180
+3   Electron Framework                  0x0000000129b6dfe4 logging::LogMessage::~LogMessage() + 36
+4   Electron Framework                  0x0000000129b55808 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+5   Electron Framework                  0x0000000129b5587c logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+6   Electron Framework                  0x0000000129b55044 logging::CheckError::~CheckError() + 44
+7   Electron Framework                  0x0000000129b550a4 logging::CheckError::~CheckError() + 12
+8   Electron Framework                  0x000000012e8bf38c blink::ScrollableArea::SetScrollbarsHiddenIfOverlay(bool) + 220
+9   Electron Framework                  0x000000012f0dfe58 blink::TimerBase::RunInternal() + 388
+10  Electron Framework                  0x0000000128df8bdc blink::ThreadCheckingCallbackWrapper<base::OnceCallback<void ()>, void ()>::Run() + 88
+11  Electron Framework                  0x0000000129be62f8 base::TaskAnnotator::RunTaskImpl(base::PendingTask&) + 376
+12  Electron Framework                  0x0000000129c152a4 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWorkImpl(base::LazyNow*) + 1668
+13  Electron Framework                  0x0000000129c14a90 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWork() + 96
+14  Electron Framework                  0x0000000129b7df74 base::MessagePumpDefault::Run(base::MessagePump::Delegate*) + 352
+15  Electron Framework                  0x0000000129c15e64 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+16  Electron Framework                  0x0000000129bbaa94 base::RunLoop::Run(base::Location const&) + 1056
+17  Electron Framework                  0x000000012cd46aec content::RendererMain(content::MainFunctionParams) + 1888
+18  Electron Framework                  0x000000012322d354 content::RunOtherNamedProcessTypeMain(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, content::MainFunctionParams, content::ContentMainDelegate*) + 844
+19  Electron Framework                  0x000000012322f15c content::ContentMainRunnerImpl::Run() + 1740
+20  Electron Framework                  0x000000012322c358 content::RunContentProcess(content::ContentMainParams, content::ContentMainRunner*) + 1084
+21  Electron Framework                  0x000000012322c524 content::ContentMain(content::ContentMainParams) + 112
+22  Electron Framework                  0x0000000122985728 ElectronMain + 352
+23  Electron Helper (Renderer)          0x0000000102f38a80 main + 320
+24  dyld                                0x000000018a81cf90 start + 6652
+Task trace:
+0   Electron Framework                  0x000000012e8be1dc blink::ScrollableArea::ShowNonMacOverlayScrollbars() + 932
+1   Electron Framework                  0x000000012a85c0fc IPC::ChannelAssociatedGroupController::Accept(mojo::Message*) + 1140
+Crash keys:
+  "devtools_present" = "true"
+  "renderer_foreground" = "true"
+  "v8_ro_space_firstpage_address" = "0x127e00000000"
+  "v8_isolate_address" = "0x11400ab0000"
+  "num-variations-runtime-overrides" = "0"
+  "num-experiments" = "0"
+  "chrome-trace-id" = "3501556284613728307"
+  "platform" = "darwin"
+  "process_type" = "renderer"
+  "osarch" = "arm64"
+  "pid" = "38471"
+  "ptype" = "renderer"
+
+Received signal 6
+0   Electron Framework                  0x0000000129c92a80 base::debug::CollectStackTrace(base::span<void const*, 18446744073709551615ul, void const**>) + 24
+1   Electron Framework                  0x0000000129c7da70 base::debug::StackTrace::StackTrace() + 112
+2   Electron Framework                  0x0000000129c929d8 base::debug::(anonymous namespace)::StackDumpSignalHandler(int, __siginfo*, void*) + 924
+3   libsystem_platform.dylib            0x000000018f94f144 _sigtramp + 56
+4   libsystem_pthread.dylib             0x000000018a8f1960 pthread_kill + 296
+5   libsystem_c.dylib                   0x000000018a9854ac abort + 148
+6   Electron Framework                  0x0000000129b6ed08 logging::LogMessage::HandleFatal(unsigned long, std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&) const + 456
+7   Electron Framework                  0x0000000129b6e794 logging::LogMessage::Flush() + 1748
+8   Electron Framework                  0x0000000129b6dfe4 logging::LogMessage::~LogMessage() + 36
+9   Electron Framework                  0x0000000129b55808 logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 196
+10  Electron Framework                  0x0000000129b5587c logging::(anonymous namespace)::DCheckLogMessage::~DCheckLogMessage() + 12
+11  Electron Framework                  0x0000000129b55044 logging::CheckError::~CheckError() + 44
+12  Electron Framework                  0x0000000129b550a4 logging::CheckError::~CheckError() + 12
+13  Electron Framework                  0x000000012e8bf38c blink::ScrollableArea::SetScrollbarsHiddenIfOverlay(bool) + 220
+14  Electron Framework                  0x000000012f0dfe58 blink::TimerBase::RunInternal() + 388
+15  Electron Framework                  0x0000000128df8bdc blink::ThreadCheckingCallbackWrapper<base::OnceCallback<void ()>, void ()>::Run() + 88
+16  Electron Framework                  0x0000000129be62f8 base::TaskAnnotator::RunTaskImpl(base::PendingTask&) + 376
+17  Electron Framework                  0x0000000129c152a4 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWorkImpl(base::LazyNow*) + 1668
+18  Electron Framework                  0x0000000129c14a90 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::DoWork() + 96
+19  Electron Framework                  0x0000000129b7df74 base::MessagePumpDefault::Run(base::MessagePump::Delegate*) + 352
+20  Electron Framework                  0x0000000129c15e64 base::sequence_manager::internal::ThreadControllerWithMessagePumpImpl::Run(bool, base::TimeDelta) + 752
+21  Electron Framework                  0x0000000129bbaa94 base::RunLoop::Run(base::Location const&) + 1056
+22  Electron Framework                  0x000000012cd46aec content::RendererMain(content::MainFunctionParams) + 1888
+23  Electron Framework                  0x000000012322d354 content::RunOtherNamedProcessTypeMain(std::__Cr::basic_string<char, std::__Cr::char_traits<char>, std::__Cr::allocator<char>> const&, content::MainFunctionParams, content::ContentMainDelegate*) + 844
+24  Electron Framework                  0x000000012322f15c content::ContentMainRunnerImpl::Run() + 1740
+25  Electron Framework                  0x000000012322c358 content::RunContentProcess(content::ContentMainParams, content::ContentMainRunner*) + 1084
+26  Electron Framework                  0x000000012322c524 content::ContentMain(content::ContentMainParams) + 112
+27  Electron Framework                  0x0000000122985728 ElectronMain + 352
+28  Electron Helper (Renderer)          0x0000000102f38a80 main + 320
+29  dyld                                0x000000018a81cf90 start + 6652
+[end of stack trace]
+Error: Render frame was disposed before WebFrameMain could be accessed
+    at WebContents.executeJavaScript (node:internal/electron/js2c/browser_init:3403:15)
+    at async resetAll (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:84:77)
+    at async step (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:114:5)
+    at async main (/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/probe/main.js:150:24)
+[38418:1217/185435.271210:ERROR:base/process/process_posix.cc:313] Unable to terminate process 38467: No such process (3)

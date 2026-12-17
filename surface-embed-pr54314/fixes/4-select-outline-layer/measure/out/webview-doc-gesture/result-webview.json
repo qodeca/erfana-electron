@@ -1,0 +1,61 @@
+{
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0",
+  "mode": "webview",
+  "ms": 4000,
+  "scenarios": [
+    {
+      "stage": "doc",
+      "driver": "gesture",
+      "mode": "webview",
+      "newCommand": "ok",
+      "internalCaptures": {
+        "a": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 126,
+          "measured": 126,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 126,
+          "measured": 126,
+          "off": 95,
+          "maxSlipPx": 50
+        }
+      },
+      "screenCaptures": {
+        "a": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "b": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        },
+        "c": {
+          "captures": 0,
+          "measured": 0,
+          "off": 0,
+          "maxSlipPx": 0
+        }
+      }
+    }
+  ],
+  "verdict": {
+    "newMarkOff": 0,
+    "newMarkMeasured": 126,
+    "inPageControlOff": 0,
+    "lateControlOff": 95,
+    "pass": true
+  }
+}

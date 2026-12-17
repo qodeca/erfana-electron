@@ -1,0 +1,6 @@
+INFO Building electron with remote execution disabled
+INFO Using pre-existing build files in /Users/marcinobel/Projects/erfana-electron-build/electron-src/src/out/Testing/build.ninja
+Running "autoninja -k0 obj/content/test/content_browsertests/surface_embed_connector_impl_browsertest.o obj/third_party/blink/renderer/core/unit_tests/inspector_persistent_outline_test.o -C out/Testing electron" in /Users/marcinobel/Projects/erfana-electron-build/electron-src/src
+ninja: Entering directory `out/Testing'
+[1/2] CXX obj/third_party/blink/renderer/core/unit_tests/inspector_persistent_outline_test.o
+[2/2] CXX obj/content/test/content_browsertests/surface_embed_connector_impl_browsertest.o

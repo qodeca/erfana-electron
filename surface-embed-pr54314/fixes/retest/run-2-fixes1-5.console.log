@@ -1,0 +1,17 @@
+== p-a: --checks=1,2,3,6,5,9,10,13
+   exit=0
+== p-b: --checks=1,2,4,5b
+   exit=0
+== p-t5c: --checks=5c
+   exit=0
+== p-rl: --checks=7b --watchdog=120000
+   exit=0
+== p-dbg: --checks=7 --cycles=56
+   exit=0
+== p-k3 (front app): --checks=8
+   exit=0
+== p-k4 (front app): --checks=8b
+   exit=0
+== p-dbg2: --checks=7c --cycles=50 --heavy-site=https://www.bbc.com/ --allow-host=www.bbc.com
+   exit=0
+$R/run.sh  176.92s user 20.14s system 77% cpu 4:15.91 total

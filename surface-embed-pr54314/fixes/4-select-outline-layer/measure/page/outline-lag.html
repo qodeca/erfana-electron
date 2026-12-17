@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Select outline lag test</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  /* Grey rulers so scrolling is visible; never green or magenta. */
+  .content { background: repeating-linear-gradient(#fff 0 39px, #ccc 39px 40px); }
+  .spacer-top { height: 2000px; }
+  .spacer-bottom { height: 4000px; }
+  .row { position: relative; height: 120px; }
+  .box { position: absolute; top: 0; width: 200px; height: 120px; background: #f0f; }
+  #a { left: 40px; }                                   /* new: Overlay.setPersistentOutline */
+  #b { left: 300px; outline: 4px solid #0f0; }         /* control, glued: the page's own CSS outline */
+  #c { left: 560px; box-sizing: border-box; border: 4px solid transparent; background-clip: padding-box; }
+                                                       /* control, late: DevTools Overlay.highlightNode */
+  #scroller { position: fixed; inset: 0; overflow: auto; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  @keyframes slide { from { transform: translateY(-200px); } to { transform: translateY(200px); } }
+  #mover { position: fixed; top: 250px; left: 0; right: 0; animation: slide 1s linear infinite alternate; will-change: transform; }
+</style>
+<body>
+<script>
+  const query = new URLSearchParams(location.search);
+  const stage = query.get('stage') || 'doc';
+  const CONTENT = '<div class="content"><div class="spacer-top"></div><div class="row">' +
+      '<div class="box" id="a"></div><div class="box" id="b"></div><div class="box" id="c"></div>' +
+      '</div><div class="spacer-bottom"></div></div>';
+  const START = 1750;  // the row sits 250px below the top of the view
+  let frame = null;
+  if (stage === 'doc') {
+    document.body.innerHTML = CONTENT;
+  } else if (stage === 'nested') {
+    document.body.innerHTML = '<div id="scroller">' + CONTENT + '</div>';
+  } else if (stage === 'transform') {
+    document.body.innerHTML = '<div id="mover"><div class="row">' +
+        '<div class="box" id="a"></div><div class="box" id="b"></div><div class="box" id="c"></div></div></div>';
+  } else if (stage === 'iframe' || stage === 'oopif') {
+    // 'oopif' gets the same page from another site (?peer=http://localhost:PORT), so it runs in another process.
+    frame = document.createElement('iframe');
+    frame.src = (stage === 'oopif' ? query.get('peer') : '') + location.pathname + '?stage=doc';
+    document.body.append(frame);
+  }
+  const innerWindow = () => (stage === 'iframe' ? frame.contentWindow : window);
+  window.__scroller = () => stage === 'nested' ? document.getElementById('scroller')
+                                               : innerWindow().document.scrollingElement;
+  window.__pick = (id) => innerWindow().document.getElementById(id);
+  window.__ready = new Promise((resolve) => {
+    const go = () => { if (stage !== 'transform' && stage !== 'oopif') __scroller().scrollTop = START; resolve(true); };
+    if (frame && stage === 'iframe') frame.addEventListener('load', go); else addEventListener('load', go);
+  });
+  // Main-thread scrolling: one step each frame, back and forth around the start.
+  window.__oscillate = (ms, step) => new Promise((resolve) => {
+    const scroller = __scroller(); const end = performance.now() + ms; let dir = 1; let frames = 0;
+    const tick = () => {
+      if (performance.now() > end) return resolve(frames);
+      if (Math.abs(scroller.scrollTop + dir * step - START) > 200) dir = -dir;
+      scroller.scrollTop += dir * step; frames++; requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+</script>

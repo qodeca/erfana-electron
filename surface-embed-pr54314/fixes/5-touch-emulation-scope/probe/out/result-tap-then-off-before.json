@@ -1,0 +1,29 @@
+{
+  "tag": "tap-then-off-before",
+  "electron": "46.0.0-nightly.20260924",
+  "tap": {
+    "label": "tap",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "touch",
+    "touchstart": 1,
+    "touchend": 0,
+    "touchcancel": 0,
+    "mousedown": 0,
+    "click": 0
+  },
+  "after": {
+    "label": "after off",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "mouse",
+    "touchstart": 0,
+    "touchend": 0,
+    "touchcancel": 0,
+    "mousedown": 1,
+    "click": 1
+  },
+  "events": []
+}

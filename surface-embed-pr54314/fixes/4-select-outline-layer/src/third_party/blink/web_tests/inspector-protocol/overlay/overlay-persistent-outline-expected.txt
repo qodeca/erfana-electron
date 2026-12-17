@@ -1,0 +1,41 @@
+Verifies Overlay.setPersistentOutline: an outline painted with the node's own scroll and clip, which adds nothing to the page.
+
+Bad parameters
+empty id: outlineId must not be empty
+no node: Either nodeId, backendNodeId or objectId must be specified
+unknown node: No node found for given backend id
+none yet: []
+
+Two outlines
+selected: no error
+hover: no error
+both: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
+page unchanged: true
+{"html":492,"elements":10,"atTarget":"target","atOther":"other","scrollTop":300}
+
+Scrolling does not change what is painted
+after scroll: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
+
+hideHighlight leaves persistent outlines alone
+after hideHighlight: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
+
+Moving an outline by id
+hover to target: no error
+moved: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":100,"height":50}]}]
+
+Layout changes are followed
+wider: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
+
+Hidden and shown again
+hidden: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
+shown: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
+
+A node without a box, then a removed node
+display none: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
+box is back: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
+removed: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
+
+Clearing
+one left: [{"outlineId":"selected","rects":[]}]
+none left: []
+

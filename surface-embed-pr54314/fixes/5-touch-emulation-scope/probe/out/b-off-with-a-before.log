@@ -1,0 +1,2 @@
+{"alive":{"A":"ok","B":"ok"},"events":[]}
+[41492:1217/185852.623423:ERROR:base/process/process_posix.cc:313] Unable to terminate process 41494: No such process (3)

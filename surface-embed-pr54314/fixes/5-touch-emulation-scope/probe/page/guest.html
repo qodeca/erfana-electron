@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>touch-scope guest</title>
+<style>html, body { margin: 0; height: 100%; background: #9cf; } #pad { position: absolute; inset: 0; }</style></head>
+<body><div id="pad"></div>
+<script>
+  window.__log = { pointerTypes: [], touchstart: 0, touchend: 0, touchcancel: 0, mousedown: 0, click: 0 };
+  const pad = document.getElementById('pad');
+  pad.addEventListener('pointerdown', (e) => window.__log.pointerTypes.push(e.pointerType));
+  pad.addEventListener('touchstart', () => window.__log.touchstart++, { passive: true });
+  pad.addEventListener('touchend', () => window.__log.touchend++, { passive: true });
+  pad.addEventListener('touchcancel', () => window.__log.touchcancel++, { passive: true });
+  pad.addEventListener('mousedown', () => window.__log.mousedown++);
+  pad.addEventListener('click', () => window.__log.click++);
+  window.__reset = () => { window.__log = { pointerTypes: [], touchstart: 0, touchend: 0, touchcancel: 0, mousedown: 0, click: 0 }; };
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+{
+  "tag": "alone-5",
+  "electron": "46.0.0-nightly.20260924",
+  "warm": {
+    "label": "warm-up mouse click",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "mouse",
+    "touchstart": 0,
+    "touchend": 0,
+    "touchcancel": 0,
+    "mousedown": 1,
+    "click": 1
+  },
+  "tap": {
+    "label": "tap",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "touch",
+    "touchstart": 1,
+    "touchend": 1,
+    "touchcancel": 0,
+    "mousedown": 1,
+    "click": 1
+  },
+  "tap2": {
+    "label": "tap 2",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "touch",
+    "touchstart": 1,
+    "touchend": 1,
+    "touchcancel": 0,
+    "mousedown": 1,
+    "click": 1
+  },
+  "after": {
+    "label": "after off",
+    "target": "B",
+    "how": "send",
+    "delivery": "sent",
+    "pointerType": "mouse",
+    "touchstart": 0,
+    "touchend": 0,
+    "touchcancel": 0,
+    "mousedown": 1,
+    "click": 1
+  },
+  "events": []
+}
