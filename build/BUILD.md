@@ -73,18 +73,20 @@ The pinned build-tools requires `branch.autosetuprebase=always` in the **global*
 
 Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `cmd` because build-tools does not work well in PowerShell.
 
+**Toolchain.** By default the build uses **Electron's packaged Windows toolchain** – the same one stock Electron is built with: build-tools sets `DEPOT_TOOLS_WIN_TOOLCHAIN=1` and the sync downloads the MSVC + Windows SDK package whose hash Chromium's `build/vs_toolchain.py` asks for (remapped by build-tools, e.g. to `8254f4cd2f`, from `dev-cdn-experimental.electronjs.org/windows-toolchains/_`) into `depot_tools\win_toolchain\vs_files\<hash>`. An installed Visual Studio is then not needed; preflight still looks for it and only warns. Pass **`-UseLocalVs`** to build with the installed Visual Studio 2026 instead: the script then sets `ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN=0` and `DEPOT_TOOLS_WIN_TOOLCHAIN=0` (setting only the second has no effect – build-tools overrides it) and `vs2026_install`, and preflight requires the Visual Studio, SDK and Debugging Tools rows below. `BUILD-INFO-win32-x64.json` records what was used: `toolchain.mode` `packaged` with `packaged_toolchain_hash` (from `src\build\win_toolchain.json`), or `local` with the installed `visual_studio` version. Use the same mode for every step of one build (the mode is recorded at `sync` and `build`).
+
 | Need | Version / command |
 |---|---|
 | Windows | 10 or 11 x64, build drive formatted **NTFS** |
-| Visual Studio **Community 2026** (or another 2026 edition) **or Build Tools 2026** (**admin**, licence – Community allowed by the owner) | Version 18.x (e.g. 18.13), toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds any edition with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools; set `vs2026_install` yourself to pick one when several are installed |
-| Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.x** (e.g. .2270 or .2957) (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
+| Only with `-UseLocalVs`: Visual Studio **Community 2026** (or another 2026 edition) **or Build Tools 2026** (**admin**, licence – Community allowed by the owner) | Version 18.x (e.g. 18.13), toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds any edition with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools; set `vs2026_install` yourself to pick one when several are installed |
+| Only with `-UseLocalVs`: Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.x** (e.g. .2270 or .2957) (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
 | Git for Windows | Current; provides the `bash.exe` the script uses for `tools/port.sh`. Git for Windows defaults to `core.autocrlf=true`, which corrupts patch files: clone this repo with `git clone -c core.autocrlf=false -c core.longpaths=true …`. The script sets `core.autocrlf=false` and `core.longpaths=true` on this repo and on the Electron checkout, and adds `core.fscache=true` and `core.preloadindex=true` (Windows only) to the build-only git config (§ 3 Git config); your global git config is not changed. `.gitattributes` keeps patches and scripts LF |
 | Python | 3.12 from python.org, on `PATH` as `python` |
 | Node.js | 22.18 or newer |
 | PowerShell 7 | `winget install Microsoft.PowerShell` |
 | gh, minisign | `winget install GitHub.cli jedisct1.minisign`; `gh auth login` |
 | Windows Security (**admin**) | Exclude the build root from real-time scanning, or Defender deletes a source file and breaks the sync (Electron's Windows doc) |
-| Env | The script sets `DEPOT_TOOLS_WIN_TOOLCHAIN=0` (use the installed Visual Studio) and `vs2026_install` |
+| Env | Default: the script clears `ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN` and `DEPOT_TOOLS_WIN_TOOLCHAIN` so build-tools picks the packaged toolchain. With `-UseLocalVs`: it sets both to `0` and sets `vs2026_install` |
 
 ### Linux x64
 

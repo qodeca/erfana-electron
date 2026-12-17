@@ -25,8 +25,9 @@ Clone `https://github.com/qodeca/erfana-electron` to the folder the owner gives 
 
 ## 2. Prerequisites
 Check each item of BUILD.md § 3 "Windows x64" and record the versions you find. Specifically:
-- **Visual Studio Community 2026** (18.13.x, allowed by the owner) or Build Tools 2026 – either works, version 18.x, toolset v145, with "Desktop development with C++" and "C++ ATL/MFC for latest build tools" (**admin + licence**: ask the owner). Check with `& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -version "[18.0,19.0)"`.
-- **Windows 11 SDK 10.0.28000.x** (.2270 or .2957 both fine) and "Debugging Tools for Windows" **10.0.26100.3323 or newer** (**admin**).
+- **Toolchain**: the build uses Electron's packaged Windows toolchain by default (owner decision – it matches stock Electron); the sync downloads it, so no installed Visual Studio is needed and preflight only warns about one. Do not pass `-UseLocalVs` unless the owner asks for it.
+- Only with `-UseLocalVs`: **Visual Studio Community 2026** (18.13.x, allowed by the owner) or Build Tools 2026 – either works, version 18.x, toolset v145, with "Desktop development with C++" and "C++ ATL/MFC for latest build tools" (**admin + licence**: ask the owner). Check with `& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -version "[18.0,19.0)"`.
+- Only with `-UseLocalVs`: **Windows 11 SDK 10.0.28000.x** (.2270 or .2957 both fine) and "Debugging Tools for Windows" **10.0.26100.3323 or newer** (**admin**).
 - A Windows Security exclusion for the build root (**admin**) – otherwise Defender deletes source files during the sync.
 - PowerShell 7 (`pwsh`), Git for Windows, Python 3.12 (python.org, `python` on PATH), Node.js ≥ 22.18, `gh`, `minisign` (`winget install Microsoft.PowerShell Git.Git Python.Python.3.12 OpenJS.NodeJS.LTS GitHub.cli jedisct1.minisign` – per-user where possible; ask if winget needs elevation).
 - The build drive must be NTFS. The script does **not** change the global git config: every step runs with `GIT_CONFIG_GLOBAL=<root>\gitconfig-build`, a build-only file that includes your own global config and adds `core.autocrlf=false`, `core.filemode=false`, `core.longpaths=true`, `branch.autosetuprebase=always`, `core.fscache=true`, `core.preloadindex=true` (BUILD.md § 3 Git config). Never run `git config --global` yourself to satisfy build-tools; if you run `git` or `e` by hand in the build root, set `$env:GIT_CONFIG_GLOBAL` to that file first.
@@ -75,7 +76,7 @@ PLATFORM: windows-x64
 TAG: v<electron-version>-erfana.<REV>
 RELEASE: https://github.com/qodeca/erfana-electron/releases/tag/<TAG>
 MACHINE: <OS + version, CPU, cores, RAM, build root, free disk before/after>
-TOOLCHAIN: <Windows build, Visual Studio version, Windows SDK, Node, Python, git, gh, minisign>
+TOOLCHAIN: <Windows build, toolchain mode + packaged toolchain hash or installed Visual Studio version (BUILD-INFO toolchain), Windows SDK, Node, Python, git, gh, minisign>
 ELECTRON_REF: <REF>   ELECTRON_VERSION: <x>   CHROMIUM: <x>
 ELECTRON_BASE: <commit>   ELECTRON_PATCHED: <commit>
 SERIES_COMMIT: <commit of qodeca/erfana-electron used>

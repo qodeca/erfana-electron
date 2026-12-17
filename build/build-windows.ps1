@@ -1,5 +1,6 @@
 # Build Erfana's Electron for Windows x64, test it, sign its own SHASUMS256-<platform>.txt and upload.
 #   pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1        (see BUILD.md)
+# Toolchain: Electron's packaged Windows toolchain by default (as stock Electron); -UseLocalVs uses the installed VS 2026.
 # Same steps as build/lib/common.sh (macOS/Linux); keep the two in step.
 # Needs PowerShell 7 (pwsh): Windows PowerShell 5.1 turns native stderr into errors.
 #Requires -Version 7.2
@@ -12,7 +13,9 @@ param(
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$From = '',
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$Only = '',
   [switch]$SkipTests,
-  [switch]$NoUpload
+  [switch]$NoUpload,
+  # Build with the installed Visual Studio 2026 instead of Electron's packaged Windows toolchain (the default).
+  [switch]$UseLocalVs
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3
@@ -42,17 +45,28 @@ $MinisignPub = Join-Path $Repo "build\keys\$KeyPlat.pub"
 $Sums = "SHASUMS256-$KeyPlat.txt"
 $LogDir = Join-Path $Root ("logs\{0}-{1}-erfana.{2}" -f (Get-Date -Format 'yyyyMMdd-HHmmss'), ($Ref -replace '[\\/]', '_'), $Rev)
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-$env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
 $env:GIT_CACHE_PATH = Join-Path $Root 'git-cache'
-# depot_tools finds the installed Visual Studio / Build Tools 2026 through vs2026_install (every step needs it).
+# Toolchain. Default: Electron's packaged Windows toolchain, as stock Electron builds use. build-tools
+# (src/utils/depot-tools.ts platformOpts) sets DEPOT_TOOLS_WIN_TOOLCHAIN=1 and a download base URL on Windows
+# unless ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN=0, so setting only DEPOT_TOOLS_WIN_TOOLCHAIN=0 here has no effect.
+# -UseLocalVs sets both to 0: depot_tools then uses the installed Visual Studio 2026 found below.
+$ToolchainMode = if ($UseLocalVs) { 'local' } else { 'packaged' }
+if ($UseLocalVs) {
+  $env:ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
+  $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
+} else {
+  foreach ($v in 'ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN', 'DEPOT_TOOLS_WIN_TOOLCHAIN') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
+}
+# Installed Visual Studio / Build Tools 2026: required with -UseLocalVs (depot_tools finds it through
+# vs2026_install), only reported otherwise.
 $VsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $VsInfo = $null
-if ($env:vs2026_install -and (Test-Path "$env:vs2026_install\VC\Tools\MSVC")) {
+if ($env:vs2026_install -and (Test-Path "$env:vs2026_install\VC\Tools\MSVC") -and (Test-Path $VsWhere)) {
   $VsInfo = & $VsWhere -path $env:vs2026_install -format json | ConvertFrom-Json | Select-Object -First 1   # explicit choice wins
 } elseif (Test-Path $VsWhere) {
   # Any edition: Community/Professional/Enterprise 2026 or Build Tools 2026
   $VsInfo = & $VsWhere -products * -version '[18.0,19.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.ATLMFC -format json | ConvertFrom-Json | Select-Object -First 1
-  if ($VsInfo) { $env:vs2026_install = $VsInfo.installationPath }
+  if ($VsInfo -and $UseLocalVs) { $env:vs2026_install = $VsInfo.installationPath }
 }
 
 # build-tools (pinned) requires branch.autosetuprebase=always in the *global* git config and recommends
@@ -108,19 +122,26 @@ function Step-Preflight {
   $free = [int]($drive.Free / 1GB)
   if ($free -lt $MinFreeGB -and -not (Test-Path "$Src\out")) { Die "only $free GB free on $($drive.Name):; need $MinFreeGB GB for a first build" }
   if ((Get-Volume -DriveLetter $drive.Name).FileSystem -ne 'NTFS') { Die "the build drive must be NTFS" }
-  $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-  if (-not (Test-Path $vswhere)) { Die 'Visual Studio is not installed (BUILD.md § Windows)' }
   if ((Split-Path $Root -Parent) -eq $null -or $Root -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use the default <repo>\.local\build or another folder' }
-  # Visual Studio 2026 (18.x) or Build Tools 2026, toolset v145 (Chromium 160 build/vs_toolchain.py)
-  $vsInfo = $VsInfo
-  if (-not $vsInfo) { Die 'Visual Studio 2026 (Community or other edition) or Build Tools 2026, 18.x, with "Desktop development with C++" and "C++ ATL/MFC" is required (BUILD.md § Windows); set vs2026_install=<install path> to pick one' }
-  $vs = $vsInfo.installationVersion
+  # Installed Visual Studio 2026 (18.x) or Build Tools 2026, toolset v145 (Chromium 160 build/vs_toolchain.py),
+  # Windows SDK and Debugging Tools: hard requirements with -UseLocalVs; with the packaged toolchain (default)
+  # the sync downloads all of them, so a gap here is only a warning.
+  $problems = @()
+  if (-not (Test-Path $VsWhere)) { $problems += 'Visual Studio is not installed (vswhere.exe not found)' }
+  elseif (-not $VsInfo) { $problems += 'Visual Studio 2026 (Community or other edition) or Build Tools 2026, 18.x, with "Desktop development with C++" and "C++ ATL/MFC" not found; set vs2026_install=<install path> to pick one' }
+  $vs = if ($VsInfo) { $VsInfo.installationVersion } else { 'none' }
   $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\Include\10.0.28000.0"
-  if (-not (Test-Path $sdk)) { Die 'Windows 11 SDK 10.0.28000.x is missing (Visual Studio Installer > Individual components)' }
+  if (-not (Test-Path $sdk)) { $problems += 'Windows 11 SDK 10.0.28000.x is missing (Visual Studio Installer > Individual components)' }
   $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
-  if (-not (Test-Path $cdb)) { Die 'SDK "Debugging Tools for Windows" missing (Apps > Windows Software Development Kit > Modify)' }
-  $dbgVer = [version](Get-Item $cdb).VersionInfo.ProductVersion
-  if ($dbgVer -lt [version]'10.0.26100.3323') { Die "Debugging Tools $dbgVer is too old; need 10.0.26100.3323 or newer" }
+  if (-not (Test-Path $cdb)) { $problems += 'SDK "Debugging Tools for Windows" missing (Apps > Windows Software Development Kit > Modify)' }
+  else {
+    $dbgVer = [version](Get-Item $cdb).VersionInfo.ProductVersion
+    if ($dbgVer -lt [version]'10.0.26100.3323') { $problems += "Debugging Tools $dbgVer is too old; need 10.0.26100.3323 or newer" }
+  }
+  foreach ($p in $problems) {
+    if ($UseLocalVs) { Die "$p (BUILD.md § Windows; needed with -UseLocalVs)" }
+    Log "WARNING: $p – not needed with the packaged toolchain (default); needed only with -UseLocalVs"
+  }
   # build-tools requires these in the global git config; the script never writes the user's real one (see Write-BuildGitConfig).
   Write-BuildGitConfig
   if ((& git config --global branch.autosetuprebase) -ne 'always') { Die "build git config $env:GIT_CONFIG_GLOBAL is not in effect" }
@@ -134,7 +155,7 @@ function Step-Preflight {
   }
   $dirty = & git -C $Repo status --porcelain -- series tools build/lib
   if ($dirty) { Die 'this repository has local changes under series/, tools/ or build/lib – commit or discard them first' }
-  Log "preflight OK: node $(node -v), VS $vs, $free GB free, root $Root"
+  Log "preflight OK: node $(node -v), toolchain $ToolchainMode, installed VS $vs, $free GB free, root $Root"
 }
 
 function Step-Tools {
@@ -188,12 +209,14 @@ function Step-Init {
 }
 
 function Step-Sync {
+  Set-Content -Path "$State\toolchain-mode" -Value $ToolchainMode -NoNewline
   if (-not (E 'sync' @('sync', '--', '--no-history', '-D', '--reset'))) { Die 'e sync (gclient sync / patch apply)' }
   Log 'sync OK'
 }
 
 function Step-Build {
   $t0 = Get-Date
+  Set-Content -Path "$State\toolchain-mode" -Value $ToolchainMode -NoNewline
   $env:NINJA_SUMMARIZE_BUILD = '1'
   if (-not (E 'build' @('build', '--target', 'electron:release_build'))) { Die 'e build' }
   if (-not (E 'build' @('build', '--target', 'electron:electron_chromedriver_zip'))) { Die 'e build chromedriver' }
@@ -219,6 +242,35 @@ function Step-Build {
   Log 'zip manifests OK'
 }
 
+# What the build actually used. The mode comes from the sync/build run (a later -From package run may omit -UseLocalVs).
+# Packaged: vs_toolchain.py writes src\build\win_toolchain.json during the sync; its "path" ends in the toolchain
+# hash (…\depot_tools\win_toolchain\vs_files\<hash>, after build-tools' GYP_MSVS_HASH_* remap). Fallback: the
+# hash Chromium asks for (TOOLCHAIN_HASH in src\build\vs_toolchain.py), marked as desired.
+function Toolchain-Info {
+  $mode = if (Test-Path "$State\toolchain-mode") { (Get-Content "$State\toolchain-mode" -Raw).Trim() } else { $ToolchainMode }
+  $t = [ordered]@{ windows = [Environment]::OSVersion.VersionString; mode = $mode }
+  if ($mode -eq 'packaged') {
+    $hash = $null; $ver = $null
+    $j = Join-Path $Src 'build\win_toolchain.json'
+    if (Test-Path $j) {
+      $tj = Get-Content $j -Raw | ConvertFrom-Json
+      if ($tj.PSObject.Properties['path'] -and $tj.path) { $hash = Split-Path $tj.path -Leaf }
+      if ($tj.PSObject.Properties['version']) { $ver = $tj.version }
+    }
+    if (-not $hash) {
+      $m = Select-String -Path (Join-Path $Src 'build\vs_toolchain.py') -Pattern "^TOOLCHAIN_HASH\s*=\s*'([0-9a-f]+)'" -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($m) { $hash = "$($m.Matches[0].Groups[1].Value) (desired; win_toolchain.json missing)" }
+    }
+    $t.visual_studio = 'packaged'
+    $t.packaged_toolchain_hash = $(if ($hash) { $hash } else { 'unknown' })
+    if ($ver) { $t.packaged_toolchain_vs_version = $ver }
+  } else {
+    $t.visual_studio = $(if ($VsInfo) { $VsInfo.installationVersion } elseif (Test-Path $VsWhere) { & $VsWhere -products * -latest -property installationVersion } else { 'unknown' })
+  }
+  $t.node = (node -v)
+  return $t
+}
+
 function Step-Package {
   $ver = Electron-Version; $st = Stage-Dir
   if (Test-Path $st) { Remove-Item -Recurse -Force $st }; New-Item -ItemType Directory -Force -Path $st | Out-Null
@@ -234,7 +286,7 @@ function Step-Package {
     electron_base_commit = (Get-Content "$State\electron-base"); electron_patched_commit = (Get-Content "$State\electron-head")
     chromium_version = $chromium; series_repo_commit = (& git -C $Repo rev-parse HEAD); build_tools_commit = $BuildToolsCommit
     platform = "$Plat-$Arch"; gn_args = (Get-Content "$BT\configs\evm.erfana-release.json" -Raw | ConvertFrom-Json).gen.args
-    toolchain = [ordered]@{ windows = [Environment]::OSVersion.VersionString; visual_studio = (& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -latest -property installationVersion); node = (node -v) }
+    toolchain = (Toolchain-Info)
     built_at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
   }
   [IO.File]::WriteAllText("$st\BUILD-INFO-$Plat-$Arch.json", ($info | ConvertTo-Json -Depth 5))
@@ -332,7 +384,7 @@ function Write-Report {
   Set-Content "$LogDir\REPORT-draft.md" $r
 }
 
-Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root logs=$LogDir"
+Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root logs=$LogDir toolchain=$ToolchainMode"
 # Every step, including --From/--Only runs that skip preflight, uses the build-only git config.
 if (-not (Test-Path -PathType Leaf $BuildGitConfig)) { Write-BuildGitConfig }
 $env:GIT_CONFIG_GLOBAL = $BuildGitConfig
