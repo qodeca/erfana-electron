@@ -1,0 +1,19 @@
+#!/bin/bash
+# Build Erfana's Electron for Linux x64, test it, sign SHASUMS256.txt and upload.
+#   build/build-linux.sh --ref v46.0.0-beta.5 --rev 1        (see --help, BUILD.md)
+source "$(dirname "$0")/lib/common.sh"
+PLAT=linux; ARCH=x64; ZIP_OS=linux
+ELECTRON_BIN="electron"
+TEST_WRAPPER="xvfb-run -a"
+platform_preflight() {
+  [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] || die "this script builds on Linux x86-64"
+  for t in zip xvfb-run pkg-config; do command -v "$t" >/dev/null || die "missing tool: $t (BUILD.md § Linux)"; done
+  local mmc; mmc="$(cat /proc/sys/vm/max_map_count)"
+  [ "$mmc" -ge 262144 ] || die "vm.max_map_count is $mmc; release links need >= 262144 (sudo sysctl -w vm.max_map_count=262144 – ask the owner)"
+}
+platform_gn_args() { :; }
+platform_prebuild() { :; }
+platform_toolchain_json() {
+  printf '{"os":"%s","kernel":"%s","node":"%s"}' "$(. /etc/os-release; echo "$PRETTY_NAME")" "$(uname -r)" "$(node -v)"
+}
+main "$@"

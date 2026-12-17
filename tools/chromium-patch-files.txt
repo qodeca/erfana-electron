@@ -1,0 +1,23 @@
+# Chromium files our patches touch (fetched at the pinned Chromium version).
+components/surface_embed/browser/surface_embed_host.cc
+components/surface_embed/renderer/surface_embed_web_plugin.cc
+content/browser/surface_embed/surface_embed_connector_impl.cc
+content/browser/surface_embed/surface_embed_connector_impl.h
+content/public/browser/surface_embed_connector.h
+third_party/blink/public/web/web_plugin_container.h
+third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
+third_party/blink/renderer/core/exported/web_plugin_container_impl.h
+third_party/blink/public/devtools_protocol/domains/Overlay.pdl
+third_party/blink/renderer/core/inspector/build.gni
+third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc
+third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
+content/browser/devtools/protocol/emulation_handler.cc
+content/browser/renderer_host/input/touch_emulator_impl.cc
+content/browser/renderer_host/input/touch_emulator_impl.h
+content/browser/surface_embed/surface_embed_connector_impl_browsertest.cc
+# Files our patches create; they must NOT exist upstream (a 404 is the pass).
+?third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc
+?third_party/blink/renderer/core/inspector/inspector_persistent_outline.h
+?third_party/blink/renderer/core/inspector/inspector_persistent_outline_test.cc
+?third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline-expected.txt
+?third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline.js

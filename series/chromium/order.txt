@@ -1,0 +1,6 @@
+# Chromium patches carried by Erfana, in apply order.
+# <patch file> | <commit subject used on the Electron branch>
+surface_embed_size_the_child_to_the_untransformed_embed_box.patch|fix: size a Surface Embed child to the untransformed embed box
+surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch|fix: return focus to the parent when the Surface Embed element blurs
+feat_overlay_persistent_outline.patch|feat: add Overlay.setPersistentOutline for the Select outline
+surface_embed_keep_touch_emulation_inside_the_embedded_webcontents.patch|fix: keep touch emulation inside the embedded Surface Embed WebContents

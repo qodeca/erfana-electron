@@ -1,0 +1,8 @@
+# Patches and scripts must keep LF line endings on every OS (Windows included).
+*.patch -text
+*.diff -text
+*.sh text eol=lf
+*.py text eol=lf
+order.txt text eol=lf
+*.bundle binary
+MANIFEST.sha256 -text

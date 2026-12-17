@@ -1,0 +1,112 @@
+#!/bin/bash
+# Apply Erfana's Electron patch series on top of the commit checked out in a
+# work tree. Deterministic: the same steps build the erfana/* branches and run
+# the canary (port-check.sh).
+#   port.sh <worktree-dir>
+# Prints "STEP|<name>|<status>|<detail>" lines; exit 1 on the first failure.
+set -uo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+wt="$1"
+PR_MAIN=18db47f22a          # refactor: host <webview> guests through Surface Embed ...
+PR_GNFMT=d2ebbd30a5         # chore: gn format
+# 63a2ffc756 (docs) is skipped on purpose: docs change too often to carry.
+g() { git -C "$wt" -c user.name=Qodeca -c user.email=noreply@qodeca.com -c commit.gpgsign=false "$@"; }
+die() { echo "STEP|$1|FAILED|$2"; exit 1; }
+base="$(g rev-parse HEAD)"
+mkdir -p "$here/scratch"
+# The PR commits are pinned in series/electron/pr54314.bundle (it needs the PR's
+# base commit, which every full electron/electron clone has). Fall back to the
+# PR ref on GitHub if the bundle cannot be read.
+if ! g cat-file -e "$PR_GNFMT^{commit}" 2>/dev/null; then
+  g fetch -q "$here/series/electron/pr54314.bundle" "pr54314:refs/erfana/pr54314" 2>/dev/null \
+    || g fetch -q https://github.com/electron/electron.git "+refs/pull/54314/head:refs/erfana/pr54314" 2>/dev/null
+  g cat-file -e "$PR_GNFMT^{commit}" 2>/dev/null || die fetch-pr "PR #54314 commits $PR_MAIN/$PR_GNFMT not found (bundle and GitHub PR ref both failed)"
+fi
+
+unmerged() { g diff --name-only --diff-filter=U; }
+pick() { # pick <commit> <step-name> <extra message>
+  local c="$1" step="$2" note="$3" resolved=""
+  g cherry-pick --no-commit "$c" >/dev/null 2>&1
+  # The patch list is line-merged by git and that merge is not trustworthy
+  # (it silently re-added entries whose files the target had deleted). Always
+  # keep the target's list; our entries are appended by later steps.
+  if ! g diff --quiet HEAD -- patches/chromium/.patches 2>/dev/null || unmerged | grep -qx 'patches/chromium/.patches'; then
+    g checkout HEAD -- patches/chromium/.patches; resolved="$resolved .patches(kept target list)"
+  fi
+  # Upstream Chromium already has this fix on every version we target.
+  if [ -e "$wt/patches/chromium/tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch" ]; then
+    g rm -qf patches/chromium/tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
+    resolved="$resolved tolerate-patch(dropped, upstream)"
+  fi
+  for f in $(unmerged); do
+    case "$f" in
+      shell/browser/api/electron_api_web_contents.cc)
+        python3 "$here/tools/resolve_wc.py" "$wt/$f" >/dev/null || die "$step" "resolver failed for $f"
+        g add "$f"; resolved="$resolved web_contents.cc(known conflicts)";;
+      *) die "$step" "unexpected conflict in $f (resolve by hand, then teach tools/port.sh)";;
+    esac
+  done
+  g diff --cached --quiet && { echo "STEP|$step|SKIPPED|nothing to apply (already upstream?)"; g cherry-pick --abort 2>/dev/null; g reset -q --merge 2>/dev/null; return 0; }
+  { g log -1 --format=%B "$c"; echo; echo "(cherry picked from commit $(g rev-parse "$c"), electron/electron#54314)"; [ -n "$note" ] && { echo; echo "$note"; }; } > "$wt/.git-port-msg" 2>/dev/null || true
+  local gd; gd="$(g rev-parse --git-dir)"; case "$gd" in /*) ;; *) gd="$wt/$gd";; esac
+  mv "$wt/.git-port-msg" "$gd/PORT_MSG"
+  g commit -q --no-verify --author="$(g log -1 --format='%an <%ae>' "$c")" --date="$(g log -1 --format=%aD "$c")" -F "$gd/PORT_MSG" || die "$step" "commit failed"
+  g cherry-pick --quit 2>/dev/null
+  echo "STEP|$step|OK|${resolved:- clean}"
+}
+
+pick "$PR_MAIN" "pr54314-refactor" "Erfana port notes:
+- patches/chromium/.patches keeps the target branch's list. The PR's
+  tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch is
+  dropped: Chromium 160+ already returns early in AttachConnector.
+- electron_api_web_contents.cc: kept the target's newer code (for example
+  DidReceiveFindReply and the SetMethod<&...> binding style) and applied the
+  PR's change on top (SurfaceEmbedChildWebContentsAttached; _getSurfaceEmbedToken
+  replaces attachToIframe/detachFromOuterFrame)."
+pick "$PR_GNFMT" "pr54314-gn-format" ""
+
+# --- sanity checks a line-based merge cannot give -----------------------------
+cd "$wt" || exit 1
+grep -rIl '^<<<<<<< \|^>>>>>>> ' BUILD.gn filenames.gni lib shell typings patches/chromium/.patches 2>/dev/null | head -3 | grep -q . && die sanity "conflict markers left in the tree"
+while IFS= read -r n; do case "$n" in ''|'#'*) continue;; esac; [ -f "patches/chromium/$n" ] || die sanity ".patches lists $n but the file is missing"; done < patches/chromium/.patches
+left="$(grep -rnE 'WebViewGuestDelegate|guest_delegate_|web_view_guest_delegate|::AttachToIframe|::DetachFromOuterFrame|attachToIframe|detachFromOuterFrame' BUILD.gn filenames.gni lib shell typings 2>/dev/null | head -5)"
+[ -z "$left" ] || die sanity "code still refers to what the PR removed: $(echo "$left" | tr '\n' ';')"
+for need in 'SurfaceEmbedChildWebContentsAttached@shell/browser/api/electron_api_web_contents.cc' '_getSurfaceEmbedToken@shell/browser/api/electron_api_web_contents.cc' '_getSurfaceEmbedToken@typings/internal-electron.d.ts' 'surface_embed::SurfaceEmbedHost::Create@shell/browser/electron_browser_client.cc' 'surface_embed::MaybeCreatePlugin@shell/renderer/renderer_client_base.cc' '//components/surface_embed/browser@BUILD.gn' 'application/x-chromium-surface-embed@lib/renderer/web-view/web-view-impl.ts'; do
+  grep -qF -- "${need%%@*}" "${need#*@}" || die sanity "expected ${need%%@*} in ${need#*@}"
+done
+echo "STEP|sanity|OK|no markers, patch list consistent, no dangling references"
+stale="$(grep -rlE 'attachToIframe|detachFromOuterFrame' spec 2>/dev/null | tr '\n' ' ')"
+[ -n "$stale" ] && echo "STEP|stale-specs|WARN|tests still call the removed attachToIframe (as in the PR itself): $stale"
+
+# --- Erfana fix 3 (Electron side) --------------------------------------------
+fix3="$here/series/electron/erfana-fix-3-guest-lifetime-on-embedder-reload.diff"
+if g apply --3way --index "$fix3" >/dev/null 2>"$here/scratch/fix3.err"; then
+  g commit -q --no-verify -m "fix: destroy <webview> guests when their embedder document is replaced
+
+A guest is now a browser-owned WebContents, not an inner WebContents that
+the embedder's frame tree destroys with the document. A reload, navigation
+or renderer crash of the embedder would leave the guest running with nothing
+to display it. Emit an internal '-frame-document-replaced' event on every
+cross-document commit and let guest-view-manager destroy the guests of the
+replaced document.
+
+Erfana fix 3 on top of electron/electron#54314." || die fix3 "commit failed"
+  echo "STEP|erfana-fix-3-guest-lifetime|OK|applied"
+else
+  die erfana-fix-3-guest-lifetime "does not apply: $(grep -m3 -E 'error|conflict' "$here/scratch/fix3.err" | tr '\n' ';')"
+fi
+
+# --- Chromium patches into patches/chromium ----------------------------------
+[ -n "$(tail -c1 patches/chromium/.patches)" ] && echo >> patches/chromium/.patches
+while IFS='|' read -r name subject; do
+  case "$name" in ''|'#'*) continue;; esac
+  cp "$here/series/chromium/$name" "patches/chromium/$name"
+  grep -qxF "$name" patches/chromium/.patches || echo "$name" >> patches/chromium/.patches
+  g add "patches/chromium/$name" patches/chromium/.patches
+  g commit -q --no-verify -m "$subject
+
+Adds patches/chromium/$name (Erfana-carried Chromium patch)." || die "chromium-$name" "commit failed"
+  echo "STEP|chromium-patch $name|OK|added to patches/chromium/.patches"
+done < "$here/series/chromium/order.txt"
+[ -z "$(g status --porcelain)" ] || die final "work tree not clean after the series"
+echo "STEP|series|OK|$(g rev-list --count "$base"..HEAD) commits on top of $(echo "$base" | cut -c1-10)"

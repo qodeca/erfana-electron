@@ -1,0 +1,154 @@
+# Building Erfana's Electron – runbook
+
+How to build Erfana's own Electron (stock Electron + the patch series in [`series/`](../series)) on one machine, test it, and publish it as a GitHub Release on `qodeca/erfana-electron`. Written so a coding agent can follow it step by step. One machine builds one platform:
+
+| Machine | Script | Release files it adds |
+|---|---|---|
+| macOS arm64 | `build/build-macos.sh` | `electron-v<ver>-darwin-arm64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-darwin-arm64.json` |
+| Windows x64 | `build/build-windows.ps1` | `electron-v<ver>-win32-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-win32-x64.json` |
+| Linux x64 | `build/build-linux.sh` | `electron-v<ver>-linux-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-linux-x64.json` |
+
+Every machine also adds its lines to the shared `SHASUMS256.txt` and re-signs it (`SHASUMS256.txt.minisig`). The first machine to finish uploads `node-v<ver>-headers.tar.gz` (the same on every platform).
+
+**Names.** Release tag: `v<electron-version>-erfana.<n>`, e.g. `v46.0.0-beta.5-erfana.1`. `<n>` starts at 1 and goes up whenever our series changes on the same Electron version. File names follow stock Electron, so electron-builder's `electronDist` (pattern `electron-v${version}-${platformName}-${arch}.zip`) takes them as they are. The version text inside the binary stays upstream's (`override_electron_version`), so `process.versions.electron` equals stock and native-module headers match.
+
+## 1. What the build does
+
+The scripts run these steps in order; each can be re-run (`--from <step>`, `--only <step>`; Windows `-From`, `-Only`):
+
+| Step | What |
+|---|---|
+| `preflight` | Refuses to run under a folder with a `node_modules` ancestor; checks tools, versions, free disk, `gh auth`, the signing key, and that this repo has no local changes in `series/`, `tools/`, `build/lib/` |
+| `tools` | Installs [`electron/build-tools`](https://github.com/electron/build-tools) (the `e` command) at a pinned commit into `<root>/build-tools`, auto-update off |
+| `checkout` | Clones `electron/electron` into `<root>/electron/src/electron`, checks out `--ref` as branch `erfana-build`, and applies our series with [`tools/port.sh`](../tools/port.sh): PR #54314's commits (pinned in `series/electron/pr54314.bundle`), Erfana fix 3, and our Chromium patches appended to `patches/chromium/.patches` |
+| `init` | `e init erfana-release -i release -o Release --remote-build none --use-https`, then writes the gn args (below) into the build-tools config |
+| `sync` | `e sync -- --no-history -D --reset`: shallow `gclient sync` of Chromium and all dependencies (about 33 GB), resetting them first, then Electron's hook applies Electron's patches and ours |
+| `build` | `e build --target electron:release_build electron:electron_chromedriver_zip` (Electron's release CI target: `dist.zip`, `mksnapshot.zip`, `node_headers.tar.gz`, symbols); adds `mksnapshot_args` + `gen/v8/embedded.S` to `mksnapshot.zip` as Electron's CI does; checks `dist.zip` and `chromedriver.zip` against Electron's `script/zip_manifests/*.manifest` |
+| `package` | Copies the files under stock names to `<root>/release/<tag>/` and writes `BUILD-INFO-<platform>.json` (refs, commits, Chromium version, gn args, toolchain) |
+| `test` | The test gates in section 5 |
+| `publish` | Creates the GitHub pre-release if missing, uploads this platform's files, merges its lines into `SHASUMS256.txt`, signs it with minisign, uploads both, then verifies (API size, sha256 of a fresh download, signature against `build/minisign.pub`) |
+
+**gn args** (same release settings as stock Electron):
+
+```
+import("//electron/build/args/release.gn")      # is_official_build = true, PGO profiles, is_component_ffmpeg
+override_electron_version = "<upstream version>"
+# macOS arm64 only, as Electron's release CI:
+v8_snapshot_toolchain = "//electron/build/toolchain/mac:clang_arm64_snapshot"
+```
+
+`release.gn` imports `all.gn`, which sets `proprietary_codecs = true` and `ffmpeg_branding = "Chrome"` – the same codecs as stock Electron. Nothing else is changed.
+
+**Logs.** Everything goes to `<root>/logs/<date>-<ref>-erfana.<n>/` (`main.log` plus one log per step, `timings.txt`, `REPORT-draft.md`); `<root>/logs/latest` points at the newest on macOS/Linux. State between steps is in `<root>/state/`.
+
+## 2. Where the build lives
+
+- **Root**: `--root <dir>` / `-Root`, or env `ERFANA_BUILD_ROOT`. Defaults: `$HOME/erfana-electron-root` (macOS, Linux), `%USERPROFILE%\erfana-electron-build` (Windows). On Windows use a short folder that is **not** the drive root (the script refuses `C:\`).
+- **Never under a folder that has a `node_modules` ancestor** (for example inside a JavaScript project). Chromium's TypeScript build steps (`tools/typescript/ts_library.py`) walk up the folder tree, find that `node_modules/@types` and fail with "Undeclared dependencies to definition files". The scripts refuse such a root and refuse to run from such a folder.
+- This repository can be cloned anywhere (it is small); the script finds its `series/` and `tools/` from its own location.
+- Disk: **250 GB free** for the first build (the script stops below 200 GB): ~16–30 GB git cache, ~35 GB source, 100+ GB output. Keep the root between builds – the output folder is the cache, and the next build is much faster.
+- Time (first build): sync about 1–2 h; a release build is 6–10 h on an M1 Max (estimate – timings are recorded in each report). Memory: 32 GB works, 64 GB recommended.
+
+## 3. Prerequisites per machine
+
+Versions are what Electron 46 / Chromium 160.0.8195.20 require. Items marked **admin** need an administrator or a licence: an agent asks the owner first.
+
+### macOS arm64
+
+| Need | Version / command |
+|---|---|
+| macOS | 12 or newer; in practice the macOS that runs the Xcode below |
+| Xcode (**admin**: install from the App Store or developer.apple.com, licence) | Xcode with the macOS 27.2 SDK or newer (proven: Xcode 27.3). `sudo xcode-select -s /Applications/Xcode.app`, `sudo xcodebuild -license accept`. build-tools downloads the exact SDK Electron pins by itself |
+| Metal toolchain | `xcodebuild -downloadComponent MetalToolchain` |
+| Rosetta 2 (**admin**) | `softwareupdate --install-rosetta --agree-to-license` |
+| Node.js | 22.18 or newer (24 LTS is fine) |
+| Python | 3.9+ (`python3`); system or Homebrew |
+| git, curl, zip | Xcode command line tools |
+| gh, minisign | `brew install gh minisign`; `gh auth login` with write access to `qodeca/erfana-electron` |
+
+### Windows x64
+
+Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `cmd` because build-tools does not work well in PowerShell.
+
+| Need | Version / command |
+|---|---|
+| Windows | 10 or 11 x64, build drive formatted **NTFS** |
+| Visual Studio 2026 **or Build Tools 2026** (**admin**, licence; the owner chose Build Tools 2026) | Version 18.x, toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds it with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools |
+| Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.2270** (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
+| Git for Windows | Current; provides the `bash.exe` the script uses for `tools/port.sh`. Git for Windows defaults to `core.autocrlf=true`, which corrupts patch files: clone this repo with `git clone -c core.autocrlf=false -c core.longpaths=true …`. The script sets `core.autocrlf=false` and `core.longpaths=true` on this repo and on the Electron checkout, and `core.autocrlf=false`, `core.filemode=false`, `core.longpaths=true` globally (build-tools requires them). `.gitattributes` keeps patches and scripts LF |
+| Python | 3.12 from python.org, on `PATH` as `python` |
+| Node.js | 22.18 or newer |
+| PowerShell 7 | `winget install Microsoft.PowerShell` |
+| gh, minisign | `winget install GitHub.cli jedisct1.minisign`; `gh auth login` |
+| Windows Security (**admin**) | Exclude the build root from real-time scanning, or Defender deletes a source file and breaks the sync (Electron's Windows doc) |
+| Env | The script sets `DEPOT_TOOLS_WIN_TOOLCHAIN=0` (use the installed Visual Studio) and `vs2026_install` |
+
+### Linux x64
+
+| Need | Version / command |
+|---|---|
+| Distro | Ubuntu 24.04 LTS x86-64 (what Chromium documents) |
+| Build packages (**admin**) | After the first `checkout` + `sync`: `sudo <root>/electron/src/build/install-build-deps.sh --no-prompt`. Before that, at least: `sudo apt-get install -y git curl python3 python3-pip zip unzip xz-utils lsb-release pkg-config build-essential xvfb libnotify-dev libgtk-3-dev libnss3-dev libxss1 libasound2-dev libxtst-dev gperf` |
+| Sysroot | Downloaded automatically by the sync (`script/sysroots.json`); nothing to do |
+| Kernel setting (**admin**) | `sudo sysctl -w vm.max_map_count=262144` (and add it to `/etc/sysctl.d/` to keep it) – release links need it |
+| Node.js | 22.18 or newer |
+| gh, minisign | `sudo apt-get install -y gh minisign` (or GitHub's apt repo for a current `gh`); `gh auth login` |
+
+## 4. Signing key
+
+`SHASUMS256.txt` is signed with a minisign key used **only** for Electron builds (not Erfana's update key).
+
+- The secret key is **never** committed, printed, pasted into a chat or a log. The scripts read it from the path in `ERFANA_MINISIGN_KEY`. If the key has a password, put the password in a file and set `ERFANA_MINISIGN_PASSWORD_FILE` (fed on stdin; chmod 600 / owner-only ACL).
+- The public key is committed as `build/minisign.pub`; the scripts verify the uploaded signature with it.
+- If no key exists yet, the owner creates it once (on the main Mac):
+  ```
+  mkdir -p ~/.minisign && chmod 700 ~/.minisign
+  minisign -G -p build/minisign.pub -s ~/.minisign/erfana-electron.key
+  ```
+  then commits `build/minisign.pub` and copies the secret key file to the other build machines over a private channel (1Password), never through git.
+
+## 5. Test gates
+
+| Gate | What | Where | If red |
+|---|---|---|---|
+| G0 | Series applies (`port.sh` sanity checks), Electron and our Chromium patches apply during sync, zips match Electron's manifests | Script, every build | Build stops |
+| G7 | `process.versions` of the built binary equals the upstream Electron and Chromium versions (run with `ELECTRON_RUN_AS_NODE=1`, no display needed) | Script, every build | Build stops |
+| G1 | Electron's spec subset: `spec/webview.spec.ts`, `api-web-contents`, `api-debugger`, `chromium`, `api-session` via `node script/yarn.js test --runners=main --files …` (`xvfb-run` on Linux; macOS and Windows need a logged-in desktop) | Script, every build unless `--skip-tests` | Build stops before publish. Known failures from the PR: specs still calling the removed `attachToIframe` (`spec/api-web-contents-view.spec.ts`, `spec/cpp-heap.spec.ts` – not in the subset). If every failure is explained, re-run `--from test` with `ALLOW_TEST_FAILURES=1`; the report must list them |
+| G3 | Surface Embed probe | Manual, macOS: `surface-embed-pr54314/fixes/retest/run.sh` against the built `Electron.app` (see its header) | Report it; no automatic gate yet |
+| G4–G6 | Erfana's own e2e and packaging smoke against this build | Erfana's CI, after the release exists | Not part of this runbook |
+
+## 6. Run it
+
+```bash
+git clone https://github.com/qodeca/erfana-electron.git ~/src/erfana-electron     # not under a node_modules folder
+cd ~/src/erfana-electron
+export ERFANA_MINISIGN_KEY=~/.minisign/erfana-electron.key
+build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linux.sh
+```
+
+```powershell
+git clone -c core.autocrlf=false -c core.longpaths=true https://github.com/qodeca/erfana-electron.git <clone folder>
+cd <clone folder>
+$env:ERFANA_MINISIGN_KEY = "$HOME\.minisign\erfana-electron.key"
+pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1 -Root <build folder>
+```
+
+Useful options: `--no-upload` (build and test only), `--from build` (resume after a fix), `--only publish` (re-publish an existing build), `--skip-tests`. A long build should run detached (`nohup … &`, `tmux`, or a scheduled task) so a closed terminal does not stop it.
+
+### Publishing rules
+
+- The release is created as a **pre-release**, tagged at the commit of this repository the build used – so that commit must be pushed first (the script checks).
+- A machine uploads only its own platform's files (`--clobber` replaces only its own earlier upload of the same name). It never deletes assets and never replaces another platform's file; `node-v<ver>-headers.tar.gz` is uploaded only if missing.
+- `SHASUMS256.txt` (format `<sha256> *<file>`, as Electron's) is shared: each machine downloads it, replaces only its own lines, re-signs, uploads, and checks its lines survived (retries if two machines finish at the same moment).
+- Clearing the pre-release flag is the owner's call after Erfana's own gates pass ([COORDINATOR.md](COORDINATOR.md)).
+
+## 7. When something fails
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| `port.sh` `STEP|…|FAILED` | Upstream changed a file our series touches | See [UPDATE.md](UPDATE.md); do not hand-edit the build checkout |
+| `sync` fails applying a patch in `patches/chromium` | One of our Chromium patches no longer fits this Chromium | Run `tools/port-check.sh <ref>` to see which; refresh it per UPDATE.md |
+| TypeScript step fails with "Undeclared dependencies to definition files" | A `node_modules` above the root | Move the root |
+| Windows: sync fails on a missing file | Defender quarantined it | Exclude the root, re-run `--from sync` |
+| Link killed / out of memory | Too many parallel links | Re-run `--from build`; add `-j <cores/2>` in `step_build` only if it repeats |
+| `minisign signing failed` | Encrypted key without a password file | Set `ERFANA_MINISIGN_PASSWORD_FILE` |

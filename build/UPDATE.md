@@ -1,0 +1,40 @@
+# Moving to a newer official Electron
+
+Our build is stock Electron plus the patch series in [`series/`](../series). Moving to a newer Electron means: check the series still fits → fix what does not → build → test → release. Background and the conflicts solved so far: [`series/PORT-REPORT.md`](../series/PORT-REPORT.md).
+
+## 1. Check the series against the new ref (minutes, no build)
+
+```bash
+tools/port-check.sh v46.0.3          # any tag, branch (origin/46-x-y) or commit; default origin/main
+```
+
+It clones `electron/electron` once (partial clone, into `./electron`, or `ELECTRON_CLONE=<path>`), replays the series in a throw-away work tree, downloads only the Chromium files our patches touch at the version the ref pins in `DEPS`, trial-applies each Chromium patch and checks the Chromium API names we compile against. Exit 0 = ports; exit 1 = read the `FAILED` / `MISSING` lines. Log: `scratch/port-check-<commit>.log`.
+
+Run it weekly on `origin/main` and on the release line we ship from: a break shows up on `main` weeks before it reaches a stable release.
+
+## 2. If it fails, refresh the series
+
+| What failed | Fix |
+|---|---|
+| `STEP|pr54314-…|FAILED|unexpected conflict in <file>` | Resolve the conflict once by hand in the work tree (`KEEP_WORKTREE=1 tools/port-check.sh <ref>`), then teach `tools/port.sh` (or a resolver like `tools/resolve_wc.py`) to do it the same way, so the next run is automatic |
+| `STEP|erfana-fix-3…|FAILED` | Re-make `series/electron/erfana-fix-3-guest-lifetime-on-embedder-reload.diff` against the new code |
+| `RESULT|<patch>|FAILED` (Chromium side) | Refresh that file in `series/chromium/` against the new Chromium: fix the hunk, keep **minimal context** (1 line each side) in sorted lists such as `build.gni` – Electron's "minimizing patch shear" advice. Keep the `From: Qodeca <noreply@qodeca.com>` header |
+| `upstream now has <file>, which our patch creates` / `Chromium <ver> has no <file>` | Upstream moved or added the file: re-target the patch; update `tools/chromium-patch-files.txt` |
+| A patch is no longer needed (upstream fixed it) | Remove it from `series/chromium/order.txt` and say why in the commit message, as was done for `tolerate_a_stale_content_id…` |
+| Chromium removed or reshaped Surface Embed / GuestContents | Not a refresh – stop and tell the owner (stock-Electron fallback) |
+
+A new Chromium patch: add the file to `series/chromium/`, a line to `order.txt` (`<file>|<commit subject>`), its touched files to `tools/chromium-patch-files.txt`. Re-run `port-check.sh` until it passes, then commit (`fix:` / `chore:`) and push this repo – the build uses the pushed commit.
+
+## 3. Build, test, release
+
+On each machine, with the new ref and a revision number (`1` for a new Electron version; +1 when only our series changed):
+
+```bash
+build/build-macos.sh --ref v46.0.3 --rev 1      # build/build-linux.sh, build\build-windows.ps1 -Ref v46.0.3 -Rev 1
+```
+
+Then follow [BUILD.md](BUILD.md) § Test gates and [COORDINATOR.md](COORDINATOR.md) to verify and promote the pre-release `v46.0.3-erfana.1`. When an Electron line goes stable (e.g. `v46.0.0` after the betas), just use the stable tag.
+
+## 4. Moving to a new major line
+
+Same steps with the new branch (`port-check.sh origin/47-x-y`). Expect more work: Visual Studio, Windows SDK and macOS SDK versions can change – re-read them from the new line (`build/vs_toolchain.py`, `build/config/mac/mac_sdk.gni` in its Chromium; Electron's `docs/development/build-instructions-*.md`) and update BUILD.md § 3 and the preflight checks. Bump `BUILD_TOOLS_COMMIT` in `build/lib/common.sh` and `build/build-windows.ps1` only when the old one fails.

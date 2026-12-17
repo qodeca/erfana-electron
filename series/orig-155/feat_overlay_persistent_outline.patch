@@ -1,0 +1,1429 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qodeca <noreply@qodeca.com>
+Date: Thu, 17 Dec 2026 16:00:00 +0000
+Subject: feat: Overlay.setPersistentOutline, an outline that scrolls with its
+ node
+
+Adds four experimental CDP commands to the Overlay domain:
+setPersistentOutline, clearPersistentOutlines, setPersistentOutlinesHidden
+and getPersistentOutlinesForTest.
+
+The DevTools highlight is one layer in the root property tree state whose
+content is redrawn by the main thread, so while the compositor scrolls it is
+at least one frame behind the node it marks. A persistent outline is instead
+painted as ordinary display items in the node's own property tree state
+(its transform, scroll translation and clip nodes, as LinkHighlightImpl does
+for the tap highlight) under the root effect, after the frame contents. The
+compositor therefore moves and clips it with the node's content in the same
+frame. Nothing is added to the DOM, to style, to hit testing or to the
+accessibility tree, and the command does not need Overlay.enable (which
+switches the widget to unbuffered input).
+
+Erfana's Select mode uses it for the hover and the selected outline of the
+built-in browser (Erfana #530, decision D5). Not upstreamed; a candidate for
+a Chromium CL once measured.
+
+diff --git a/third_party/blink/public/devtools_protocol/domains/Overlay.pdl b/third_party/blink/public/devtools_protocol/domains/Overlay.pdl
+index 3314493..d108ac4 100644
+--- a/third_party/blink/public/devtools_protocol/domains/Overlay.pdl
++++ b/third_party/blink/public/devtools_protocol/domains/Overlay.pdl
+@@ -292,6 +292,44 @@ experimental domain Overlay
+       # Identifier of the backend node to highlight.
+       optional DOM.BackendNodeId backendNodeId
+ 
++  # The look of a persistent outline. Lengths are device-independent pixels as
++  # seen on screen: they stay the same under page zoom, pinch zoom, device
++  # emulation and CSS transforms.
++  experimental type PersistentOutlineStyle extends object
++    properties
++      # The line colour (default: transparent, no line).
++      optional DOM.RGBA color
++      # The line width (default: 2).
++      optional number width
++      # The colour filled over the node's box (default: transparent, no fill).
++      optional DOM.RGBA fillColor
++      # Draw the line inside the edge of the box instead of just outside it (default: false).
++      optional boolean inset
++
++  # A square badge with three dots, painted with a persistent outline. It is
++  # paint only: it takes no input and the page cannot see it.
++  experimental type PersistentOutlineBubble extends object
++    properties
++      # Horizontal offset of the badge's top left corner from the top left corner of the node's first box.
++      number offsetX
++      # Vertical offset of the badge's top left corner from the top left corner of the node's first box.
++      number offsetY
++      # The side of the badge (default: 20).
++      optional number size
++      # The badge colour (default: the outline's line colour).
++      optional DOM.RGBA color
++      # The colour of the three dots (default: white).
++      optional DOM.RGBA dotColor
++
++  # What a persistent outline paints now.
++  experimental type PersistentOutlineInfo extends object
++    properties
++      # The outline's id.
++      string outlineId
++      # The boxes outlined, in the node's own paint space (they do not change
++      # when the node is scrolled). Empty when nothing is painted.
++      array of DOM.Rect rects
++
+   # Disables domain notifications.
+   command disable
+ 
+@@ -465,6 +503,47 @@ experimental domain Overlay
+       # Node identifier for which to show an anchor for.
+       InspectedElementAnchorConfig inspectedElementAnchorConfig
+ 
++  # Outlines a node until told otherwise. Unlike `highlightNode`, the outline
++  # is painted with the node's own scroll, transform and clip, so the
++  # compositor moves it with the node in the same frame, and it survives
++  # `hideHighlight`. It adds nothing to the DOM, to styles or to hit testing.
++  # Several outlines can be shown at once, each under its own id; setting an id
++  # again replaces that outline. Either nodeId, backendNodeId or objectId must
++  # be specified. Does not need `Overlay.enable`.
++  experimental command setPersistentOutline
++    parameters
++      # A name chosen by the caller, e.g. "hover" or "selected".
++      string outlineId
++      # Identifier of the node to outline.
++      optional DOM.NodeId nodeId
++      # Identifier of the backend node to outline.
++      optional DOM.BackendNodeId backendNodeId
++      # JavaScript object id of the node to outline.
++      optional Runtime.RemoteObjectId objectId
++      # The look of the outline.
++      optional PersistentOutlineStyle style
++      # A badge to paint with the outline; none when omitted.
++      optional PersistentOutlineBubble bubble
++
++  # Removes one persistent outline, or all of them.
++  experimental command clearPersistentOutlines
++    parameters
++      # The outline to remove; all of them when omitted.
++      optional string outlineId
++
++  # Stops or resumes painting the persistent outlines without forgetting
++  # them, e.g. around a screenshot.
++  experimental command setPersistentOutlinesHidden
++    parameters
++      # True to stop painting the outlines.
++      boolean hidden
++
++  # For testing.
++  experimental command getPersistentOutlinesForTest
++    returns
++      # The persistent outlines, in paint order.
++      array of PersistentOutlineInfo outlines
++
+   # Requests that backend shows paint rectangles
+   command setShowPaintRects
+     parameters
+diff --git a/third_party/blink/renderer/core/inspector/build.gni b/third_party/blink/renderer/core/inspector/build.gni
+index 42dad8d..c5fb4d5 100644
+--- a/third_party/blink/renderer/core/inspector/build.gni
++++ b/third_party/blink/renderer/core/inspector/build.gni
+@@ -98,6 +98,8 @@ blink_core_sources_inspector = [
+   "inspector_injected_script_manager.h",
+   "inspector_page_agent.cc",
+   "inspector_page_agent.h",
++  "inspector_persistent_outline.cc",
++  "inspector_persistent_outline.h",
+   "inspector_performance_agent.cc",
+   "inspector_performance_agent.h",
+   "inspector_performance_timeline_agent.cc",
+@@ -162,6 +164,7 @@ blink_core_tests_inspector = [
+   "inspector_ghost_rules_test.cc",
+   "inspector_highlight_test.cc",
+   "inspector_history_test.cc",
++  "inspector_persistent_outline_test.cc",
+   "inspector_preload_agent_unittest.cc",
+   "inspector_media_context_impl_unittest.cc",
+   "inspector_session_state_test.cc",
+diff --git a/third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc b/third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc
+index e4073df..29ef3c0 100644
+--- a/third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc
++++ b/third_party/blink/renderer/core/inspector/inspector_overlay_agent.cc
+@@ -71,6 +71,7 @@
+ #include "third_party/blink/renderer/core/inspector/inspector_css_agent.h"
+ #include "third_party/blink/renderer/core/inspector/inspector_dom_agent.h"
+ #include "third_party/blink/renderer/core/inspector/inspector_overlay_host.h"
++#include "third_party/blink/renderer/core/inspector/inspector_persistent_outline.h"
+ #include "third_party/blink/renderer/core/layout/layout_view.h"
+ #include "third_party/blink/renderer/core/loader/empty_clients.h"
+ #include "third_party/blink/renderer/core/loader/frame_load_request.h"
+@@ -549,6 +550,7 @@ void InspectorOverlayAgent::Trace(Visitor* visitor) const {
+   visitor->Trace(persistent_tool_);
+   visitor->Trace(hinge_);
+   visitor->Trace(display_cutout_);
++  visitor->Trace(persistent_outlines_);
+   visitor->Trace(document_to_ax_context_);
+   InspectorBaseAgent::Trace(visitor);
+ }
+@@ -648,6 +650,10 @@ protocol::Response InspectorOverlayAgent::disable() {
+   persistent_tool_ = nullptr;
+   hinge_ = nullptr;
+   display_cutout_ = nullptr;
++  if (persistent_outlines_) {
++    persistent_outlines_->Clear();
++    persistent_outlines_ = nullptr;
++  }
+   if (inspect_tool_) {
+     inspect_tool_->Dispose();
+   }
+@@ -1303,13 +1309,138 @@ protocol::Response InspectorOverlayAgent::getSourceOrderHighlightObjectForTest(
+   return protocol::Response::Success();
+ }
+ 
++protocol::Response InspectorOverlayAgent::setPersistentOutline(
++    const String& outline_id,
++    std::optional<int> node_id,
++    std::optional<int> backend_node_id,
++    std::optional<String> object_id,
++    std::unique_ptr<protocol::Overlay::PersistentOutlineStyle> style,
++    std::unique_ptr<protocol::Overlay::PersistentOutlineBubble> bubble) {
++  if (outline_id.empty()) {
++    return protocol::Response::InvalidParams("outlineId must not be empty");
++  }
++  Node* node = nullptr;
++  protocol::Response response =
++      dom_agent_->AssertNode(node_id, backend_node_id, object_id, node);
++  if (!response.IsSuccess()) {
++    return response;
++  }
++  // Backend node ids are process-wide: refuse a node of another page or of
++  // another local frame tree, which this agent's paint cannot reach.
++  LocalFrame* node_frame = node->GetDocument().GetFrame();
++  if (!node_frame || &node_frame->LocalFrameRoot() != GetFrame()) {
++    return protocol::Response::ServerError(
++        "Node does not belong to a frame of this target");
++  }
++
++  // Lengths are bounded so a caller cannot ask for an absurd raster area.
++  constexpr double kMaxLength = 256;
++  InspectorPersistentOutlineStyle outline_style;
++  if (style) {
++    outline_style.line_color = ParseColor(style->getColor(nullptr));
++    outline_style.fill_color = ParseColor(style->getFillColor(nullptr));
++    outline_style.line_width =
++        static_cast<float>(std::clamp(style->getWidth(2), 0.0, kMaxLength));
++    outline_style.inset = style->getInset(false);
++  }
++  if (bubble) {
++    constexpr double kMaxOffset = 100000;
++    outline_style.has_bubble = true;
++    outline_style.bubble_offset = gfx::Vector2dF(
++        static_cast<float>(
++            std::clamp(bubble->getOffsetX(), -kMaxOffset, kMaxOffset)),
++        static_cast<float>(
++            std::clamp(bubble->getOffsetY(), -kMaxOffset, kMaxOffset)));
++    outline_style.bubble_size =
++        static_cast<float>(std::clamp(bubble->getSize(20), 0.0, kMaxLength));
++    protocol::DOM::RGBA* bubble_color = bubble->getColor(nullptr);
++    outline_style.bubble_color =
++        bubble_color ? ParseColor(bubble_color) : outline_style.line_color;
++    protocol::DOM::RGBA* dot_color = bubble->getDotColor(nullptr);
++    outline_style.bubble_dot_color =
++        dot_color ? ParseColor(dot_color) : Color::kWhite;
++  }
++
++  if (!persistent_outlines_) {
++    persistent_outlines_ =
++        MakeGarbageCollected<InspectorPersistentOutlines>(*GetFrame());
++  }
++  if (!persistent_outlines_->Set(outline_id, node, outline_style)) {
++    return protocol::Response::ServerError("Too many persistent outlines");
++  }
++  return protocol::Response::Success();
++}
++
++protocol::Response InspectorOverlayAgent::clearPersistentOutlines(
++    std::optional<String> outline_id) {
++  if (!persistent_outlines_) {
++    return protocol::Response::Success();
++  }
++  if (outline_id.has_value()) {
++    persistent_outlines_->Remove(outline_id.value());
++  } else {
++    persistent_outlines_->Clear();
++  }
++  return protocol::Response::Success();
++}
++
++protocol::Response InspectorOverlayAgent::setPersistentOutlinesHidden(
++    bool hidden) {
++  if (!persistent_outlines_) {
++    // Remember the wish, so outlines set while hidden stay hidden.
++    persistent_outlines_ =
++        MakeGarbageCollected<InspectorPersistentOutlines>(*GetFrame());
++  }
++  persistent_outlines_->SetHidden(hidden);
++  return protocol::Response::Success();
++}
++
++protocol::Response InspectorOverlayAgent::getPersistentOutlinesForTest(
++    std::unique_ptr<protocol::Array<protocol::Overlay::PersistentOutlineInfo>>*
++        outlines) {
++  *outlines = std::make_unique<
++      protocol::Array<protocol::Overlay::PersistentOutlineInfo>>();
++  if (!persistent_outlines_) {
++    return protocol::Response::Success();
++  }
++  // Pre-paint is where the outlines read their geometry.
++  if (LocalFrameView* view = GetFrame()->View()) {
++    view->UpdateAllLifecyclePhasesExceptPaint(DocumentUpdateReason::kInspector);
++  }
++  for (const auto& outline : persistent_outlines_->outlines()) {
++    auto rects = std::make_unique<protocol::Array<protocol::DOM::Rect>>();
++    for (const auto& fragment : outline->geometry()) {
++      for (const gfx::Rect& rect : fragment.rects) {
++        rects->emplace_back(protocol::DOM::Rect::create()
++                                .setX(rect.x())
++                                .setY(rect.y())
++                                .setWidth(rect.width())
++                                .setHeight(rect.height())
++                                .build());
++      }
++    }
++    (*outlines)->emplace_back(protocol::Overlay::PersistentOutlineInfo::create()
++                                  .setOutlineId(outline->id())
++                                  .setRects(std::move(rects))
++                                  .build());
++  }
++  return protocol::Response::Success();
++}
++
+ void InspectorOverlayAgent::UpdatePrePaint() {
++  if (persistent_outlines_) {
++    persistent_outlines_->UpdatePrePaint();
++  }
+   if (frame_overlay_) {
+     frame_overlay_->UpdatePrePaint();
+   }
+ }
+ 
+ void InspectorOverlayAgent::PaintOverlay(GraphicsContext& context) {
++  // Before the frame overlay, so DevTools' own highlight stays on top.
++  if (persistent_outlines_) {
++    persistent_outlines_->Paint(context);
++  }
+   if (frame_overlay_) {
+     frame_overlay_->Paint(context);
+   }
+diff --git a/third_party/blink/renderer/core/inspector/inspector_overlay_agent.h b/third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
+index de8bbcc..f021d71 100644
+--- a/third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
++++ b/third_party/blink/renderer/core/inspector/inspector_overlay_agent.h
+@@ -64,6 +64,7 @@ class FrameOverlay;
+ class GraphicsContext;
+ class InspectedFrames;
+ class InspectorDOMAgent;
++class InspectorPersistentOutlines;
+ class LocalFrame;
+ class LocalFrameView;
+ class Node;
+@@ -299,6 +300,22 @@ class CORE_EXPORT InspectorOverlayAgent final
+       std::unique_ptr<protocol::Overlay::InspectedElementAnchorConfig>
+           inspected_element_anchor_config) override;
+ 
++  protocol::Response setPersistentOutline(
++      const String& outline_id,
++      std::optional<int> node_id,
++      std::optional<int> backend_node_id,
++      std::optional<String> object_id,
++      std::unique_ptr<protocol::Overlay::PersistentOutlineStyle> style,
++      std::unique_ptr<protocol::Overlay::PersistentOutlineBubble> bubble)
++      override;
++  protocol::Response clearPersistentOutlines(
++      std::optional<String> outline_id) override;
++  protocol::Response setPersistentOutlinesHidden(bool hidden) override;
++  protocol::Response getPersistentOutlinesForTest(
++      std::unique_ptr<
++          protocol::Array<protocol::Overlay::PersistentOutlineInfo>>* outlines)
++      override;
++
+   // InspectorBaseAgent overrides.
+   void Init(CoreProbeSink*,
+             protocol::UberDispatcher*,
+@@ -383,6 +400,9 @@ class CORE_EXPORT InspectorOverlayAgent final
+   Member<PersistentTool> persistent_tool_;
+   Member<Hinge> hinge_;
+   Member<DisplayCutout> display_cutout_;
++  // Outlines painted in their nodes' own property tree state. They do not use
++  // |frame_overlay_| or the overlay page, and do not depend on |enabled_|.
++  Member<InspectorPersistentOutlines> persistent_outlines_;
+   // The agent needs to keep AXContext because it enables caching of
+   // a11y attributes shown in the inspector overlay.
+   HeapHashMap<WeakMember<Document>, std::unique_ptr<AXContext>>
+diff --git a/third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc b/third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc
+new file mode 100644
+index 0000000..04ba046
+--- /dev/null
++++ b/third_party/blink/renderer/core/inspector/inspector_persistent_outline.cc
+@@ -0,0 +1,386 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "third_party/blink/renderer/core/inspector/inspector_persistent_outline.h"
++
++#include <algorithm>
++#include <cmath>
++#include <optional>
++#include <utility>
++
++#include "third_party/blink/renderer/core/display_lock/display_lock_utilities.h"
++#include "third_party/blink/renderer/core/dom/document.h"
++#include "third_party/blink/renderer/core/dom/node.h"
++#include "third_party/blink/renderer/core/frame/local_frame.h"
++#include "third_party/blink/renderer/core/frame/local_frame_view.h"
++#include "third_party/blink/renderer/core/layout/geometry/physical_rect.h"
++#include "third_party/blink/renderer/core/layout/layout_object.h"
++#include "third_party/blink/renderer/core/layout/outline_type.h"
++#include "third_party/blink/renderer/core/page/chrome_client.h"
++#include "third_party/blink/renderer/core/page/page.h"
++#include "third_party/blink/renderer/core/paint/fragment_data.h"
++#include "third_party/blink/renderer/core/paint/fragment_data_iterator.h"
++#include "third_party/blink/renderer/platform/geometry/float_rounded_rect.h"
++#include "third_party/blink/renderer/platform/graphics/graphics_context.h"
++#include "third_party/blink/renderer/platform/graphics/paint/display_item.h"
++#include "third_party/blink/renderer/platform/graphics/paint/drawing_recorder.h"
++#include "third_party/blink/renderer/platform/graphics/paint/effect_paint_property_node.h"
++#include "third_party/blink/renderer/platform/graphics/paint/geometry_mapper.h"
++#include "third_party/blink/renderer/platform/graphics/paint/paint_controller.h"
++#include "third_party/blink/renderer/platform/graphics/paint/property_tree_state.h"
++#include "third_party/blink/renderer/platform/graphics/paint/scoped_display_item_fragment.h"
++#include "third_party/blink/renderer/platform/graphics/paint/transform_paint_property_node.h"
++#include "ui/gfx/geometry/rect_conversions.h"
++#include "ui/gfx/geometry/rect_f.h"
++#include "ui/gfx/geometry/transform.h"
++#include "ui/gfx/geometry/transform_util.h"
++
++namespace blink {
++
++namespace {
++
++// The outline reuses the frame overlay's drawing type with its own display
++// item client, so no new DisplayItem::Type is needed. Ids stay unique because
++// an id is (client, type, fragment).
++constexpr DisplayItem::Type kOutlineDisplayItemType = DisplayItem::kFrameOverlay;
++
++// How much one local unit of |transform|'s space is magnified on screen:
++// device emulation, pinch zoom and CSS transforms together. Scroll offsets
++// are translations and do not count.
++float ScaleToScreen(const TransformPaintPropertyNodeOrAlias& transform) {
++  const gfx::Transform to_root = GeometryMapper::SourceToDestinationProjection(
++      transform, TransformPaintPropertyNode::Root());
++  const gfx::Vector2dF scale =
++      gfx::ComputeTransform2dScaleComponents(to_root, 1.f);
++  const float uniform = std::sqrt(std::abs(scale.x() * scale.y()));
++  if (!std::isfinite(uniform) || uniform < 0.01f) {
++    return 1.f;
++  }
++  return uniform;
++}
++
++// Keeps float noise from an animating transform from reading as a change.
++float Quantize(float value) {
++  return std::round(value * 256.f) / 256.f;
++}
++
++}  // namespace
++
++InspectorPersistentOutline::InspectorPersistentOutline(
++    const String& id,
++    Node* node,
++    const InspectorPersistentOutlineStyle& style)
++    : id_(id), node_(node), style_(style) {}
++
++void InspectorPersistentOutline::Reset(
++    Node* node,
++    const InspectorPersistentOutlineStyle& style) {
++  if (node_ == node && style_ == style) {
++    return;
++  }
++  node_ = node;
++  style_ = style;
++  Invalidate();
++}
++
++const LayoutObject* InspectorPersistentOutline::PaintableLayoutObject(
++    const LocalFrame& local_root) const {
++  const Node* node = node_.Get();
++  if (!node || !node->isConnected()) {
++    return nullptr;
++  }
++  // The paint controller belongs to |local_root|: a node of another local
++  // frame tree (or of a detached document) has no place in it.
++  const LocalFrame* frame = node->GetDocument().GetFrame();
++  if (!frame || &frame->LocalFrameRoot() != &local_root) {
++    return nullptr;
++  }
++  const LayoutObject* object = node->GetLayoutObject();
++  if (!object) {
++    return nullptr;
++  }
++  // A throttled frame or a locked subtree has stale fragments and paint
++  // properties, and its content is not painted either.
++  const LocalFrameView* view = object->GetFrameView();
++  if (!view || view->ShouldThrottleRendering()) {
++    return nullptr;
++  }
++  if (DisplayLockUtilities::LockedAncestorPreventingPaint(*object)) {
++    return nullptr;
++  }
++  return object;
++}
++
++void InspectorPersistentOutline::ForEachFragment(
++    const LocalFrame& local_root,
++    float dip_scale,
++    base::FunctionRef<void(wtf_size_t,
++                           const FragmentData&,
++                           const FragmentGeometry&)> callback) const {
++  const LayoutObject* object = PaintableLayoutObject(local_root);
++  if (!object) {
++    return;
++  }
++  wtf_size_t index = 0;
++  for (AccompaniedFragmentIterator iterator(*object); !iterator.IsDone();
++       ++index) {
++    const FragmentData* fragment = iterator.GetFragmentData();
++    // The rects are in the fragment's paint offset space, which is the space
++    // of its LocalBorderBoxProperties(). This also advances |iterator|.
++    const Vector<PhysicalRect> rects = object->CollectOutlineRectsAndAdvance(
++        OutlineType::kDontIncludeBlockInkOverflow, iterator);
++    FragmentGeometry geometry;
++    for (const PhysicalRect& rect : rects) {
++      const gfx::Rect snapped = ToPixelSnappedRect(rect);
++      if (!snapped.IsEmpty()) {
++        geometry.rects.push_back(snapped);
++      }
++    }
++    if (geometry.rects.empty()) {
++      continue;
++    }
++    geometry.unit = Quantize(
++        dip_scale /
++        ScaleToScreen(fragment->LocalBorderBoxProperties().Transform()));
++    callback(index, *fragment, geometry);
++  }
++}
++
++bool InspectorPersistentOutline::UpdatePrePaint(const LocalFrame& local_root,
++                                                float dip_scale,
++                                                bool hidden) {
++  Vector<FragmentGeometry> geometry;
++  if (!hidden) {
++    ForEachFragment(local_root, dip_scale,
++                    [&geometry](wtf_size_t, const FragmentData&,
++                                const FragmentGeometry& fragment_geometry) {
++                      geometry.push_back(fragment_geometry);
++                    });
++  }
++  if (geometry == geometry_) {
++    return false;
++  }
++  geometry_ = std::move(geometry);
++  Invalidate();
++  return true;
++}
++
++void InspectorPersistentOutline::Paint(GraphicsContext& context,
++                                       const LocalFrame& local_root,
++                                       float dip_scale) const {
++  PaintController& paint_controller = context.GetPaintController();
++  ForEachFragment(
++      local_root, dip_scale,
++      [&](wtf_size_t index, const FragmentData& fragment,
++          const FragmentGeometry& geometry) {
++        const float unit = geometry.unit;
++        const float line = std::max(style_.line_width, 0.f) * unit;
++        const bool has_line =
++            line > 0 && !style_.line_color.IsFullyTransparent();
++        const bool has_fill = !style_.fill_color.IsFullyTransparent();
++
++        gfx::RectF bounds;
++        for (const gfx::Rect& rect : geometry.rects) {
++          gfx::RectF box(rect);
++          if (has_line && !style_.inset) {
++            box.Outset(line);
++          }
++          bounds.Union(box);
++        }
++        // The badge belongs to the node's first box only.
++        std::optional<gfx::RectF> bubble;
++        if (style_.has_bubble && index == 0 && style_.bubble_size > 0) {
++          gfx::PointF origin(geometry.rects.front().origin());
++          origin.Offset(style_.bubble_offset.x() * unit,
++                        style_.bubble_offset.y() * unit);
++          bubble.emplace(origin, gfx::SizeF(style_.bubble_size * unit,
++                                            style_.bubble_size * unit));
++          bounds.Union(*bubble);
++        }
++
++        // The node's own transform, scroll and clip, so the compositor moves
++        // and clips the outline with the node's content; the root effect, so
++        // the node's opacity, filters and blend modes leave the outline
++        // alone. This is what LinkHighlightImpl::Paint() does for the tap
++        // highlight, and like RecordForeignLayer() it changes the chunk
++        // properties without a chunk id: the chunk takes the id of its first
++        // display item, which carries the fragment index.
++        PropertyTreeState state = fragment.LocalBorderBoxProperties().Unalias();
++        state.SetEffect(EffectPaintPropertyNode::Root());
++        const PropertyTreeStateOrAlias previous_state =
++            paint_controller.CurrentPaintChunkProperties();
++        paint_controller.UpdateCurrentPaintChunkProperties(state);
++        {
++          ScopedDisplayItemFragment scoped_fragment(context, index);
++          if (!DrawingRecorder::UseCachedDrawingIfPossible(
++                  context, *this, kOutlineDisplayItemType)) {
++            DrawingRecorder recorder(context, *this, kOutlineDisplayItemType,
++                                     gfx::ToEnclosingRect(bounds));
++            const AutoDarkMode auto_dark_mode = AutoDarkMode::Disabled();
++            for (const gfx::Rect& rect : geometry.rects) {
++              const gfx::RectF box(rect);
++              if (has_fill) {
++                context.FillRect(box, style_.fill_color, auto_dark_mode);
++              }
++              if (!has_line) {
++                continue;
++              }
++              gfx::RectF outer = box;
++              gfx::RectF inner = box;
++              if (style_.inset) {
++                inner.Inset(line);
++              } else {
++                outer.Outset(line);
++              }
++              if (inner.IsEmpty()) {
++                context.FillRect(outer, style_.line_color, auto_dark_mode);
++              } else {
++                context.FillDRRect(FloatRoundedRect(outer),
++                                   FloatRoundedRect(inner), style_.line_color,
++                                   auto_dark_mode);
++              }
++            }
++            if (bubble) {
++              context.FillRect(*bubble, style_.bubble_color, auto_dark_mode);
++              // Three square dots in a row, centred: at the default size of
++              // 20 they are 4 wide with a gap of 3.
++              const float dot = bubble->width() / 5;
++              const float gap = bubble->width() * 3 / 20;
++              const float row = 3 * dot + 2 * gap;
++              const float y = bubble->y() + (bubble->height() - dot) / 2;
++              float x = bubble->x() + (bubble->width() - row) / 2;
++              for (int i = 0; i < 3; ++i, x += dot + gap) {
++                context.FillRect(gfx::RectF(x, y, dot, dot),
++                                 style_.bubble_dot_color, auto_dark_mode);
++              }
++            }
++          }
++        }
++        paint_controller.UpdateCurrentPaintChunkProperties(previous_state);
++      });
++}
++
++void InspectorPersistentOutline::Trace(Visitor* visitor) const {
++  visitor->Trace(node_);
++  DisplayItemClient::Trace(visitor);
++}
++
++InspectorPersistentOutlines::InspectorPersistentOutlines(LocalFrame& local_root)
++    : local_root_(&local_root) {}
++
++bool InspectorPersistentOutlines::Set(
++    const String& id,
++    Node* node,
++    const InspectorPersistentOutlineStyle& style) {
++  auto it = std::find_if(
++      outlines_.begin(), outlines_.end(),
++      [&id](const Member<InspectorPersistentOutline>& outline) {
++        return outline->id() == id;
++      });
++  if (it != outlines_.end()) {
++    (*it)->Reset(node, style);
++  } else {
++    if (outlines_.size() >= kMaxOutlines) {
++      return false;
++    }
++    outlines_.push_back(
++        MakeGarbageCollected<InspectorPersistentOutline>(id, node, style));
++  }
++  ScheduleRepaint();
++  return true;
++}
++
++bool InspectorPersistentOutlines::Remove(const String& id) {
++  auto it = std::find_if(
++      outlines_.begin(), outlines_.end(),
++      [&id](const Member<InspectorPersistentOutline>& outline) {
++        return outline->id() == id;
++      });
++  if (it == outlines_.end()) {
++    return false;
++  }
++  outlines_.erase(it);
++  ScheduleRepaint();
++  return true;
++}
++
++void InspectorPersistentOutlines::Clear() {
++  if (outlines_.empty()) {
++    return;
++  }
++  outlines_.clear();
++  ScheduleRepaint();
++}
++
++void InspectorPersistentOutlines::SetHidden(bool hidden) {
++  if (hidden_ == hidden) {
++    return;
++  }
++  hidden_ = hidden;
++  ScheduleRepaint();
++}
++
++void InspectorPersistentOutlines::UpdatePrePaint() {
++  if (outlines_.empty()) {
++    return;
++  }
++  // A node that has been collected can never come back: forget its outline.
++  // A node that is only detached, or has no box for now, keeps its entry and
++  // is outlined again when it gets a box.
++  const wtf_size_t size_before = outlines_.size();
++  outlines_.erase(
++      std::remove_if(outlines_.begin(), outlines_.end(),
++                     [](const Member<InspectorPersistentOutline>& outline) {
++                       return !outline->GetNode();
++                     }),
++      outlines_.end());
++  bool changed = outlines_.size() != size_before;
++
++  const float dip_scale = DipScale();
++  for (const auto& outline : outlines_) {
++    changed |= outline->UpdatePrePaint(*local_root_, dip_scale, hidden_);
++  }
++  if (changed) {
++    if (LocalFrameView* view = local_root_->View()) {
++      // Paint runs later in this same lifecycle update and reads the flag.
++      view->SetVisualViewportOrOverlayNeedsRepaint();
++    }
++  }
++}
++
++void InspectorPersistentOutlines::Paint(GraphicsContext& context) const {
++  if (hidden_) {
++    return;
++  }
++  const float dip_scale = DipScale();
++  for (const auto& outline : outlines_) {
++    outline->Paint(context, *local_root_, dip_scale);
++  }
++}
++
++float InspectorPersistentOutlines::DipScale() const {
++  Page* page = local_root_->GetPage();
++  if (!page) {
++    return 1.f;
++  }
++  return page->GetChromeClient().WindowToViewportScalar(local_root_.Get(),
++                                                        1.0f);
++}
++
++void InspectorPersistentOutlines::ScheduleRepaint() {
++  LocalFrameView* view = local_root_->View();
++  Page* page = local_root_->GetPage();
++  if (!view || !page) {
++    return;
++  }
++  view->SetVisualViewportOrOverlayNeedsRepaint();
++  page->GetChromeClient().ScheduleAnimation(view);
++}
++
++void InspectorPersistentOutlines::Trace(Visitor* visitor) const {
++  visitor->Trace(local_root_);
++  visitor->Trace(outlines_);
++}
++
++}  // namespace blink
+diff --git a/third_party/blink/renderer/core/inspector/inspector_persistent_outline.h b/third_party/blink/renderer/core/inspector/inspector_persistent_outline.h
+new file mode 100644
+index 0000000..fd863c9
+--- /dev/null
++++ b/third_party/blink/renderer/core/inspector/inspector_persistent_outline.h
+@@ -0,0 +1,156 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef THIRD_PARTY_BLINK_RENDERER_CORE_INSPECTOR_INSPECTOR_PERSISTENT_OUTLINE_H_
++#define THIRD_PARTY_BLINK_RENDERER_CORE_INSPECTOR_INSPECTOR_PERSISTENT_OUTLINE_H_
++
++#include "base/functional/function_ref.h"
++#include "third_party/blink/renderer/core/core_export.h"
++#include "third_party/blink/renderer/platform/graphics/color.h"
++#include "third_party/blink/renderer/platform/graphics/paint/display_item_client.h"
++#include "third_party/blink/renderer/platform/heap/collection_support/heap_vector.h"
++#include "third_party/blink/renderer/platform/heap/garbage_collected.h"
++#include "third_party/blink/renderer/platform/heap/member.h"
++#include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
++#include "third_party/blink/renderer/platform/wtf/vector.h"
++#include "ui/gfx/geometry/rect.h"
++#include "ui/gfx/geometry/vector2d_f.h"
++
++namespace blink {
++
++class FragmentData;
++class GraphicsContext;
++class LayoutObject;
++class LocalFrame;
++class Node;
++
++// How one persistent outline looks. Lengths are device-independent pixels as
++// seen on screen: the painter divides out every scale between the element and
++// the screen, so a line stays the same width under page zoom, pinch zoom,
++// device emulation and CSS transforms.
++struct CORE_EXPORT InspectorPersistentOutlineStyle {
++  Color line_color = Color::kTransparent;
++  Color fill_color = Color::kTransparent;
++  float line_width = 2.f;
++  // The line goes just outside the box by default; inside it when set.
++  bool inset = false;
++
++  // An optional square badge with three dots, painted only (it takes no
++  // input). |bubble_offset| is from the top left corner of the element's
++  // first box to the badge's top left corner.
++  bool has_bubble = false;
++  gfx::Vector2dF bubble_offset;
++  float bubble_size = 20.f;
++  Color bubble_color = Color::kTransparent;
++  Color bubble_dot_color = Color::kTransparent;
++
++  bool operator==(const InspectorPersistentOutlineStyle&) const = default;
++};
++
++// One outline around one node, painted as ordinary display items in the
++// node's own property tree state (its transform, scroll and clip nodes), and
++// under the root effect. Because the items share the node's scroll
++// translation, the compositor moves them together with the node's content in
++// the same frame, with no main-thread round trip; nothing is added to the
++// DOM, to style, to hit testing or to the accessibility tree.
++class CORE_EXPORT InspectorPersistentOutline final
++    : public GarbageCollected<InspectorPersistentOutline>,
++      public DisplayItemClient {
++ public:
++  // What is painted for one FragmentData of the node, in that fragment's
++  // local paint space.
++  struct FragmentGeometry {
++    Vector<gfx::Rect> rects;
++    // Local units per device-independent pixel on screen.
++    float unit = 1.f;
++
++    bool operator==(const FragmentGeometry&) const = default;
++  };
++
++  InspectorPersistentOutline(const String& id,
++                             Node*,
++                             const InspectorPersistentOutlineStyle&);
++
++  const String& id() const { return id_; }
++  Node* GetNode() const { return node_.Get(); }
++  const InspectorPersistentOutlineStyle& style() const { return style_; }
++  void Reset(Node*, const InspectorPersistentOutlineStyle&);
++
++  // Reads the node's geometry after pre-paint. Returns true, and invalidates
++  // this display item client, when what Paint() draws has changed.
++  bool UpdatePrePaint(const LocalFrame& local_root,
++                      float dip_scale,
++                      bool hidden);
++  void Paint(GraphicsContext&,
++             const LocalFrame& local_root,
++             float dip_scale) const;
++
++  // The geometry read by the last UpdatePrePaint(); empty when nothing is
++  // painted (no box, removed node, throttled frame, display lock, hidden).
++  const Vector<FragmentGeometry>& geometry() const { return geometry_; }
++
++  // DisplayItemClient.
++  String DebugName() const override { return "InspectorPersistentOutline"; }
++
++  void Trace(Visitor*) const override;
++
++ private:
++  const LayoutObject* PaintableLayoutObject(const LocalFrame& local_root) const;
++  void ForEachFragment(
++      const LocalFrame& local_root,
++      float dip_scale,
++      base::FunctionRef<void(wtf_size_t index,
++                             const FragmentData&,
++                             const FragmentGeometry&)>) const;
++
++  String id_;
++  WeakMember<Node> node_;
++  InspectorPersistentOutlineStyle style_;
++  Vector<FragmentGeometry> geometry_;
++};
++
++// The persistent outlines of one local frame root, in paint order (the first
++// one set is painted first, so later ones sit on top).
++class CORE_EXPORT InspectorPersistentOutlines final
++    : public GarbageCollected<InspectorPersistentOutlines> {
++ public:
++  // More than a handful is a caller bug; the cap bounds the per-frame work.
++  static constexpr wtf_size_t kMaxOutlines = 32;
++
++  explicit InspectorPersistentOutlines(LocalFrame& local_root);
++
++  // Adds the outline, or replaces the one with the same id in place.
++  // Returns false when the cap is reached.
++  bool Set(const String& id, Node*, const InspectorPersistentOutlineStyle&);
++  bool Remove(const String& id);
++  void Clear();
++
++  // Hidden outlines are kept but not painted (for a screenshot).
++  void SetHidden(bool);
++  bool hidden() const { return hidden_; }
++
++  bool IsEmpty() const { return outlines_.empty(); }
++  const HeapVector<Member<InspectorPersistentOutline>>& outlines() const {
++    return outlines_;
++  }
++
++  // Called by the overlay agent from the local root's lifecycle update:
++  // after the pre-paint tree walk, and after the frame contents are painted.
++  void UpdatePrePaint();
++  void Paint(GraphicsContext&) const;
++
++  void Trace(Visitor*) const;
++
++ private:
++  float DipScale() const;
++  void ScheduleRepaint();
++
++  Member<LocalFrame> local_root_;
++  HeapVector<Member<InspectorPersistentOutline>> outlines_;
++  bool hidden_ = false;
++};
++
++}  // namespace blink
++
++#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_INSPECTOR_INSPECTOR_PERSISTENT_OUTLINE_H_
+diff --git a/third_party/blink/renderer/core/inspector/inspector_persistent_outline_test.cc b/third_party/blink/renderer/core/inspector/inspector_persistent_outline_test.cc
+new file mode 100644
+index 0000000..e54271b
+--- /dev/null
++++ b/third_party/blink/renderer/core/inspector/inspector_persistent_outline_test.cc
+@@ -0,0 +1,355 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "third_party/blink/renderer/core/inspector/inspector_persistent_outline.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++#include "third_party/blink/renderer/core/dom/document.h"
++#include "third_party/blink/renderer/core/dom/element.h"
++#include "third_party/blink/renderer/core/frame/local_frame.h"
++#include "third_party/blink/renderer/core/frame/local_frame_view.h"
++#include "third_party/blink/renderer/core/html_names.h"
++#include "third_party/blink/renderer/core/layout/layout_object.h"
++#include "third_party/blink/renderer/core/paint/fragment_data.h"
++#include "third_party/blink/renderer/core/paint/object_paint_properties.h"
++#include "third_party/blink/renderer/core/testing/core_unit_test_helper.h"
++#include "third_party/blink/renderer/platform/graphics/graphics_context.h"
++#include "third_party/blink/renderer/platform/graphics/paint/effect_paint_property_node.h"
++#include "third_party/blink/renderer/platform/graphics/paint/paint_artifact.h"
++#include "third_party/blink/renderer/platform/graphics/paint/paint_chunk.h"
++#include "third_party/blink/renderer/platform/graphics/paint/paint_controller.h"
++#include "third_party/blink/renderer/platform/graphics/paint/property_tree_state.h"
++#include "third_party/blink/renderer/platform/heap/garbage_collected.h"
++#include "third_party/blink/renderer/platform/heap/persistent.h"
++#include "ui/gfx/geometry/rect.h"
++
++namespace blink {
++
++namespace {
++
++// What one painted chunk of outlines looks like.
++struct PaintedChunk {
++  const TransformPaintPropertyNode* transform = nullptr;
++  const ClipPaintPropertyNode* clip = nullptr;
++  const EffectPaintPropertyNode* effect = nullptr;
++  gfx::Rect bounds;
++  wtf_size_t item_count = 0;
++};
++
++InspectorPersistentOutlineStyle LineStyle(float width = 2) {
++  InspectorPersistentOutlineStyle style;
++  style.line_color = Color(0x76, 0x80, 0xFF);
++  style.fill_color = Color::FromRGBA(160, 168, 255, 51);
++  style.line_width = width;
++  return style;
++}
++
++}  // namespace
++
++class InspectorPersistentOutlineTest : public RenderingTest {
++ protected:
++  void SetUp() override {
++    RenderingTest::SetUp();
++    outlines_ = MakeGarbageCollected<InspectorPersistentOutlines>(GetFrame());
++  }
++
++  InspectorPersistentOutlines& Outlines() { return *outlines_; }
++
++  // Runs the lifecycle and the two hooks the overlay agent forwards (after
++  // pre-paint, and after the frame contents are painted), and returns the
++  // chunks the outlines painted into a paint controller of their own.
++  Vector<PaintedChunk> PaintOutlines() {
++    UpdateAllLifecyclePhasesForTest();
++    Outlines().UpdatePrePaint();
++
++    PaintController controller;
++    controller.UpdateCurrentPaintChunkProperties(PropertyTreeState::Root());
++    {
++      GraphicsContext context(controller);
++      Outlines().Paint(context);
++    }
++    const PaintArtifact& artifact = controller.CommitNewDisplayItems();
++
++    Vector<PaintedChunk> chunks;
++    wtf_size_t chunk_index = 0;
++    for (const PaintChunk& chunk : artifact.GetPaintChunks()) {
++      PaintedChunk painted;
++      painted.transform = &chunk.properties.Transform().Unalias();
++      painted.clip = &chunk.properties.Clip().Unalias();
++      painted.effect = &chunk.properties.Effect().Unalias();
++      painted.bounds = chunk.drawable_bounds;
++      painted.item_count = artifact.DisplayItemsInChunk(chunk_index++).size();
++      chunks.push_back(painted);
++    }
++    return chunks;
++  }
++
++  const FragmentData& FirstFragmentOf(const char* id) {
++    return GetLayoutObjectByElementId(id)->FirstFragment();
++  }
++
++ private:
++  Persistent<InspectorPersistentOutlines> outlines_;
++};
++
++// The point of the whole feature: the outline is painted in the node's own
++// property tree state, so the compositor scrolls and clips it with the node.
++TEST_F(InspectorPersistentOutlineTest, UsesTheNodesScrollAndClipNodes) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div id="scroller" style="width: 200px; height: 200px; overflow: scroll">
++      <div style="height: 300px"></div>
++      <div id="target" style="width: 100px; height: 50px"></div>
++      <div style="height: 1000px"></div>
++    </div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  const PropertyTreeStateOrAlias target_state =
++      FirstFragmentOf("target").LocalBorderBoxProperties();
++  EXPECT_EQ(&target_state.Transform().Unalias(), chunks[0].transform);
++  EXPECT_EQ(&target_state.Clip().Unalias(), chunks[0].clip);
++  EXPECT_EQ(&EffectPaintPropertyNode::Root(), chunks[0].effect);
++
++  // That transform is the scroller's scroll translation, and that clip is
++  // not the root clip: scrolling and overflow clipping need no repaint.
++  const ObjectPaintProperties* scroller_properties =
++      FirstFragmentOf("scroller").PaintProperties();
++  ASSERT_TRUE(scroller_properties);
++  ASSERT_TRUE(scroller_properties->ScrollTranslation());
++  EXPECT_EQ(scroller_properties->ScrollTranslation(), chunks[0].transform);
++  EXPECT_NE(&ClipPaintPropertyNode::Root(), chunks[0].clip);
++
++  // In the scrolling contents space: the box, plus a 2px line outside it.
++  EXPECT_EQ(gfx::Rect(-2, 298, 104, 54), chunks[0].bounds);
++}
++
++TEST_F(InspectorPersistentOutlineTest, ScrollingDoesNotChangeWhatIsPainted) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div id="scroller" style="width: 200px; height: 200px; overflow: scroll">
++      <div style="height: 300px"></div>
++      <div id="target" style="width: 100px; height: 50px"></div>
++      <div style="height: 1000px"></div>
++    </div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  PaintOutlines();
++  InspectorPersistentOutline* outline = Outlines().outlines()[0];
++  const auto geometry_before = outline->geometry();
++  ASSERT_EQ(1u, geometry_before.size());
++
++  GetElementById("scroller")->setScrollTop(250);
++  UpdateAllLifecyclePhasesForTest();
++
++  // Nothing to repaint: the rects are the same, and the only thing that
++  // changed is the value of the scroll translation node.
++  EXPECT_FALSE(outline->UpdatePrePaint(GetFrame(), 1.f, /*hidden=*/false));
++  EXPECT_TRUE(geometry_before == outline->geometry());
++}
++
++TEST_F(InspectorPersistentOutlineTest, LayoutChangeInvalidates) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div id="target" style="width: 100px; height: 50px"></div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(gfx::Rect(-2, -2, 104, 54), chunks[0].bounds);
++
++  GetElementById("target")->setAttribute(
++      html_names::kStyleAttr, AtomicString("width: 300px; height: 80px"));
++  chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(gfx::Rect(-2, -2, 304, 84), chunks[0].bounds);
++  EXPECT_TRUE(GetFrame().View()->VisualViewportOrOverlayNeedsRepaintForTesting());
++}
++
++TEST_F(InspectorPersistentOutlineTest, AddsNothingToThePage) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div id="target" style="width: 100px; height: 50px"></div>
++  )HTML");
++  Element* target = GetElementById("target");
++  const String html_before = GetDocument().documentElement()->outerHTML();
++
++  InspectorPersistentOutlineStyle style = LineStyle();
++  style.has_bubble = true;
++  style.bubble_offset = gfx::Vector2dF(80, 0);
++  style.bubble_color = style.line_color;
++  style.bubble_dot_color = Color::kWhite;
++  ASSERT_TRUE(Outlines().Set("selected", target, style));
++  ASSERT_EQ(1u, PaintOutlines().size());
++
++  EXPECT_EQ(html_before, GetDocument().documentElement()->outerHTML());
++  // The fill, the line and the badge do not take hit tests.
++  EXPECT_EQ(target, GetDocument().ElementFromPoint(50, 25));
++  EXPECT_EQ(target, GetDocument().ElementFromPoint(90, 10));
++  EXPECT_EQ(target, GetDocument().ElementFromPoint(0, 0));
++}
++
++TEST_F(InspectorPersistentOutlineTest, NodeWithoutABoxPaintsNothing) {
++  SetBodyInnerHTML(R"HTML(
++    <div id="target" style="width: 100px; height: 50px"></div>
++  )HTML");
++  Element* target = GetElementById("target");
++  ASSERT_TRUE(Outlines().Set("selected", target, LineStyle()));
++  EXPECT_EQ(1u, PaintOutlines().size());
++
++  target->setAttribute(html_names::kStyleAttr, AtomicString("display: none"));
++  EXPECT_EQ(0u, PaintOutlines().size());
++  EXPECT_TRUE(Outlines().outlines()[0]->geometry().empty());
++
++  // The entry is kept, so the outline returns with the box.
++  target->setAttribute(html_names::kStyleAttr,
++                       AtomicString("width: 10px; height: 10px"));
++  EXPECT_EQ(1u, PaintOutlines().size());
++
++  target->remove();
++  EXPECT_EQ(0u, PaintOutlines().size());
++}
++
++TEST_F(InspectorPersistentOutlineTest, HiddenPaintsNothingAndComesBack) {
++  SetBodyInnerHTML(R"HTML(
++    <div id="target" style="width: 100px; height: 50px"></div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  EXPECT_EQ(1u, PaintOutlines().size());
++  Outlines().SetHidden(true);
++  EXPECT_EQ(0u, PaintOutlines().size());
++  Outlines().SetHidden(false);
++  EXPECT_EQ(1u, PaintOutlines().size());
++}
++
++TEST_F(InspectorPersistentOutlineTest, SeveralOutlinesAndReplaceById) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 } div { width: 100px; height: 50px }</style>
++    <div id="a"></div>
++    <div id="b"></div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("hover", GetElementById("a"), LineStyle()));
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("b"), LineStyle()));
++  ASSERT_EQ(2u, Outlines().outlines().size());
++
++  // Both boxes share one property tree state, so they share one chunk.
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(2u, chunks[0].item_count);
++  EXPECT_EQ(gfx::Rect(-2, -2, 104, 104), chunks[0].bounds);
++
++  // Setting an id again moves that outline; it does not add one.
++  ASSERT_TRUE(Outlines().Set("hover", GetElementById("b"), LineStyle()));
++  ASSERT_EQ(2u, Outlines().outlines().size());
++  chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(gfx::Rect(-2, 48, 104, 54), chunks[0].bounds);
++
++  EXPECT_TRUE(Outlines().Remove("hover"));
++  EXPECT_FALSE(Outlines().Remove("hover"));
++  EXPECT_EQ(1u, Outlines().outlines().size());
++  Outlines().Clear();
++  EXPECT_TRUE(Outlines().IsEmpty());
++  EXPECT_EQ(0u, PaintOutlines().size());
++}
++
++TEST_F(InspectorPersistentOutlineTest, CapsTheNumberOfOutlines) {
++  SetBodyInnerHTML("<div id='target'></div>");
++  for (wtf_size_t i = 0; i < InspectorPersistentOutlines::kMaxOutlines; ++i) {
++    EXPECT_TRUE(Outlines().Set(String::Number(i), GetElementById("target"),
++                               LineStyle()));
++  }
++  EXPECT_FALSE(Outlines().Set("one-too-many", GetElementById("target"),
++                              LineStyle()));
++  // Replacing an existing id is still allowed at the cap.
++  EXPECT_TRUE(Outlines().Set("0", GetElementById("target"), LineStyle(4)));
++}
++
++// The node's opacity and filters must not fade or blur the outline.
++TEST_F(InspectorPersistentOutlineTest, IgnoresTheNodesEffects) {
++  SetBodyInnerHTML(R"HTML(
++    <div style="opacity: 0.2; filter: blur(4px)">
++      <div id="target" style="width: 100px; height: 50px; opacity: 0.5"></div>
++    </div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(&EffectPaintPropertyNode::Root(), chunks[0].effect);
++  EXPECT_NE(&FirstFragmentOf("target").LocalBorderBoxProperties().Effect().Unalias(),
++            chunks[0].effect);
++}
++
++// A 2px line stays 2px on screen inside a scaled subtree: it is painted 1px
++// wide in the node's own space.
++TEST_F(InspectorPersistentOutlineTest, LineWidthIsConstantOnScreen) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div style="transform: scale(2); transform-origin: 0 0">
++      <div id="target" style="width: 100px; height: 50px"></div>
++    </div>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(0.5f, Outlines().outlines()[0]->geometry()[0].unit);
++  EXPECT_EQ(gfx::Rect(-1, -1, 102, 52), chunks[0].bounds);
++}
++
++TEST_F(InspectorPersistentOutlineTest, InsetLineStaysInsideTheBox) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div id="target" style="width: 100px; height: 50px"></div>
++  )HTML");
++  InspectorPersistentOutlineStyle style = LineStyle();
++  style.inset = true;
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), style));
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  EXPECT_EQ(gfx::Rect(0, 0, 100, 50), chunks[0].bounds);
++}
++
++// An inline element broken over lines gets one ring per line box.
++TEST_F(InspectorPersistentOutlineTest, InlineElementOverTwoLines) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0; font: 10px/20px Ahem; width: 100px }</style>
++    <span id="target">XXXXXXXX XXXXXXXX</span>
++  )HTML");
++  ASSERT_TRUE(Outlines().Set("selected", GetElementById("target"), LineStyle()));
++  ASSERT_EQ(1u, PaintOutlines().size());
++  const auto& geometry = Outlines().outlines()[0]->geometry();
++  ASSERT_EQ(1u, geometry.size());
++  EXPECT_EQ(2u, geometry[0].rects.size());
++}
++
++// A node in a same-process iframe is painted by the main frame's agent, in
++// the iframe's own property tree state.
++TEST_F(InspectorPersistentOutlineTest, NodeInASameProcessIframe) {
++  SetBodyInnerHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <iframe style="width: 300px; height: 200px; border: 0"></iframe>
++  )HTML");
++  SetChildFrameHTML(R"HTML(
++    <style>body { margin: 0 }</style>
++    <div style="height: 500px"></div>
++    <div id="target" style="width: 100px; height: 50px"></div>
++    <div style="height: 2000px"></div>
++  )HTML");
++  UpdateAllLifecyclePhasesForTest();
++  Element* target = ChildDocument().getElementById(AtomicString("target"));
++  ASSERT_TRUE(target);
++  ASSERT_TRUE(Outlines().Set("selected", target, LineStyle()));
++
++  Vector<PaintedChunk> chunks = PaintOutlines();
++  ASSERT_EQ(1u, chunks.size());
++  const PropertyTreeStateOrAlias target_state =
++      target->GetLayoutObject()->FirstFragment().LocalBorderBoxProperties();
++  EXPECT_EQ(&target_state.Transform().Unalias(), chunks[0].transform);
++  EXPECT_EQ(&target_state.Clip().Unalias(), chunks[0].clip);
++  EXPECT_EQ(gfx::Rect(-2, 498, 104, 54), chunks[0].bounds);
++}
++
++}  // namespace blink
+diff --git a/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline-expected.txt b/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline-expected.txt
+new file mode 100644
+index 0000000..f5af4ef
+--- /dev/null
++++ b/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline-expected.txt
+@@ -0,0 +1,41 @@
++Verifies Overlay.setPersistentOutline: an outline painted with the node's own scroll and clip, which adds nothing to the page.
++
++Bad parameters
++empty id: outlineId must not be empty
++no node: Either nodeId, backendNodeId or objectId must be specified
++unknown node: No node found for given backend id
++none yet: []
++
++Two outlines
++selected: no error
++hover: no error
++both: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
++page unchanged: true
++{"html":492,"elements":10,"atTarget":"target","atOther":"other","scrollTop":300}
++
++Scrolling does not change what is painted
++after scroll: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
++
++hideHighlight leaves persistent outlines alone
++after hideHighlight: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":200,"width":60,"height":20}]}]
++
++Moving an outline by id
++hover to target: no error
++moved: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":100,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":100,"height":50}]}]
++
++Layout changes are followed
++wider: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
++
++Hidden and shown again
++hidden: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
++shown: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
++
++A node without a box, then a removed node
++display none: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
++box is back: [{"outlineId":"selected","rects":[{"x":0,"y":300,"width":150,"height":50}]},{"outlineId":"hover","rects":[{"x":0,"y":300,"width":150,"height":50}]}]
++removed: [{"outlineId":"selected","rects":[]},{"outlineId":"hover","rects":[]}]
++
++Clearing
++one left: [{"outlineId":"selected","rects":[]}]
++none left: []
++
+diff --git a/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline.js b/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline.js
+new file mode 100644
+index 0000000..265b723
+--- /dev/null
++++ b/third_party/blink/web_tests/inspector-protocol/overlay/overlay-persistent-outline.js
+@@ -0,0 +1,103 @@
++(async function(/** @type {import('test_runner').TestRunner} */ testRunner) {
++  const {session, dp} = await testRunner.startHTML(`
++    <style>
++      body { margin: 0; }
++      #scroller { width: 200px; height: 200px; overflow: scroll; }
++      #target { width: 100px; height: 50px; }
++      #other { width: 60px; height: 20px; }
++    </style>
++    <div id="scroller">
++      <div style="height: 300px"></div>
++      <div id="target"></div>
++      <div style="height: 1000px"></div>
++    </div>
++    <div id="other"></div>
++  `, 'Verifies Overlay.setPersistentOutline: an outline painted with the ' +
++     'node\'s own scroll and clip, which adds nothing to the page.');
++
++  // Overlay.enable is deliberately not called: the command must not need it.
++  await dp.DOM.enable();
++  const documentNodeId = (await dp.DOM.getDocument()).result.root.nodeId;
++  async function backendNodeIdOf(selector) {
++    const {result: {nodeId}} =
++        await dp.DOM.querySelector({nodeId: documentNodeId, selector});
++    return (await dp.DOM.describeNode({nodeId})).result.node.backendNodeId;
++  }
++  const target = await backendNodeIdOf('#target');
++  const other = await backendNodeIdOf('#other');
++
++  const line = {r: 118, g: 128, b: 255, a: 1};
++  const fill = {r: 160, g: 168, b: 255, a: 0.2};
++  const style = {color: line, width: 2, fillColor: fill};
++
++  async function logOutlines(title) {
++    const {result} = await dp.Overlay.getPersistentOutlinesForTest();
++    testRunner.log(`${title}: ${JSON.stringify(result.outlines)}`);
++  }
++  function logError(title, response) {
++    testRunner.log(`${title}: ${response.error ? response.error.message : 'no error'}`);
++  }
++  const pageState = () => session.evaluate(() => JSON.stringify({
++    html: document.documentElement.outerHTML.length,
++    elements: document.querySelectorAll('*').length,
++    atTarget: document.elementFromPoint(50, 25) && document.elementFromPoint(50, 25).id,
++    atOther: document.elementFromPoint(10, 210).id,
++    scrollTop: document.getElementById('scroller').scrollTop,
++  }));
++
++  testRunner.log('\nBad parameters');
++  logError('empty id', await dp.Overlay.setPersistentOutline({outlineId: '', backendNodeId: target, style}));
++  logError('no node', await dp.Overlay.setPersistentOutline({outlineId: 'selected', style}));
++  logError('unknown node', await dp.Overlay.setPersistentOutline({outlineId: 'selected', backendNodeId: 1000000, style}));
++  await logOutlines('none yet');
++
++  testRunner.log('\nTwo outlines');
++  await session.evaluate(() => document.getElementById('scroller').scrollTop = 300);
++  const before = await pageState();
++  logError('selected', await dp.Overlay.setPersistentOutline({
++    outlineId: 'selected', backendNodeId: target, style,
++    bubble: {offsetX: 102, offsetY: -22, dotColor: {r: 0, g: 0, b: 0, a: 1}},
++  }));
++  logError('hover', await dp.Overlay.setPersistentOutline({outlineId: 'hover', backendNodeId: other, style}));
++  await logOutlines('both');
++  testRunner.log(`page unchanged: ${before === await pageState()}`);
++  testRunner.log(before);
++
++  testRunner.log('\nScrolling does not change what is painted');
++  await session.evaluate(() => document.getElementById('scroller').scrollTop = 350);
++  await logOutlines('after scroll');
++
++  testRunner.log('\nhideHighlight leaves persistent outlines alone');
++  await dp.Overlay.hideHighlight();
++  await logOutlines('after hideHighlight');
++
++  testRunner.log('\nMoving an outline by id');
++  logError('hover to target', await dp.Overlay.setPersistentOutline({outlineId: 'hover', backendNodeId: target, style}));
++  await logOutlines('moved');
++
++  testRunner.log('\nLayout changes are followed');
++  await session.evaluate(() => document.getElementById('target').style.width = '150px');
++  await logOutlines('wider');
++
++  testRunner.log('\nHidden and shown again');
++  await dp.Overlay.setPersistentOutlinesHidden({hidden: true});
++  await logOutlines('hidden');
++  await dp.Overlay.setPersistentOutlinesHidden({hidden: false});
++  await logOutlines('shown');
++
++  testRunner.log('\nA node without a box, then a removed node');
++  await session.evaluate(() => document.getElementById('target').style.display = 'none');
++  await logOutlines('display none');
++  await session.evaluate(() => document.getElementById('target').style.display = '');
++  await logOutlines('box is back');
++  await session.evaluate(() => document.getElementById('target').remove());
++  await logOutlines('removed');
++
++  testRunner.log('\nClearing');
++  await dp.Overlay.clearPersistentOutlines({outlineId: 'hover'});
++  await logOutlines('one left');
++  await dp.Overlay.clearPersistentOutlines();
++  await logOutlines('none left');
++
++  testRunner.completeTest();
++});

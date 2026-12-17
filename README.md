@@ -1,10 +1,24 @@
 # erfana-electron – Erfana's custom Electron build
 
-**Private. Never make this repository public.** It backs up everything about the custom Electron build Erfana is evaluating for its browser tab: Electron draft PR [electron/electron#54314](https://github.com/electron/electron/pull/54314) ("refactor: host `<webview>` guests through Surface Embed", head `d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745`, Chromium 155.0.8046.0), the three fixes written for it, the build scripts and logs, the probe apps and their results, and the research reports.
+Erfana's own Electron build: the patch series, the scripts that build and release it, and the research behind it. It also backs up everything about the custom Electron build Erfana is evaluating for its browser tab: Electron draft PR [electron/electron#54314](https://github.com/electron/electron/pull/54314) ("refactor: host `<webview>` guests through Surface Embed", head `d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745`, Chromium 155.0.8046.0), the three fixes written for it, the build scripts and logs, the probe apps and their results, and the research reports.
 
 Backup taken on 2026-12-17. The originals stay where they were; this repository is a copy.
 
-## What is where
+## Building and updating (start here)
+
+| Path | What it is |
+|---|---|
+| [`build/BUILD.md`](build/BUILD.md) | Runbook: prerequisites per OS, build, test gates, signing, publishing a GitHub Release `v<electron-version>-erfana.<n>` |
+| [`build/UPDATE.md`](build/UPDATE.md) | Moving to a newer official Electron |
+| [`build/COORDINATOR.md`](build/COORDINATOR.md) | How the coordinating session hands out, verifies and promotes the three platform builds |
+| [`build/agent-prompts/`](build/agent-prompts) | Paste-ready prompts for the build agents on macOS arm64, Windows x64 and Linux x64 |
+| `build/build-macos.sh`, `build/build-linux.sh`, `build/build-windows.ps1`, `build/lib/common.sh` | The build scripts |
+| [`series/`](series) | The patch series applied onto an official `electron/electron` checkout: `chromium/` (our Chromium patches + `order.txt`), `electron/` (Erfana fix 3, and PR #54314's commits as `pr54314.bundle` and as patch files), `orig-155/` (first versions, reference), `PORT-REPORT.md` |
+| [`tools/`](tools) | `port.sh` (applies the series), `port-check.sh` (the "does it still fit" canary for any Electron ref) and helpers |
+
+The full Electron history is not stored here: the build clones `electron/electron` and applies `series/` on top.
+
+## What is where (backup of the evaluation material)
 
 Small text and code files are in git. Large binaries are GitHub Release assets on this repository.
 

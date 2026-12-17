@@ -1,0 +1,32 @@
+From d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745 Mon Sep 17 00:00:00 2001
+From: Sam Attard <sattard@anthropic.com>
+Date: Thu, 24 Sep 2026 20:55:46 +0000
+Subject: [PATCH 3/3] chore: gn format
+
+---
+ BUILD.gn | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 881104ae7..997a1800e 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -512,6 +512,7 @@ source_set("electron_lib") {
+     "//components/certificate_transparency",
+     "//components/compose:buildflags",
+     "//components/embedder_support:user_agent",
++    "//components/guest_contents/browser",
+     "//components/input",
+     "//components/language/core/browser",
+     "//components/memory_system",
+@@ -525,7 +526,6 @@ source_set("electron_lib") {
+     "//components/os_crypt/async/browser:key_provider_interface",
+     "//components/pref_registry",
+     "//components/prefs",
+-    "//components/guest_contents/browser",
+     "//components/security_state/content",
+     "//components/surface_embed/browser",
+     "//components/surface_embed/common",
+-- 
+2.54.0 (Apple Git-157)
+

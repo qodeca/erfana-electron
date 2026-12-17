@@ -1,0 +1,97 @@
+From 63a2ffc7564f44d027e82afcb58d1c3fdc1ae606 Mon Sep 17 00:00:00 2001
+From: Sam Attard <sattard@anthropic.com>
+Date: Thu, 24 Sep 2026 20:37:47 +0000
+Subject: [PATCH 2/3] docs: describe the Surface Embed based <webview> and its
+ breaking changes
+
+---
+ docs/api/webview-tag.md  | 32 +++++++++++++++++++++++++-------
+ docs/breaking-changes.md | 18 ++++++++++++++++++
+ 2 files changed, 43 insertions(+), 7 deletions(-)
+
+diff --git a/docs/api/webview-tag.md b/docs/api/webview-tag.md
+index 77b3f70f0..2317ce262 100644
+--- a/docs/api/webview-tag.md
++++ b/docs/api/webview-tag.md
+@@ -74,12 +74,18 @@ and displays a "loading..." message during the load time:
+ 
+ ## Internal implementation
+ 
+-Under the hood `webview` is implemented with [Out-of-Process iframes (OOPIFs)](https://www.chromium.org/developers/design-documents/oop-iframes).
+-The `webview` tag is essentially a custom element using shadow DOM to wrap an
+-`iframe` element inside it.
+-
+-So the behavior of `webview` is very similar to a cross-domain `iframe`, as
+-examples:
++Under the hood the guest is an independent `WebContents` that the browser
++process owns, and the `webview` tag is a custom element whose shadow DOM holds
++an internal plugin element that Chromium's
++[Surface Embed](https://source.chromium.org/chromium/chromium/src/+/main:components/surface_embed/README.md)
++uses to composite the guest's surface and route input and focus to it. There is
++no frame relationship between the embedder page and the guest: the guest has no
++`window.parent`, the embedder has no `contentWindow` for it, and the two cannot
++`postMessage` each other. Use [`<webview>.send()`](#webviewsendchannel-args)
++and [`ipcRenderer.sendToHost()`](ipc-renderer.md#ipcrenderersendtohostchannel-args)
++to communicate.
++
++In practice the behavior of `webview` is similar to a cross-domain `iframe`:
+ 
+ * When clicking into a `webview`, the page focus will move from the embedder
+   frame to `webview`.
+@@ -89,11 +95,23 @@ examples:
+ ## CSS Styling Notes
+ 
+ Please note that the `webview` tag's style uses `display:flex;` internally to
+-ensure the child `iframe` element fills the full height and width of its `webview`
++ensure the internal element fills the full height and width of its `webview`
+ container when used with traditional and flexbox layouts. Please do not
+ overwrite the default `display:flex;` CSS property, unless specifying
+ `display:inline-flex;` for inline layout.
+ 
++Setting `display: none;` on a `webview` (or an ancestor) detaches the guest
++from the page; it keeps running and is re-attached, without reloading, when the
++element is displayed again. Prefer `visibility: hidden;` to hide a `webview`
++temporarily.
++
++## Content Security Policy
++
++The internal element is a plugin element, so an embedder page whose
++Content Security Policy sets `object-src 'none'` (directly or through
++`default-src 'none'`) prevents the `webview` from displaying its guest. Allow
++`object-src 'self'` on pages that use the `webview` tag.
++
+ ## Tag Attributes
+ 
+ The `webview` tag has the following attributes:
+diff --git a/docs/breaking-changes.md b/docs/breaking-changes.md
+index ab2f9a7ef..bac969884 100644
+--- a/docs/breaking-changes.md
++++ b/docs/breaking-changes.md
+@@ -16,6 +16,24 @@ This document uses the following convention to categorize breaking changes:
+ 
+ ## Breaking API Changes (46.0)
+ 
++### Behavior Changed: `<webview>` is hosted through Surface Embed instead of an internal `<iframe>`
++
++The `webview` tag no longer wraps an `<iframe>` that is swapped for the guest's
++frame. The guest is an independent `WebContents` composited into the page by
++Chromium's Surface Embed plugin. The documented `<webview>` attributes, methods
++and events are unchanged. The observable differences are:
++
++* The undocumented `webview.contentWindow` property has been removed; there is
++  no window object for the guest in the embedder. Use `<webview>.send()` and
++  `ipcRenderer.sendToHost()` instead of `contentWindow.postMessage()`.
++* An embedder page whose Content Security Policy sets `object-src 'none'`
++  blocks the `webview` from displaying. Allow `object-src 'self'`.
++* `display: none;` on a `webview` now detaches the guest (it keeps running and
++  re-attaches without a reload when shown again). Use `visibility: hidden;` to
++  hide one temporarily.
++* Frames inside a `webview` are no longer reachable from the embedder's
++  `webContents.mainFrame.framesInSubtree`; use the guest's own `webContents`.
++
+ ### Behavior Changed: `utilityProcess` `child.kill()` no longer force-kills the child
+ 
+ `child.kill()` used to send `SIGTERM` and then `SIGKILL` two seconds later if the
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Qodeca <noreply@qodeca.com>
+Date: Thu, 17 Dec 2026 10:00:00 +0000
+Subject: Surface Embed: return focus to the parent when the embed element
+ blurs
+
+When the <embed> element lost focus to another element of the parent
+document without a click or Tab (script calling focus() on an <input>, or
+blur() on the element), nothing told the browser: the parent's main frame is
+already the focused frame of its frame tree, so Blink sends no FrameFocused,
+and SurfaceEmbedHost::OnEmbedElementFocused(false) was a TODO
+(crbug.com/508638062). The child stayed the focused WebContents and kept
+receiving key events while document.activeElement in the parent pointed at
+the newly focused element.
+
+Handle the blur: if the child (or a WebContents nested in it) holds focus,
+make the parent WebContents the focused one. Page-level blurs (window
+deactivation) and blurs that arrive while a RequestFocusOnEmbedElement() is
+pending are still ignored.
+
+This should be upstreamed to Chromium.
+
+diff --git a/components/surface_embed/browser/surface_embed_host.cc b/components/surface_embed/browser/surface_embed_host.cc
+index 271f176c38da4c84e509b1325f0fcb1f64fe2fc3..a316910b139e18f57fea69e534fbce8e5e6e3995 100644
+--- a/components/surface_embed/browser/surface_embed_host.cc
++++ b/components/surface_embed/browser/surface_embed_host.cc
+@@ -199,30 +199,42 @@ void SurfaceEmbedHost::OnEmbedElementFocused(
+     return;
+   }
+ 
+-  if (!focused) {
+-    // TODO(crbug.com/508638062): the <embed> element in the parent frame lost
+-    // focus. Should we remove the page focus from the embedded page?
+-    return;
+-  }
+-
+   // When a child embed requests focus via RequestFocusOnEmbedElement(),
+   // focusing the <embed> element in the parent renderer triggers
+   // OnEmbedElementFocused(). In a multi-level embedding setup
+   // (e.g., root -> parent embed -> child embed), clicking on the child embed
+   // focuses the parent <embed> element. If there is a pending
+   // RequestFocusOnEmbedElement(), do nothing so we don't call Focus() on the
+-  // parent <embed>'s WebContents.
++  // parent <embed>'s WebContents. A blur received while the request is pending
++  // is stale for the same reason: the renderer is about to focus the <embed>
++  // element again.
+   if (pending_request_focus_on_embed_element_) {
+     return;
+   }
+ 
+-  // A page-focus event is fired for the active element when the window receives
+-  // OS focus and the page becomes focused. It does not indicate that the
+-  // focused element changed.
++  // A page-focus event is fired for the active element when the window gains
++  // or loses OS focus and the page becomes focused or blurred. It does not
++  // indicate that the focused element changed.
+   if (focus_type == blink::mojom::FocusType::kPage) {
+     return;
+   }
+ 
++  if (!focused) {
++    // The <embed> element lost focus to another element of the parent
++    // document, e.g. script called focus() on an <input> next to it. The
++    // parent frame is already the focused frame of its frame tree, so the
++    // parent renderer has nothing else to tell the browser. Without this the
++    // child stays the focused WebContents and keeps receiving key events,
++    // while document.activeElement in the parent says otherwise. Give focus
++    // back to the parent WebContents, much like focus leaves the child when it
++    // is advanced out of it with the Tab key
++    // (WebContentsViewChildFrame::TakeFocus()).
++    if (content::SurfaceEmbedConnector* connector = GetConnector()) {
++      connector->OnEmbedElementBlurred();
++    }
++    return;
++  }
++
+   if (focus_type == blink::mojom::FocusType::kForward) {
+     child_contents_->FocusThroughTabTraversal(/*reverse=*/false);
+   } else if (focus_type == blink::mojom::FocusType::kBackward) {
+diff --git a/content/browser/surface_embed/surface_embed_connector_impl.cc b/content/browser/surface_embed/surface_embed_connector_impl.cc
+index ba8841aa8650a961efd2b29b4bfddcb5fad22cf8..7584062f2182ed678d6e697098a0f281996aef2b 100644
+--- a/content/browser/surface_embed/surface_embed_connector_impl.cc
++++ b/content/browser/surface_embed/surface_embed_connector_impl.cc
+@@ -362,6 +362,19 @@ void SurfaceEmbedConnectorImpl::ClearFocusOnInnerWebContents() {
+       ->SetAsFocusedWebContentsIfNecessary();
+ }
+ 
++void SurfaceEmbedConnectorImpl::OnEmbedElementBlurred() {
++  if (!parent_web_contents_ ||
++      !ContainsOrIsFocusedWebContents(child_web_contents())) {
++    return;
++  }
++
++  // Move focus one level up, to the WebContents whose document now holds the
++  // focused element. This sends a page blur to the frame tree that had focus
++  // and, when the parent is itself embedded, keeps the outer <embed> elements
++  // focused (see SetFocusedFrameTree() above).
++  parent_web_contents()->SetAsFocusedWebContentsIfNecessary();
++}
++
+ WebContentsImpl* SurfaceEmbedConnectorImpl::parent_web_contents() const {
+   return static_cast<WebContentsImpl*>(parent_web_contents_.get());
+ }
+diff --git a/content/browser/surface_embed/surface_embed_connector_impl.h b/content/browser/surface_embed/surface_embed_connector_impl.h
+index 3678dfc33ff54d112bc6498b3898e78fabc5aa82..960933f8e7e1e146414529c4b5bef4d248ce8f43 100644
+--- a/content/browser/surface_embed/surface_embed_connector_impl.h
++++ b/content/browser/surface_embed/surface_embed_connector_impl.h
+@@ -80,6 +80,7 @@ class CONTENT_EXPORT SurfaceEmbedConnectorImpl
+   void UpdateRenderThrottlingStatus(bool is_throttled,
+                                     bool subtree_throttled,
+                                     bool display_locked) override;
++  void OnEmbedElementBlurred() override;
+   const viz::FrameSinkId& GetFrameSinkId() const override;
+   double GetCssZoomFactorForTesting() override;
+   const gfx::Size& GetLocalFrameSizeInPixelsForTesting() override;
+diff --git a/content/public/browser/surface_embed_connector.h b/content/public/browser/surface_embed_connector.h
+index 45b087aefd1d0213b4f9a444923510e6a4ec029f..83fabbbb326bb9841eb27bad21fbda278b6fc4c6 100644
+--- a/content/public/browser/surface_embed_connector.h
++++ b/content/public/browser/surface_embed_connector.h
+@@ -100,6 +100,12 @@ class CONTENT_EXPORT SurfaceEmbedConnector {
+                                             bool subtree_throttled,
+                                             bool display_locked) = 0;
+ 
++  // Called by the SurfaceEmbedHost when the embedding element lost focus to
++  // another element of the parent document. If the child WebContents (or a
++  // WebContents nested in it) is the focused WebContents, the parent
++  // WebContents becomes the focused one; otherwise this does nothing.
++  virtual void OnEmbedElementBlurred() = 0;
++
+   // Gets the FrameSinkId of the child's view.
+   virtual const viz::FrameSinkId& GetFrameSinkId() const = 0;
+ 

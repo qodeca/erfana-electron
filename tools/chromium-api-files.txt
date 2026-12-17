@@ -1,0 +1,17 @@
+# Chromium files the Electron-side port compiles against (static API check only).
+components/guest_contents/browser/guest_contents_handle.h
+components/guest_contents/browser/BUILD.gn
+components/surface_embed/browser/surface_embed_host.h
+components/surface_embed/browser/BUILD.gn
+components/surface_embed/common/features.h
+components/surface_embed/common/features.cc
+components/surface_embed/common/surface_embed.mojom
+components/surface_embed/common/BUILD.gn
+components/surface_embed/common/constants.h
+components/surface_embed/renderer/create_plugin.h
+components/surface_embed/renderer/create_plugin.cc
+components/surface_embed/renderer/surface_embed_web_plugin.h
+components/surface_embed/renderer/BUILD.gn
+content/public/browser/web_contents_observer.h
+content/public/browser/web_contents.h
+?components/surface_embed/browser/surface_embed_handle.h

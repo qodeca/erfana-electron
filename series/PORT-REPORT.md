@@ -1,0 +1,172 @@
+# Port report – Erfana's own Electron on Electron 46 and Electron main
+
+**Date:** 2026-12-17 · **Status:** ported and trial-applied. **Nothing was compiled.** Nothing was pushed or posted.
+
+## 1. Summary in plain words
+
+**What this was.** Erfana wants its own build of Electron (the app shell) that hosts the built-in browser through "Surface Embed" (a newer Chromium way to show one page inside another). That needs one unmerged Electron change (pull request #54314) plus four fixes of our own. The owner's rule is that we must always be able to move to the newest Electron and Chromium. This work checks that rule on paper: can all of it be moved onto Electron 46 (the chosen base) and onto Electron's newest development line ("main")?
+
+**Result.** Yes, for both. Every piece lands on Electron 46 (Chromium 160) and on Electron main (Chromium 162). Two local branches hold the result, and a script repeats the whole check for any Electron version in about a minute.
+
+| Question | Answer |
+|---|---|
+| Does the series port to Electron 46? | Yes – branch `erfana/46-x-y`, 6 commits on `v46.0.0-beta.5` |
+| Does it port to Electron main? | Yes – branch `erfana/main`, 6 commits on main of 2026-12-17 |
+| Were there conflicts? | 2 real ones in one file, plus 1 silent wrong merge that git did not report (§ 4). All resolved the same way on both targets, by script |
+| Do our Chromium patches still apply? | Yes, all three, on Chromium 160 and 162. One hunk had to be rewritten (§ 3) |
+| Is it proven to work? | **No.** It is proven to *apply*. Only a build and a test run prove it works (§ 5) |
+| Can we repeat the check for the next Electron? | Yes – `./port-check.sh <ref>` (§ 6) |
+
+**Three things worth knowing.**
+
+- One of the PR's own Chromium patches is no longer needed: Chromium fixed the same thing itself, so the patch is dropped on both targets. Our carried Chromium patches go from 4 to 3.
+- Git merged the list of Chromium patches wrongly without saying so – it re-added five entries whose files Electron 46 had already deleted. A build would have stopped at the first step. The port script now never trusts that merge (§ 4).
+- The PR leaves two Electron test files calling a function it removed. This does not stop a build, but those tests would fail. Not fixed here – it is the PR's gap, listed in § 5.
+
+**Decisions applied from the coordinator.** The PR's documentation commit is left out (docs change too often to carry). Electron's version text is untouched – no version file is changed; our revision lives in a tag (`v46.0.0-beta.5-erfana.1`, local only). See the note on the tag in § 5.
+
+## 2. What is where
+
+Everything is under `/Users/marcinobel/Projects/erfana/.local/electron-port/`.
+
+| Path | What it is |
+|---|---|
+| `electron/` | Partial clone of `electron/electron` (file contents download on demand). Push is disabled (`DISABLED_no_push`) |
+| `electron` branch `erfana/46-x-y` | The series on `v46.0.0-beta.5` (= tip of `46-x-y`, `bab941f47`). Tag `v46.0.0-beta.5-erfana.1` |
+| `electron` branch `erfana/main` | The series on `origin/main` `680d2661d` (2026-12-17) |
+| `electron` tag `erfana-port/pr54314-head` | The PR head `d2ebbd30a`, pinned locally so the port does not depend on the PR staying open |
+| `series/chromium/` | The 3 Chromium patches we carry, one copy for both targets, and `order.txt` |
+| `series/orig-155/` | The patches as first written (against Chromium 155), for reference, incl. the dropped one |
+| `series/electron/` | Our Electron-side fix 3 as a diff; `pr54314-backup/` = the PR commits as patch files |
+| `tools/port.sh` | Replays the Electron-side series on a work tree (built both branches) |
+| `tools/chromium-check.sh` | Trial-applies the Chromium patches against the pinned Chromium version |
+| `tools/fetch-chromium.sh` | Downloads single Chromium files at an exact version (Gitiles), cached in `chromium-files/<version>/` |
+| `tools/resolve_wc.py` | The scripted resolution of the two known conflicts |
+| `port-check.sh` | The canary: all of the above for any Electron ref |
+
+Commits (same six on both branches; ids are `46` / `main`):
+
+| # | Commit | Author | 46 | main |
+|---|---|---|---|---|
+| 1 | refactor: host `<webview>` guests through Surface Embed (PR commit 1) | PR author kept | `cdae561e7` | `09c8ac8f6` |
+| 2 | chore: gn format (PR commit 3) | PR author kept | `d9ddbd534` | `edf37f632` |
+| 3 | fix: destroy `<webview>` guests when their embedder document is replaced (our fix 3) | Qodeca | `46c5605ab` | `c36593b47` |
+| 4 | fix: size a Surface Embed child to the untransformed embed box (our fix 1) | Qodeca | `6c14a28a5` | `6108a8e38` |
+| 5 | fix: return focus to the parent when the Surface Embed element blurs (our fix 2) | Qodeca | `77cc4b308` | `d0258f3ea` |
+| 6 | feat: add Overlay.setPersistentOutline for the Select outline (our fix 4) | Qodeca | `a88bc456d` | `cb34f63c9` |
+
+Our commits and the `From:` line of our three Chromium patch files use `Qodeca <noreply@qodeca.com>`; the personal address in the source patches was replaced. PR commit 2 (docs) is skipped by decision.
+
+## 3. Result per patch, per target
+
+"Chromium side" was checked with `git am --3way` (the tool a real Electron build uses) in a scratch tree holding the exact files from the Chromium version each target pins in `DEPS`: **160.0.8195.20** for Electron 46 and **162.0.8220.0** for main. No existing Electron patch touches the same Chromium files on either target, so nothing applies "underneath" ours.
+
+| Piece | Electron 46 (Chromium 160) | Electron main (Chromium 162) |
+|---|---|---|
+| PR commit 1 – Electron code (18 files) | Ported, 2 conflicts + 1 silent bad merge resolved (§ 4) | Same, identical resolution |
+| PR commit 2 – docs | Skipped by decision | Skipped by decision |
+| PR commit 3 – gn format | Applies clean | Applies clean |
+| PR's Chromium patch `tolerate_a_stale_content_id_…` | **Dropped** – already in Chromium (see below) | **Dropped** – already in Chromium |
+| Fix 3 – guest lifetime (Electron code + test) | Applies clean | Applies clean |
+| Fix 1 – `surface_embed_size_the_child_to_the_untransformed_embed_box.patch` (4 files) | Applies clean – every hunk matches, 1 at shifted line numbers | Applies clean – same |
+| Fix 2 – `surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch` (4 files) | Applies clean – 4 hunks at shifted line numbers | Applies clean – same; lands in the right function, checked by eye |
+| Fix 4 – `feat_overlay_persistent_outline.patch` (4 changed + 5 new files) | **Refreshed** – failed in 1 of 9 files, hunk rewritten, now applies | **Refreshed** – same rewritten patch applies |
+
+"Shifted line numbers" means the surrounding lines are exactly as the patch expects, only further up or down the file. That is normal and safe.
+
+**Dropped patch – why.** The PR carried a small Chromium patch so that attaching a guest that was just destroyed does not crash. Its own text says "until the next Chromium roll picks it up". Chromium 160 and 162 both already return early in `SurfaceEmbedHost::AttachConnector` (`if (!handle) return;`), and the old patch no longer applies because the lines it changed are gone. `tools/chromium-check.sh` verifies the early return is present and fails if it ever disappears.
+
+**Fix 2 is still needed.** The `TODO(crbug.com/508638062)` it replaces is still in Chromium 162 – upstream has not fixed the focus problem.
+
+**Fix 4 – the rewritten hunk (coordinator's request).** The patch adds one test file name into a sorted list in `third_party/blink/renderer/core/inspector/build.gni`. Chromium added a neighbouring entry (`inspector_page_agent_test.cc`) after our patch was written, so the three lines of context the patch expected were no longer adjacent, and the patch failed on both 160 and 162. Following Electron's "minimizing patch shear" guidance, both hunks in that file now carry one line of context on each side, and the test entry moved one slot down so both its neighbours are the same on 160 and 162 (the list stays alphabetical):
+
+```
+@@ -102,2 +102,4 @@ blink_core_sources_inspector = [
+   "inspector_page_agent.h",
++  "inspector_persistent_outline.cc",
++  "inspector_persistent_outline.h",
+   "inspector_performance_agent.cc",
+@@ -168,2 +170,3 @@ blink_core_tests_inspector = [
+   "inspector_page_agent_test.cc",
++  "inspector_persistent_outline_test.cc",
+   "inspector_preload_agent_unittest.cc",
+```
+
+One patch file serves both targets. Two cautions: (a) the refreshed patch no longer applies to Chromium 155/156 – expected, we do not target them; (b) Electron's own patch-export command writes three lines of context again, so if someone re-exports this patch from a Chromium checkout, re-shrink these two hunks (or accept more frequent refreshes).
+
+## 4. Conflict resolutions
+
+All in PR commit 1; the same on both targets; scripted in `tools/port.sh` and `tools/resolve_wc.py`.
+
+| Where | What happened | Resolution and why |
+|---|---|---|
+| `shell/browser/api/electron_api_web_contents.cc`, observer block | Electron added a new method (`DidReceiveFindReply`) at the exact spot where the PR adds `SurfaceEmbedChildWebContentsAttached` | **Keep both.** They are unrelated methods; each side had dropped the closing brace of the other, so one brace is re-added between them |
+| Same file, `FillObjectTemplate` (the list that exposes methods to JavaScript, ~170 lines) | Electron rewrote every line of the list to a new style (`SetMethod<&X>("name")`); the PR changed two lines in the old style | **Keep Electron's new list**, then apply the PR's intent by hand: remove `attachToIframe` and `detachFromOuterFrame`, add `_getSurfaceEmbedToken` in the new style. Taking the PR's side would have thrown away every method added since September |
+| `patches/chromium/.patches` (the list of Chromium patches) | **No conflict reported – git merged it wrongly.** It re-added five entries (`gin_*`, `cherry-pick-0728ae248ac5`) that existed when the PR was written but whose patch files Electron 46 has since deleted | **Always keep the target's list** and append only our own entries in later commits. Found by comparing the ported commit with the original; `port.sh` now also checks that every listed patch file exists |
+| `patches/chromium/tolerate_…patch` | Added by the PR, obsolete (§ 3) | Removed inside the same commit, noted in the commit message |
+| `docs/breaking-changes.md` | Conflicted on the first attempt | No longer relevant – docs commit skipped by decision |
+
+After the picks `port.sh` also checks: no conflict markers left; no code in `lib/`, `shell/`, `typings/`, `BUILD.gn`, `filenames.gni` still refers to anything the PR removed; the PR's key additions are present.
+
+## 5. What only a build (and a test run) can prove
+
+Checked statically, so **likely fine but unproven**:
+
+- **Chromium API names** the Electron-side code uses exist in both versions with the same shape: `GuestContentsHandle::CreateForWebContents` / `FromWebContents` / `id()`, `SurfaceEmbedHost::Create`, `surface_embed::MaybeCreatePlugin`, `features::kSurfaceEmbed`, `WebContentsObserver::SurfaceEmbedChildWebContentsAttached`, `WebContents::GetSurfaceEmbedConnector`, the four gn targets, the plugin MIME type and the `data-content-id` attribute the `<webview>` script sets. Chromium renamed the handle to `SurfaceEmbedHandle` in 160, but it is an alias of the old type, so the PR's code still fits.
+
+Not checkable without a build:
+
+1. **That it compiles and links** on each platform – C++ (including our 775-line outline patch, which has never been compiled on any version), the TypeScript in `lib/`, and the gn dependency rules.
+2. **That it behaves** – the `<webview>` test suite, our new "guest lifetime" tests, the outline unit and protocol tests, and the measurements behind fixes 1, 2 and 4, on Chromium 160/162 rather than 155 where they were written.
+3. **Behaviour changes in Chromium between 155 and 162 that no patch shows.** Known ones to watch: the embed interface gained pinch-zoom and detach calls (`allow_pinch_zoom`, `DetachConnector`); Surface Embed is now on by default (the PR's line that switches it on is harmless but redundant); on 162 `SurfaceEmbedHost::Create` gained two optional arguments – a filter for which guests a page may attach, and `validate_renderer_messages`, which rejects bad messages from a page instead of crashing the app. The port does not use them. Whether Erfana should turn them on is a security question for a later step, not part of this port.
+4. **Whether other existing Electron patches for the old `<webview>` are now dead weight** (the PR does not remove any).
+
+Known gaps, not fixed here:
+
+- **Two test files still call the removed `attachToIframe`**: `spec/api-web-contents-view.spec.ts` and `spec/cpp-heap.spec.ts`. The PR itself leaves them that way. The app builds; those tests (and the test type-check) will fail until they are rewritten or removed.
+- **Version text and the tag.** Electron takes its version from the nearest git tag unless told otherwise. With the tag `v46.0.0-beta.5-erfana.1` on the branch, a build would call itself `46.0.0-beta.5-erfana.1`. To keep upstream's exact text, set `override_electron_version = "46.0.0-beta.5"` in the build's `args.gn` (Electron's own switch for this). No file in the repo was changed for versioning.
+- **Electron 46 is still in beta** (`v46.0.0-beta.5`, 2026-12-16; no stable tag yet). When `v46.0.0` ships, run `./port-check.sh v46.0.0` and rebuild the branch from that tag; the tag pattern then becomes `v46.0.x-erfana.N`.
+
+## 6. The canary – `port-check.sh`
+
+```
+cd /Users/marcinobel/Projects/erfana/.local/electron-port
+./port-check.sh                     # newest Electron main (fetches first)
+./port-check.sh origin/46-x-y       # the release line we ship from
+./port-check.sh v46.0.0             # any tag, branch or commit
+NO_FETCH=1 ./port-check.sh <ref>    # offline re-run
+```
+
+It checks the ref out in a throw-away work tree, replays the series, reads the Chromium version from `DEPS`, downloads only the ~27 Chromium files involved, trial-applies each Chromium patch, checks the API names, and exits 0 (ports) or 1 (needs a person). It builds nothing, pushes nothing and does not touch the `erfana/*` branches. Log: `scratch/port-check-<commit>.log`.
+
+Runs on 2026-12-17:
+
+| Ref | Chromium | Result |
+|---|---|---|
+| `origin/46-x-y` (`bab941f47`) | 160.0.8195.20 | PASS |
+| `origin/main` (`680d2661d`) | 162.0.8220.0 | PASS |
+| `origin/45-x-y` (`392fb8948`) – negative test | 156.0.8078.157 | FAIL as expected: an unknown conflict in `lib/renderer/web-view/web-view-impl.ts`, and the outline patch's new hunk does not fit 156. Shows the script reports failures instead of hiding them |
+
+To make it the weekly canary: run it for `origin/main` and the shipping release branch on a schedule and alert on a non-zero exit. When it fails, a person resolves the new conflict or refreshes the hunk, and teaches `tools/port.sh` / `series/chromium/` the fix so the next run is automatic again.
+
+**To rebuild a branch** (for example on a newer tag): `git -C electron checkout -B erfana/46-x-y <tag>` then `tools/port.sh "$PWD/electron"`.
+
+## 7. Limits of this work
+
+- No Chromium checkout and no build were used; `/Users/marcinobel/Projects/erfana-electron-build` was not touched.
+- Chromium files were fetched read-only from `chromium.googlesource.com` at the exact version tags; the PR was read from the local clone (`refs/pull/54314/head`). Fetched text was treated as data only.
+- The PR is still open and marked "conflicting" upstream (last updated 2026-09-24). If its author rebases it, our pinned copy stays valid, but the newer version may already contain some of what § 4 resolves – worth a look before the first real build.
+
+## 8. Addendum, 2026-12-17 – fix 5 added (touch emulation scope)
+
+A fourth carried Chromium patch joined the series after this report was written: `surface_embed_keep_touch_emulation_inside_the_embedded_webcontents.patch` (phone / tablet mode no longer turns the embedder's own mouse clicks into touches). Details, root cause and test: `/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/5-touch-emulation-scope/README.md`.
+
+| Item | Value |
+|---|---|
+| Series | `series/chromium/order.txt` now lists 4 patches; 4 more files in `tools/chromium-patch-files.txt` |
+| Commit 7 on `erfana/46-x-y` | `e246409df9` – fix: keep touch emulation inside the embedded Surface Embed WebContents (Qodeca) |
+| Commit 7 on `erfana/main` | `b173d66347` – same |
+| `./port-check.sh origin/46-x-y` | PASS – Chromium 160.0.8195.20, applies exact |
+| `./port-check.sh origin/main` (now `4423431f3b`) | PASS – Chromium 162.0.8220.0, all hunks match, 5 at shifted line numbers |
+
+The numbers in §§ 1–3 above ("6 commits", "3 Chromium patches") describe the state before this addendum. The tag `v46.0.0-beta.5-erfana.1` was not moved. As with the rest: applied on paper, **not compiled**.

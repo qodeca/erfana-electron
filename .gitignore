@@ -1,0 +1,9 @@
+# Working folders made by tools/port-check.sh
+/electron/
+/scratch/
+/chromium-files/
+/electron-patches/
+# Never commit a minisign secret key or its password
+*.key
+minisign*.sec
+*.password

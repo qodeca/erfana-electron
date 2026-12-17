@@ -1,0 +1,322 @@
+# Build Erfana's Electron for Windows x64, test it, sign SHASUMS256.txt and upload.
+#   pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1        (see BUILD.md)
+# Same steps as build/lib/common.sh (macOS/Linux); keep the two in step.
+# Needs PowerShell 7 (pwsh): Windows PowerShell 5.1 turns native stderr into errors.
+#Requires -Version 7.2
+param(
+  [Parameter(Mandatory = $true)][string]$Ref,
+  [Parameter(Mandatory = $true)][ValidatePattern('^\d+$')][string]$Rev,
+  # A short folder, not the drive root, with no node_modules in it or any parent.
+  [string]$Root = $(if ($env:ERFANA_BUILD_ROOT) { $env:ERFANA_BUILD_ROOT } else { Join-Path $env:USERPROFILE 'erfana-electron-build' }),
+  [string]$Version = '',
+  [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$From = '',
+  [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$Only = '',
+  [switch]$SkipTests,
+  [switch]$NoUpload
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 3
+
+$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$BuildToolsRepo = 'https://github.com/electron/build-tools.git'
+$BuildToolsCommit = 'ed66b88160bda3f2297af1fbb610e505ee144e76'
+$ElectronGit = 'https://github.com/electron/electron.git'
+$GhRepo = 'qodeca/erfana-electron'
+$Steps = 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish'
+$MinFreeGB = 200
+$Plat = 'win32'; $Arch = 'x64'; $ZipOs = 'win'
+
+New-Item -ItemType Directory -Force -Path $Root | Out-Null
+$Root = (Resolve-Path $Root).Path
+$GclientRoot = Join-Path $Root 'electron'
+$Src = Join-Path $GclientRoot 'src'
+$EDir = Join-Path $Src 'electron'
+$BT = Join-Path $Root 'build-tools'
+$OutName = 'Release'
+$Out = Join-Path $Src "out\$OutName"
+$State = Join-Path $Root 'state'; New-Item -ItemType Directory -Force -Path $State | Out-Null
+$LogDir = Join-Path $Root ("logs\{0}-{1}-erfana.{2}" -f (Get-Date -Format 'yyyyMMdd-HHmmss'), ($Ref -replace '[\\/]', '_'), $Rev)
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
+$env:GIT_CACHE_PATH = Join-Path $Root 'git-cache'
+# depot_tools finds the installed Visual Studio / Build Tools 2026 through vs2026_install (every step needs it).
+$VsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$VsInfo = $null
+if (Test-Path $VsWhere) {
+  $VsInfo = & $VsWhere -products * -version '[18.0,19.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.ATLMFC -format json | ConvertFrom-Json | Select-Object -First 1
+  if ($VsInfo) { $env:vs2026_install = $VsInfo.installationPath }
+}
+
+function Log([string]$m) { $l = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Write-Host $l; Add-Content -Path "$LogDir\main.log" -Value $l }
+function Die([string]$m) { Log "FAILED: $m"; Log "Logs: $LogDir"; Write-Report; exit 1 }
+# Run a native command, full output to <name>.log; on failure show the tail. Returns $true/$false.
+function Run([string]$name, [string]$exe, [string[]]$argv, [string]$cwd = $Root) {
+  Log "RUN ($name): $exe $($argv -join ' ')"
+  Push-Location $cwd
+  try { & $exe @argv *>> "$LogDir\$name.log"; $rc = $LASTEXITCODE } finally { Pop-Location }
+  if ($rc -ne 0) { Get-Content "$LogDir\$name.log" -Tail 40 | Tee-Object -FilePath "$LogDir\main.log" -Append | Out-Host }
+  return ($rc -eq 0)
+}
+# build-tools does not work well in PowerShell (its README); run `e` through cmd.
+function E([string]$name, [string[]]$argv) { return (Run $name 'cmd.exe' (@('/d', '/c', 'node', "$BT\src\e") + $argv)) }
+
+function Find-NodeModulesAncestor([string]$dir) {
+  $d = (Resolve-Path $dir).Path
+  while ($d) { if (Test-Path (Join-Path $d 'node_modules')) { return (Join-Path $d 'node_modules') }; $p = Split-Path $d -Parent; if ($p -eq $d) { break }; $d = $p }
+  return $null
+}
+function Electron-Version { if ($script:Version) { return $script:Version }; $f = "$State\version"; if (Test-Path $f) { return (Get-Content $f -Raw).Trim() }; return $null }
+function Tag-Name { "v$(Electron-Version)-erfana.$Rev" }
+function Stage-Dir { Join-Path $Root "release\$(Tag-Name)" }
+function Sha256([string]$f) { (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLower() }
+
+function Step-Preflight {
+  foreach ($d in @($Root, (Get-Location).Path)) {
+    $hit = Find-NodeModulesAncestor $d
+    if ($hit) { Die "$d sits under a folder with $hit – Chromium's TypeScript steps would pick it up. Use a root outside any JavaScript project." }
+  }
+  foreach ($t in 'git', 'node', 'python', 'curl.exe') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Die "missing tool: $t" } }
+  & node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)'
+  if ($LASTEXITCODE -ne 0) { Die "Node $(node -v) is too old; need 22.18 or newer" }
+  $drive = (Get-Item $Root).PSDrive
+  $free = [int]($drive.Free / 1GB)
+  if ($free -lt $MinFreeGB -and -not (Test-Path "$Src\out")) { Die "only $free GB free on $($drive.Name):; need $MinFreeGB GB for a first build" }
+  if ((Get-Volume -DriveLetter $drive.Name).FileSystem -ne 'NTFS') { Die "the build drive must be NTFS" }
+  $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+  if (-not (Test-Path $vswhere)) { Die 'Visual Studio is not installed (BUILD.md § Windows)' }
+  if ((Split-Path $Root -Parent) -eq $null -or $Root -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use a short folder such as <home>\erfana-electron-build' }
+  # Visual Studio 2026 (18.x) or Build Tools 2026, toolset v145 (Chromium 160 build/vs_toolchain.py)
+  $vsInfo = $VsInfo
+  if (-not $vsInfo) { Die 'Visual Studio 2026 / Build Tools 2026 (18.x) with the C++ x64 build tools and "C++ ATL/MFC" is required (BUILD.md § Windows)' }
+  $vs = $vsInfo.installationVersion
+  $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\Include\10.0.28000.0"
+  if (-not (Test-Path $sdk)) { Die 'Windows 11 SDK 10.0.28000 (10.0.28000.2270) is missing (Visual Studio Installer > Individual components)' }
+  $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+  if (-not (Test-Path $cdb)) { Die 'SDK "Debugging Tools for Windows" missing (Apps > Windows Software Development Kit > Modify)' }
+  $dbgVer = [version](Get-Item $cdb).VersionInfo.ProductVersion
+  if ($dbgVer -lt [version]'10.0.26100.3323') { Die "Debugging Tools $dbgVer is too old; need 10.0.26100.3323 or newer" }
+  # build-tools requires these globally; also set per repo below (Git for Windows defaults to autocrlf=true).
+  foreach ($kv in @(@('core.autocrlf', 'false'), @('core.filemode', 'false'), @('core.longpaths', 'true'))) {
+    $cur = (& git config --global $kv[0]); if ($cur -ne $kv[1]) { & git config --global $kv[0] $kv[1]; Log "set git config --global $($kv[0]) $($kv[1])" }
+  }
+  & git -C $Repo config core.autocrlf false; & git -C $Repo config core.longpaths true
+  if (-not $NoUpload) {
+    foreach ($t in 'gh', 'minisign') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Die "missing tool: $t" } }
+    & gh auth status *> $null; if ($LASTEXITCODE -ne 0) { Die 'gh is not logged in (run: gh auth login)' }
+    if (-not $env:ERFANA_MINISIGN_KEY -or -not (Test-Path $env:ERFANA_MINISIGN_KEY)) { Die 'ERFANA_MINISIGN_KEY is not set or not a file (see BUILD.md § Signing key)' }
+  }
+  $dirty = & git -C $Repo status --porcelain -- series tools build/lib
+  if ($dirty) { Die 'this repository has local changes under series/, tools/ or build/lib – commit or discard them first' }
+  Log "preflight OK: node $(node -v), VS $vs, $free GB free, root $Root"
+}
+
+function Step-Tools {
+  if (-not (Test-Path "$BT\.git")) { if (-not (Run 'tools' 'git' @('clone', '-q', $BuildToolsRepo, $BT))) { Die 'clone build-tools' } }
+  Run 'tools' 'git' @('-C', $BT, 'fetch', '-q', 'origin') | Out-Null
+  if (-not (Run 'tools' 'git' @('-C', $BT, 'checkout', '-q', '-f', $BuildToolsCommit))) { Die "checkout build-tools $BuildToolsCommit" }
+  if (-not (Run 'tools' 'cmd.exe' @('/d', '/c', 'npx', '--yes', 'yarn@1.22.22', 'install', '--frozen-lockfile') $BT)) { Die 'build-tools install' }
+  E 'tools' @('auto-update', 'disable') | Out-Null
+  Log "build-tools at $BuildToolsCommit"
+}
+
+function Step-Checkout {
+  if (-not (Test-Path "$EDir\.git")) { New-Item -ItemType Directory -Force -Path $Src | Out-Null; if (-not (Run 'checkout' 'git' @('clone', '-c', 'core.autocrlf=false', '-c', 'core.longpaths=true', $ElectronGit, $EDir))) { Die 'clone electron' } }
+  & git -C $EDir config core.autocrlf false; & git -C $EDir config core.longpaths true
+  if (-not (Run 'checkout' 'git' @('-C', $EDir, 'fetch', '--tags', 'origin'))) { Die 'fetch electron' }
+  $base = (& git -C $EDir rev-parse --verify -q "$Ref^{commit}"); if (-not $base) { $base = (& git -C $EDir rev-parse --verify -q "origin/$Ref^{commit}") }
+  if (-not $base) { Die "unknown Electron ref $Ref" }
+  & git -C $EDir cherry-pick --abort *> $null
+  if (-not (Run 'checkout' 'git' @('-C', $EDir, 'checkout', '-q', '-f', '-B', 'erfana-build', $base))) { Die "checkout $base" }
+  & git -C $EDir clean -q -fd -e node_modules
+  if (-not $script:Version) { $script:Version = ((& git -C $EDir describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-erfana.*' $base) -replace '^v', '') }
+  Set-Content -Path "$State\version" -Value $script:Version -NoNewline
+  # tools/port.sh is bash: run it with Git for Windows' bash, with a python3 shim.
+  $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source -Parent) -Parent) 'bin\bash.exe'
+  if (-not (Test-Path $bash)) { Die "Git Bash not found at $bash" }
+  $shim = Join-Path $Root 'shim'; New-Item -ItemType Directory -Force -Path $shim | Out-Null
+  [IO.File]::WriteAllText("$shim\python3", "#!/bin/sh`nexec python `"`$@`"`n")
+  $env:PATH = "$shim;$env:PATH"
+  $wt = ($EDir -replace '\\', '/')
+  if (-not (Run 'port' $bash @("$Repo/tools/port.sh", $wt))) { Die "the patch series does not apply to $Ref – see $LogDir\port.log and UPDATE.md" }
+  Set-Content -Path "$State\electron-head" -Value (& git -C $EDir rev-parse HEAD) -NoNewline
+  Set-Content -Path "$State\electron-base" -Value $base -NoNewline
+  Log "checkout OK: $Ref ($base) + series -> $(Get-Content "$State\electron-head"), version $script:Version"
+}
+
+function Write-GnArgs {
+  $ver = Electron-Version; if (-not $ver) { Die 'cannot work out the Electron version (pass -Version)' }
+  $cfg = "$BT\configs\evm.erfana-release.json"
+  if (-not (Test-Path $cfg)) { Die "missing $cfg" }
+  $c = Get-Content $cfg -Raw | ConvertFrom-Json
+  $c.gen.args = @('import("//electron/build/args/release.gn")', "override_electron_version = `"$ver`"")
+  $c.env | Add-Member -Force -NotePropertyName GIT_CACHE_PATH -NotePropertyValue $env:GIT_CACHE_PATH
+  [IO.File]::WriteAllText($cfg, ($c | ConvertTo-Json -Depth 10))
+  Log "gn args: release.gn + override_electron_version=$ver"
+}
+
+function Step-Init {
+  New-Item -ItemType Directory -Force -Path $GclientRoot, $env:GIT_CACHE_PATH | Out-Null
+  if (-not (E 'init' @('init', 'erfana-release', "--root=$GclientRoot", '-i', 'release', '-o', $OutName, '--remote-build', 'none', '--use-https', '--force'))) { Die 'e init' }
+  Write-GnArgs
+}
+
+function Step-Sync {
+  if (-not (E 'sync' @('sync', '--', '--no-history', '-D', '--reset'))) { Die 'e sync (gclient sync / patch apply)' }
+  Log 'sync OK'
+}
+
+function Step-Build {
+  $t0 = Get-Date
+  $env:NINJA_SUMMARIZE_BUILD = '1'
+  if (-not (E 'build' @('build', '--target', 'electron:release_build'))) { Die 'e build' }
+  if (-not (E 'build' @('build', '--target', 'electron:electron_chromedriver_zip'))) { Die 'e build chromedriver' }
+  Log ("build OK in {0:N0} min" -f ((Get-Date) - $t0).TotalMinutes)
+  # mksnapshot_args, as Electron's CI adds them to mksnapshot.zip
+  $env:ELECTRON_DEPOT_TOOLS_DISABLE_LOG = '1'
+  Push-Location $Src
+  try { $raw = & cmd.exe /d /c node "$BT\src\e" d gn desc "out/$OutName" v8:run_mksnapshot_default args 2>> "$LogDir\build.log" } finally { Pop-Location }
+  $lines = @($raw); $i = 0; while ($i -lt $lines.Count -and -not $lines[$i].StartsWith('./')) { $i++ }
+  $drop = 'builtins-pgo', 'pgo_profiles', '--turbo-profiling-input', '--reorder-builtins', '--warn-about-builtin-profile-data', '--abort-on-bad-builtin-profile-data'
+  $keep = $lines[$i..($lines.Count - 1)] | Where-Object { $l = $_; -not ($drop | Where-Object { $l.Contains($_) }) } | ForEach-Object { $_ -replace '^\./clang_[a-z0-9_]*_snapshot/mksnapshot', './mksnapshot' }
+  [IO.File]::WriteAllText("$Out\mksnapshot_args", (($keep -join "`n") + "`n"))
+  Push-Location $Out
+  try {
+    Compress-Archive -Update -Path mksnapshot_args -DestinationPath mksnapshot.zip
+    New-Item -ItemType Directory -Force -Path 'mktmp\gen\v8' | Out-Null
+    Copy-Item 'gen\v8\embedded.S' 'mktmp\gen\v8' -Force
+    Compress-Archive -Update -Path 'mktmp\gen' -DestinationPath mksnapshot.zip
+  } finally { Pop-Location }
+  foreach ($z in 'dist', 'chromedriver') {
+    if (-not (Run 'build' 'python' @('electron/script/zip_manifests/check-zip-manifest.py', "out/$OutName/$z.zip", "electron/script/zip_manifests/${z}_zip.$ZipOs.$Arch.manifest") $Src)) { Die "$z.zip does not match Electron's manifest" }
+  }
+  Log 'zip manifests OK'
+}
+
+function Step-Package {
+  $ver = Electron-Version; $st = Stage-Dir
+  if (Test-Path $st) { Remove-Item -Recurse -Force $st }; New-Item -ItemType Directory -Force -Path $st | Out-Null
+  Copy-Item "$Out\dist.zip" "$st\electron-v$ver-$Plat-$Arch.zip"
+  Copy-Item "$Out\chromedriver.zip" "$st\chromedriver-v$ver-$Plat-$Arch.zip"
+  Copy-Item "$Out\mksnapshot.zip" "$st\mksnapshot-v$ver-$Plat-$Arch.zip"
+  Copy-Item "$Out\gen\node_headers.tar.gz" "$st\node-v$ver-headers.tar.gz"
+  $m = Select-String -Path "$EDir\DEPS" -Pattern "'chromium_version':" -Context 0, 1 | Select-Object -First 1
+  $chromium = ($m.Context.PostContext[0] -replace "[ ',]", '')
+  Set-Content -Path "$State\chromium-version" -Value $chromium -NoNewline
+  $info = [ordered]@{
+    tag = (Tag-Name); electron_version = $ver; electron_ref = $Ref
+    electron_base_commit = (Get-Content "$State\electron-base"); electron_patched_commit = (Get-Content "$State\electron-head")
+    chromium_version = $chromium; series_repo_commit = (& git -C $Repo rev-parse HEAD); build_tools_commit = $BuildToolsCommit
+    platform = "$Plat-$Arch"; gn_args = (Get-Content "$BT\configs\evm.erfana-release.json" -Raw | ConvertFrom-Json).gen.args
+    toolchain = [ordered]@{ windows = [Environment]::OSVersion.VersionString; visual_studio = (& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -latest -property installationVersion); node = (node -v) }
+    built_at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+  }
+  [IO.File]::WriteAllText("$st\BUILD-INFO-$Plat-$Arch.json", ($info | ConvertTo-Json -Depth 5))
+  Log "package OK: $st"
+}
+
+function Step-Test {
+  $res = "$State\tests.txt"; Set-Content $res ''
+  $env:ELECTRON_RUN_AS_NODE = '1'
+  $got = & "$Out\electron.exe" -p 'process.versions.electron+" "+process.versions.chrome+" "+process.versions.node'
+  Remove-Item Env:ELECTRON_RUN_AS_NODE
+  $want = "$(Electron-Version) $((Get-Content "$State\chromium-version").Trim())"
+  if ("$got".StartsWith($want)) { Add-Content $res "G7 versions: PASS ($got)" } else { Add-Content $res "G7 versions: FAIL (got '$got', want $want)"; Die 'version check' }
+  Add-Content $res 'G0 patches apply + zip manifests: PASS'
+  if ($SkipTests) { Add-Content $res 'G1 spec subset: SKIPPED (-SkipTests)' }
+  else {
+    if (-not (Run 'test' 'node' @('script/yarn.js', 'install', '--immutable') $EDir)) { Die 'yarn install in electron/' }
+    $env:ELECTRON_OUT_DIR = $OutName
+    $files = 'spec/webview.spec.ts', 'spec/api-web-contents.spec.ts', 'spec/api-debugger.spec.ts', 'spec/chromium.spec.ts', 'spec/api-session.spec.ts'
+    if (Run 'test' 'node' (@('script/yarn.js', 'test', '--runners=main', '--files') + $files) $EDir) { Add-Content $res "G1 spec subset: PASS" }
+    else {
+      Add-Content $res "G1 spec subset: FAIL – see $LogDir\test.log"
+      if ($env:ALLOW_TEST_FAILURES -ne '1') { Die 'spec subset failed (known failures: BUILD.md § Test gates)' }
+    }
+  }
+  Add-Content $res 'G3 Surface Embed probe: MANUAL (BUILD.md § Test gates)'
+  Get-Content $res | Add-Content "$LogDir\main.log"
+}
+
+function Sign-Sums([string]$dir) {
+  $argv = @('-S', '-s', $env:ERFANA_MINISIGN_KEY, '-m', "$dir\SHASUMS256.txt", '-x', "$dir\SHASUMS256.txt.minisig", '-t', "erfana-electron $(Tag-Name)")
+  if ($env:ERFANA_MINISIGN_PASSWORD_FILE) { Get-Content -Raw $env:ERFANA_MINISIGN_PASSWORD_FILE | & minisign @argv *> $null }
+  else { '' | & minisign @argv *> $null }
+  if ($LASTEXITCODE -ne 0) { Die 'minisign signing failed (key needs a password? set ERFANA_MINISIGN_PASSWORD_FILE)' }
+}
+
+function Step-Publish {
+  if ($NoUpload) { Log 'publish skipped (-NoUpload)'; return }
+  $tag = Tag-Name; $st = Stage-Dir; $ver = Electron-Version
+  $head = (& git -C $Repo rev-parse HEAD); & git -C $Repo fetch -q origin
+  if (-not (& git -C $Repo branch -r --contains $head)) { Die "series commit $head is not on GitHub; the release tag must point at a pushed commit" }
+  & gh release view $tag -R $GhRepo *> $null
+  if ($LASTEXITCODE -ne 0) {
+    & gh release create $tag -R $GhRepo --prerelease --target $head --title "Electron $ver – Erfana build $Rev" --notes "Electron $ver with Erfana's patch series (series/ at $head). Built by build/ scripts; one platform per machine. Verify with SHASUMS256.txt and SHASUMS256.txt.minisig (build/minisign.pub)." *>> "$LogDir\publish.log"
+    & gh release view $tag -R $GhRepo *> $null; if ($LASTEXITCODE -ne 0) { Die "gh release create $tag" }
+  }
+  $existing = @(& gh release view $tag -R $GhRepo --json assets -q '.assets[].name')
+  $mine = @(Get-ChildItem $st -File | Where-Object { -not ($_.Name -eq "node-v$ver-headers.tar.gz" -and $existing -contains $_.Name) } | ForEach-Object { $_.FullName })
+  if (-not (Run 'publish' 'gh' (@('release', 'upload', $tag, '-R', $GhRepo, '--clobber') + $mine))) { Die 'upload' }
+  $tmp = "$State\publish-$tag"
+  $ok = $false
+  for ($attempt = 1; $attempt -le 3 -and -not $ok; $attempt++) {
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }; New-Item -ItemType Directory -Force -Path "$tmp\check" | Out-Null
+    & gh release download $tag -R $GhRepo -p SHASUMS256.txt -D $tmp *> $null
+    $lines = @(); if (Test-Path "$tmp\SHASUMS256.txt") { $lines = @(Get-Content "$tmp\SHASUMS256.txt" | Where-Object { $_ }) }
+    $names = $mine | ForEach-Object { Split-Path $_ -Leaf }
+    $lines = @($lines | Where-Object { $names -notcontains ($_ -replace '^[0-9a-f]+ \*', '') })
+    $lines += $mine | ForEach-Object { "$(Sha256 $_) *$(Split-Path $_ -Leaf)" }
+    $lines = $lines | Sort-Object { $_ -replace '^[0-9a-f]+ \*', '' }
+    [IO.File]::WriteAllText("$tmp\SHASUMS256.txt", (($lines -join "`n") + "`n"))
+    Sign-Sums $tmp
+    if (-not (Run 'publish' 'gh' @('release', 'upload', $tag, '-R', $GhRepo, '--clobber', "$tmp\SHASUMS256.txt", "$tmp\SHASUMS256.txt.minisig"))) { Die 'upload SHASUMS256.txt' }
+    Start-Sleep 5
+    & gh release download $tag -R $GhRepo -p 'SHASUMS256.txt*' -D "$tmp\check" *> $null
+    $remote = Get-Content "$tmp\check\SHASUMS256.txt"
+    $ok = -not ($mine | Where-Object { $remote -notcontains "$(Sha256 $_) *$(Split-Path $_ -Leaf)" })
+    if (-not $ok) { Log "SHASUMS256.txt was changed by another machine at the same time – merging again ($attempt)" }
+  }
+  if (-not $ok) { Die 'could not get our lines into SHASUMS256.txt' }
+  # Verify: API size, sha256 of a fresh download, signature
+  $sums = "$State\published-$tag.txt"; Set-Content $sums ''
+  New-Item -ItemType Directory -Force -Path "$tmp\dl" | Out-Null
+  foreach ($f in $mine) {
+    $n = Split-Path $f -Leaf
+    $api = (& gh release view $tag -R $GhRepo --json assets -q ".assets[] | select(.name==`"$n`") | .size")
+    & gh release download $tag -R $GhRepo -p $n -D "$tmp\dl" *> $null
+    $a = Sha256 $f; $b = Sha256 "$tmp\dl\$n"; $size = (Get-Item $f).Length
+    if ($a -ne $b -or "$api" -ne "$size") { Die "upload check failed for $n (sha $a vs $b, size $size vs $api)" }
+    Add-Content $sums "$a  $size  $n"; Remove-Item "$tmp\dl\$n"
+  }
+  $pub = "$Repo\build\minisign.pub"
+  if (Test-Path $pub) {
+    & minisign -V -p $pub -m "$tmp\check\SHASUMS256.txt" -x "$tmp\check\SHASUMS256.txt.minisig" *>> "$LogDir\publish.log"
+    if ($LASTEXITCODE -ne 0) { Die 'signature does not verify against build/minisign.pub' }
+    Add-Content $sums 'signature: verified with build/minisign.pub'
+  } else { Add-Content $sums 'signature: NOT verified – build/minisign.pub is missing' }
+  Log "publish OK: https://github.com/$GhRepo/releases/tag/$tag"
+}
+
+function Write-Report {
+  $tag = if (Electron-Version) { Tag-Name } else { 'unknown' }
+  $r = @("PLATFORM: $Plat-$Arch", "TAG: $tag", "ELECTRON_REF: $Ref", "ELECTRON_VERSION: $(Electron-Version)")
+  foreach ($k in 'chromium-version', 'electron-base', 'electron-head') { $p = "$State\$k"; $r += "$($k.ToUpper()): $(if (Test-Path $p) { Get-Content $p })" }
+  $r += "SERIES_COMMIT: $(& git -C $Repo rev-parse HEAD)", '', 'TIMINGS:'
+  if (Test-Path "$LogDir\timings.txt") { $r += Get-Content "$LogDir\timings.txt" }
+  $r += '', 'TESTS:'; if (Test-Path "$State\tests.txt") { $r += Get-Content "$State\tests.txt" }
+  $r += '', 'FILES (sha256  bytes  name):'; $p = "$State\published-$tag.txt"; $r += $(if (Test-Path $p) { Get-Content $p } else { '(not published)' })
+  Set-Content "$LogDir\REPORT-draft.md" $r
+}
+
+Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root logs=$LogDir"
+$started = $false
+foreach ($s in $Steps) {
+  if ($Only) { if ($s -ne $Only) { continue } }
+  elseif ($From -and -not $started) { if ($s -ne $From) { continue } }
+  $started = $true
+  $t0 = Get-Date; Log "== step $s"
+  & "Step-$((Get-Culture).TextInfo.ToTitleCase($s))"
+  Add-Content "$LogDir\timings.txt" ("{0}: {1:N0} min" -f $s, ((Get-Date) - $t0).TotalMinutes)
+}
+Write-Report
+Log "DONE. Report draft: $LogDir\REPORT-draft.md"
