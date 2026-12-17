@@ -1,0 +1,116 @@
+diff --git a/patches/chromium/.patches b/patches/chromium/.patches
+index d767a59..4092ed8 100644
+--- a/patches/chromium/.patches
++++ b/patches/chromium/.patches
+@@ -149,3 +149,4 @@ gin_take_the_callback_by_const_reference_in.patch
+ gin_mark_invoker_as_stack_allocated_and_drop_raw_ptr_for_its.patch
+ cherry-pick-0728ae248ac5.patch
+ tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
++surface_embed_size_the_child_to_the_untransformed_embed_box.patch
+diff --git a/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch b/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccb9ebd2b62c868e6d3d04b4539d50d8b60369ce
+--- /dev/null
++++ b/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch
+@@ -0,0 +1,101 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Marcin Obel <marcin.obel@gmail.com>
++Date: Thu, 17 Dec 2026 10:00:00 +0000
++Subject: Surface Embed: size the child to the untransformed embed box
++
++SurfaceEmbedWebPlugin used the size of |window_rect| from
++WebPlugin::UpdateGeometry() as the child's local_frame_size. With
++AvoidEmbeddedContentViewLocation (stable since M153) that rect comes from
++LayoutBox::LocalToAbsoluteRect(), so it is the bounding box of the element
++after CSS transforms. A scaled or rotated <embed> therefore re-laid-out the
++child at the transformed size, and the compositor then applied the same
++transform again to the cc::SurfaceLayer, whose bounds are the untransformed
++size: at scale(0.5) the child covered a quarter of its box.
++
++Expose the container's untransformed size (the size it already gives to the
++plugin's layer) through WebPluginContainer and use it as local_frame_size,
++which is what RemoteFrame does for an out-of-process <iframe>.
++rect_in_local_root keeps the transformed rect; it is only used for the
++child's position on screen.
++
++This should be upstreamed to Chromium.
++
++diff --git a/third_party/blink/public/web/web_plugin_container.h b/third_party/blink/public/web/web_plugin_container.h
++index 1e1315fdfdfc2a6b99de934734f39bfe2f4ae992..b4757a1d8316f9d204a4aa53b3b17211b9fe45ca 100644
++--- a/third_party/blink/public/web/web_plugin_container.h
+++++ b/third_party/blink/public/web/web_plugin_container.h
++@@ -35,6 +35,7 @@
++ #include "third_party/blink/public/platform/web_common.h"
++ #include "ui/gfx/geometry/point.h"
++ #include "ui/gfx/geometry/rect.h"
+++#include "ui/gfx/geometry/size.h"
++ #include "v8/include/v8-forward.h"
++ 
++ namespace cc {
++@@ -143,6 +144,14 @@ class WebPluginContainer {
++   // the effect of the CSS "zoom" property applied to ancestors.
++   virtual float LayoutZoomFactor() = 0;
++ 
+++  // Returns the size of the plugin's content box in the plugin's own
+++  // coordinate space, in physical pixels. Unlike the |window_rect| given to
+++  // WebPlugin::UpdateGeometry(), which is the bounding box of the plugin in
+++  // the root frame, this size is not affected by CSS transforms on the plugin
+++  // element or its ancestors. It is the size the container gives to the layer
+++  // set through SetCcLayer().
+++  virtual gfx::Size UntransformedSize() = 0;
+++
++   // Sets the layer representing the plugin for compositing. The
++   // WebPluginContainer does *not* take ownership.
++   virtual void SetCcLayer(cc::Layer*) = 0;
++diff --git a/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc b/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
++index a80785cf453a5bfe72d6b02492a070c99457ca88..72d34922d2ee9c50ce84f041dd517098aa1fd84d 100644
++--- a/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
+++++ b/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
++@@ -429,6 +429,13 @@ float WebPluginContainerImpl::LayoutZoomFactor() {
++   return frame->LayoutZoomFactor();
++ }
++ 
+++gfx::Size WebPluginContainerImpl::UntransformedSize() {
+++  // The frame rect's size is the element's content box size before any
+++  // transform is applied (see LayoutEmbeddedContent::UpdateGeometry()). It is
+++  // also what Paint() uses as the bounds of |layer_|.
+++  return Size();
+++}
+++
++ void WebPluginContainerImpl::SetCcLayer(cc::Layer* new_layer) {
++   if (layer_ == new_layer)
++     return;
++diff --git a/third_party/blink/renderer/core/exported/web_plugin_container_impl.h b/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
++index eef6c76f8fa8bbfc0b669ff78444806ae175017c..0940f45674ce2add612c8005af22d47beb2a8950 100644
++--- a/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
+++++ b/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
++@@ -147,6 +147,7 @@ class CORE_EXPORT WebPluginContainerImpl final
++                                  bool final_update) override;
++   float PageScaleFactor() override;
++   float LayoutZoomFactor() override;
+++  gfx::Size UntransformedSize() override;
++   void SetCcLayer(cc::Layer*) override;
++   void RequestFullscreen() override;
++   bool IsFullscreenElement() const override;
++diff --git a/components/surface_embed/renderer/surface_embed_web_plugin.cc b/components/surface_embed/renderer/surface_embed_web_plugin.cc
++index 8aaa3f094aab135d0798ac20dff2f2f908f0c6a8..ce16b0fbd5a7f2fa963cc0f4dc1d45cf09bacf9e 100644
++--- a/components/surface_embed/renderer/surface_embed_web_plugin.cc
+++++ b/components/surface_embed/renderer/surface_embed_web_plugin.cc
++@@ -347,8 +347,15 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
++   pending_visual_properties.root_widget_viewport_segments.assign(
++       viewport_segments.begin(), viewport_segments.end());
++   pending_visual_properties.rect_in_local_root = last_window_rect_;
++-  pending_visual_properties.local_frame_size =
++-      gfx::Size(last_window_rect_.width(), last_window_rect_.height());
+++  // The child is laid out at the size of the <embed>'s content box in the
+++  // element's own coordinate space, exactly like a RemoteFrame is laid out at
+++  // its FrameView size. Do not use the size of |last_window_rect_| here: it
+++  // is the bounding box of the element in the root frame, i.e. after CSS
+++  // transforms. Sizing the child to it re-lays-out the child whenever the
+++  // element (or an ancestor) is scaled or rotated, and the compositor then
+++  // applies the same transform a second time to |layer_|, whose bounds are the
+++  // untransformed size (see WebPluginContainerImpl::Paint()).
+++  pending_visual_properties.local_frame_size = container_->UntransformedSize();
++   pending_visual_properties.compositor_viewport = last_clip_rect_;
++   pending_visual_properties.compositing_scale_factor = 1.0f;
++   pending_visual_properties.cursor_accessibility_scale_factor = 1.0f;

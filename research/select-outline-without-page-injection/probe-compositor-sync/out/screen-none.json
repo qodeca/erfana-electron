@@ -1,0 +1,34 @@
+{
+ "mode": "none",
+ "busy": 0,
+ "speed": 400,
+ "dist": 1200,
+ "dpr": 1,
+ "hz": 30,
+ "updates": 0,
+ "finalScrollY": 1200,
+ "versions": "44.9.3/152.0.7977.167",
+ "samples": [
+  {
+   "t": 7400,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 12931,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 15398,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  }
+ ]
+}

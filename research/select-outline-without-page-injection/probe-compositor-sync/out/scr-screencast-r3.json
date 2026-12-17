@@ -1,0 +1,48 @@
+{
+ "mode": "screencast",
+ "busy": 0,
+ "speed": 300,
+ "dist": 2400,
+ "dpr": 1,
+ "hz": 30,
+ "updates": 252,
+ "finalScrollY": 2400,
+ "versions": "44.9.3/152.0.7977.167",
+ "samples": [
+  {
+   "t": 3680,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 4154,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 5454,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 7238,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 9459,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  }
+ ]
+}

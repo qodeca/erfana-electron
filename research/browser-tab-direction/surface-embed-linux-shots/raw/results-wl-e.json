@@ -1,0 +1,207 @@
+{
+ "tag": "wl-e",
+ "started": "2026-12-17T08:30:58.930Z",
+ "argv": [
+  "--no-sandbox",
+  "--ozone-platform=wayland",
+  "/tmp/probe",
+  "--out=/tmp/out",
+  "--tag=wl-e",
+  "--checks=11",
+  "--tmp=/tmp/probe-tmp",
+  "--watchdog=120000"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/tmp/probe-tmp/se-probe-lW3914",
+ "checks": {
+  "11": {
+   "accessibilitySupportEnabledBefore": false,
+   "query1": {
+    "ms": 41,
+    "err": null,
+    "elements": 3,
+    "hostItems": [],
+    "guestItems": [],
+    "guestItemCount": 0,
+    "roles": [
+     "APP",
+     "application",
+     "frame"
+    ]
+   },
+   "accessibilitySupportEnabledAfterQuery1": false,
+   "query2_afterForceEnable": {
+    "ms": 123,
+    "err": null,
+    "elements": 135,
+    "hostItems": [
+     "section||￼￼host toolbar",
+     "push button|Host A|Host A",
+     "static|host toolbar|host toolbar",
+     "section||side panel",
+     "static|side panel|side panel",
+     "push button|Host B|Host B"
+    ],
+    "guestItems": [
+     "heading|Guest heading SEPROBE|Guest heading SEPROBE",
+     "static|Guest heading SEPROBE|Guest heading SEPROBE",
+     "entry|Guest text field SEPROBE|",
+     "combo box|Guest select SEPROBE|￼",
+     "menu item|Alpha|Alpha",
+     "push button|Guest button SEPROBE|Guest button SEPROBE",
+     "link|Guest link SEPROBE|Guest link SEPROBE",
+     "static|Guest link SEPROBE|Guest link SEPROBE",
+     "paragraph||Scrolling paragraph 1 – lorem ipsum dolor sit amet.",
+     "static|Scrolling paragraph 1 – lorem ipsum dolor sit amet.|Scrolling paragraph 1 – lorem ipsum dolor sit amet.",
+     "paragraph||Scrolling paragraph 2 – lorem ipsum dolor sit amet.",
+     "static|Scrolling paragraph 2 – lorem ipsum dolor sit amet.|Scrolling paragraph 2 – lorem ipsum dolor sit amet."
+    ],
+    "guestItemCount": 88,
+    "roles": [
+     "APP",
+     "application",
+     "frame",
+     "panel",
+     "push button",
+     "document web",
+     "section",
+     "entry",
+     "static",
+     "embedded",
+     "heading",
+     "paragraph",
+     "combo box",
+     "menu",
+     "menu item",
+     "link"
+    ]
+   },
+   "cdpHostAXTree": {
+    "nodes": 25,
+    "guestNamed": 0,
+    "embedLike": [
+     "EmbeddedObject:"
+    ],
+    "roles": [
+     "RootWebArea",
+     "none",
+     "generic",
+     "button",
+     "textbox",
+     "StaticText",
+     "InlineTextBox",
+     "EmbeddedObject"
+    ]
+   },
+   "cdpGuestAXTree": {
+    "nodes": 154,
+    "guestNamed": 91
+   }
+  },
+  "11-ms": 2086
+ },
+ "events": [],
+ "linux": {
+  "wayland": true,
+  "ozone": "wayland",
+  "DISPLAY": null,
+  "WAYLAND_DISPLAY": "wl-probe",
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "enabled_on",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "noSandbox": true,
+  "gpuBasic": {
+   "gpuDevice": [
+    {
+     "active": false,
+     "deviceId": 0,
+     "gpuPreference": 0,
+     "vendorId": 0
+    }
+   ],
+   "aux": {
+    "glImplementationParts": "(gl=none,angle=none)"
+   }
+  },
+  "hostViewport": {
+   "w": 1400,
+   "h": 863,
+   "dpr": 1
+  },
+  "contentBounds": {
+   "x": 120,
+   "y": 127,
+   "width": 1400,
+   "height": 863
+  },
+  "fullscreen": false
+ },
+ "profileDir": "/tmp/probe-tmp/se-probe-lW3914/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/tmp/probe-tmp/se-probe-lW3914/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:42495/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:31:01.805Z",
+ "gateLogCount": 1
+}

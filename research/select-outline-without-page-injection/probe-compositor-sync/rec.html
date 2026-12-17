@@ -1,0 +1,23 @@
+<!doctype html><html><body><video id="v" muted autoplay></video><canvas id="c" width="800" height="680"></canvas>
+<script>
+// Records the probe window through the OS window capture and scans the same column as main.js, one result per captured frame.
+const q = new URLSearchParams(location.search), X = Number(q.get('x')), Y0 = Number(q.get('y0')), Y1 = Number(q.get('y1'))
+const v = document.getElementById('v'), c = document.getElementById('c'), g = c.getContext('2d', { willReadFrequently: true })
+navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: q.get('id'), minFrameRate: 30, maxFrameRate: 60 } } }).then(s => {
+  v.srcObject = s
+  const tick = (now, meta) => {
+    const w = v.videoWidth, h = v.videoHeight
+    if (w) {
+      c.width = w; c.height = h; g.drawImage(v, 0, 0)
+      const off = h - 680 // title bar on top
+      const col = g.getImageData(X, 0, 1, h).data
+      let redTop = -1, redN = 0, blueTop = -1, blueN = 0
+      for (let y = Y0; y < Y1; y++) { const i = (y + off) * 4, r = col[i], gg = col[i + 1], b = col[i + 2]
+        if (r > 200 && gg < 60 && b < 60) { redN++; if (redTop < 0) redTop = y } else if (b > 200 && r < 60 && gg < 60) { blueN++; if (blueTop < 0) blueTop = y } }
+      window.rec.push({ t: performance.timeOrigin + meta.expectedDisplayTime, w, h, redTop, redN, blueTop, blueN })
+    }
+    v.requestVideoFrameCallback(tick)
+  }
+  v.requestVideoFrameCallback(tick)
+}, e => window.rec.push({ error: String(e) }))
+</script></body></html>

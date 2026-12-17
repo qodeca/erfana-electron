@@ -1,0 +1,34 @@
+{
+ "mode": "poll",
+ "busy": 0,
+ "speed": 300,
+ "dist": 2400,
+ "dpr": 1,
+ "hz": 30,
+ "updates": 148012,
+ "finalScrollY": 2400,
+ "versions": "44.9.3/152.0.7977.167",
+ "samples": [
+  {
+   "t": 3378,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 5179,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": 40,
+   "blueN": 79
+  },
+  {
+   "t": 9633,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  }
+ ]
+}

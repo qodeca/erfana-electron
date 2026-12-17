@@ -1,0 +1,136 @@
+{
+ "tag": "view-so_rect-wheel",
+ "electron": "44.9.3",
+ "chrome": "152.0.7977.167",
+ "scale": 1,
+ "hz": 30,
+ "baseline": null,
+ "restScan": {
+  "blue": 480,
+  "green": -1,
+  "mag": 469,
+  "greenPx": 0,
+  "magPx": 616,
+  "greenAll": 0,
+  "magAll": 616
+ },
+ "results": [
+  {
+   "kind": "page",
+   "captures": 27,
+   "ms": 1202,
+   "lags": [],
+   "greenMissing": 27,
+   "magPresent": 27,
+   "blueTops": [
+    479,
+    477,
+    471,
+    463,
+    451,
+    437,
+    420,
+    401,
+    381,
+    360,
+    339,
+    317,
+    296,
+    275,
+    254,
+    233,
+    213,
+    193,
+    175,
+    157,
+    139,
+    120,
+    102,
+    83,
+    64,
+    44,
+    25
+   ],
+   "afterLag": {
+    "blue": -1,
+    "green": -1,
+    "mag": 469,
+    "greenPx": 0,
+    "magPx": 616,
+    "greenAll": 0,
+    "magAll": 616
+   }
+  }
+ ],
+ "page": {
+  "before": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 0,
+   "ev": {
+    "scroll": 1
+   },
+   "fromPoint": "box",
+   "scrollY": 400,
+   "boxTop": 500
+  },
+  "afterScroll": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 0,
+   "ev": {
+    "scroll": 33,
+    "wheel": 50
+   },
+   "fromPoint": "box",
+   "scrollY": 900,
+   "boxTop": 0
+  },
+  "afterClick": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 1,
+   "ev": {
+    "scroll": 34,
+    "wheel": 50,
+    "pointerover": 1,
+    "mouseover": 1,
+    "mousemove": 1,
+    "mousedown": 1,
+    "mouseup": 2,
+    "click": 1
+   },
+   "fromPoint": "box",
+   "scrollY": 400,
+   "boxTop": 500
+  }
+ },
+ "overlayAfterClick": {
+  "blue": 480,
+  "green": -1,
+  "mag": 469,
+  "greenPx": 0,
+  "magPx": 616,
+  "greenAll": 0,
+  "magAll": 616
+ },
+ "swallowed": 1
+}

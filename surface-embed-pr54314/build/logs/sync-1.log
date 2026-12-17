@@ -1,0 +1,1490 @@
+Thu Dec 17 09:51:13 CET 2026
+/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/.gclient_entries missing, .gclient file in parent directory /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src might not be the file you want to use.
+gclient(1331) ParseDepsFile:Found recursedeps "{'src': 'DEPS'}".
+gclient(1389) ParseDepsFile:Using hook base working directory: /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src.
+Looking for .gclient starting from /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src
+
+Loaded .gclient config in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src:
+solutions = [
+  { "name"        : 'src/electron',
+    "url"         : 'https://github.com/electron/electron',
+    "deps_file"   : 'DEPS',
+    "managed"     : False,
+    "custom_deps" : {
+    },
+    "custom_vars": {},
+  },
+]
+
+________ running 'python3 src/electron/script/patches-mtime-cache.py generate --cache-file src/electron/patches/mtime-cache.json --patches-config src/electron/patches/config.json' in '/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src'
+Skipping non-existent file: src/build/config/BUILDCONFIG.gn
+Skipping non-existent file: src/build/config/compiler/pgo/BUILD.gn
+Skipping non-existent file: src/ui/base/accelerators/accelerator.cc
+Skipping non-existent file: src/ui/base/accelerators/accelerator.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/frame.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_frame_host_impl.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/content/common/frame.mojom
+Skipping non-existent file: src/content/public/browser/content_browser_client.cc
+Skipping non-existent file: src/content/public/browser/content_browser_client.h
+Skipping non-existent file: src/content/public/browser/web_contents_delegate.cc
+Skipping non-existent file: src/content/public/browser/web_contents_delegate.h
+Skipping non-existent file: src/content/renderer/render_frame_impl.cc
+Skipping non-existent file: src/content/web_test/browser/web_test_content_browser_client.cc
+Skipping non-existent file: src/content/web_test/browser/web_test_content_browser_client.h
+Skipping non-existent file: src/third_party/blink/public/web/web_window_features.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_dom_window.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_impl.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_impl.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_aura.cc
+Skipping non-existent file: src/components/services/storage/dom_storage/dom_storage_constants.h
+Skipping non-existent file: src/third_party/blink/public/mojom/dom_storage/storage_area.mojom
+Skipping non-existent file: src/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
+Skipping non-existent file: src/content/browser/web_contents/web_contents_view_drag_security_info.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_view_drag_security_info.h
+Skipping non-existent file: src/gin/isolate_holder.cc
+Skipping non-existent file: src/gin/public/isolate_holder.h
+Skipping non-existent file: src/gin/v8_initializer.cc
+Skipping non-existent file: src/gin/v8_initializer.h
+Skipping non-existent file: src/ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
+Skipping non-existent file: src/ui/views/win/hwnd_message_handler.cc
+Skipping non-existent file: src/third_party/boringssl/BUILD.gn
+Skipping non-existent file: src/build/config/linux/gtk/BUILD.gn
+Skipping non-existent file: src/ui/ozone/platform/x11/BUILD.gn
+Skipping non-existent file: src/chrome/BUILD.gn
+Skipping non-existent file: src/content/renderer/render_thread_impl.cc
+Skipping non-existent file: src/base/BUILD.gn
+Skipping non-existent file: src/base/allocator/BUILD.gn
+Skipping non-existent file: src/base/allocator/early_zone_registration_apple.cc
+Skipping non-existent file: src/base/allocator/partition_allocator/src/partition_alloc/BUILD.gn
+Skipping non-existent file: src/base/allocator/partition_allocator/src/partition_alloc/shim/early_zone_registration_utils_apple.h
+Skipping non-existent file: src/base/enterprise_util_mac.mm
+Skipping non-existent file: src/base/mac/info_plist_data.mm
+Skipping non-existent file: src/base/process/launch_mac.cc
+Skipping non-existent file: src/base/process/process_info_mac.mm
+Skipping non-existent file: src/components/os_crypt/common/BUILD.gn
+Skipping non-existent file: src/components/os_crypt/common/keychain_password_mac.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/BUILD.gn
+Skipping non-existent file: src/components/remote_cocoa/app_shim/NSToolbar+Private.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/application_bridge.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/menu_controller_cocoa_delegate_impl.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_mac_frameless_nswindow.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_mac_nswindow.h
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
+Skipping non-existent file: src/components/viz/service/BUILD.gn
+Skipping non-existent file: src/content/app_shim_remote_cocoa/ns_view_bridge_factory_impl.mm
+Skipping non-existent file: src/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
+Skipping non-existent file: src/content/browser/BUILD.gn
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_mac.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_mac.mm
+Skipping non-existent file: src/content/common/BUILD.gn
+Skipping non-existent file: src/content/renderer/BUILD.gn
+Skipping non-existent file: src/content/renderer/renderer_main_platform_delegate_mac.mm
+Skipping non-existent file: src/content/renderer/theme_helper_mac.mm
+Skipping non-existent file: src/content/test/BUILD.gn
+Skipping non-existent file: src/content/web_test/BUILD.gn
+Skipping non-existent file: src/device/bluetooth/BUILD.gn
+Skipping non-existent file: src/device/bluetooth/bluetooth_adapter_mac.mm
+Skipping non-existent file: src/gpu/ipc/service/BUILD.gn
+Skipping non-existent file: src/gpu/ipc/service/image_transport_surface_overlay_mac.h
+Skipping non-existent file: src/media/audio/BUILD.gn
+Skipping non-existent file: src/media/audio/apple/audio_low_latency_input.cc
+Skipping non-existent file: src/net/dns/BUILD.gn
+Skipping non-existent file: src/net/dns/dns_config_service_posix.cc
+Skipping non-existent file: src/sandbox/mac/BUILD.gn
+Skipping non-existent file: src/sandbox/mac/sandbox_logging.cc
+Skipping non-existent file: src/sandbox/mac/sandbox_serializer.cc
+Skipping non-existent file: src/sandbox/mac/seatbelt.cc
+Skipping non-existent file: src/sandbox/mac/seatbelt_extension.cc
+Skipping non-existent file: src/sandbox/mac/system_services.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/BUILD.gn
+Skipping non-existent file: src/third_party/blink/renderer/core/editing/kill_ring_mac.mm
+Skipping non-existent file: src/third_party/blink/renderer/platform/fonts/mac/font_matcher_mac.mm
+Skipping non-existent file: src/ui/accelerated_widget_mac/BUILD.gn
+Skipping non-existent file: src/ui/accelerated_widget_mac/ca_layer_tree_coordinator.h
+Skipping non-existent file: src/ui/accelerated_widget_mac/ca_layer_tree_coordinator.mm
+Skipping non-existent file: src/ui/accelerated_widget_mac/display_ca_layer_tree.mm
+Skipping non-existent file: src/ui/accessibility/platform/BUILD.gn
+Skipping non-existent file: src/ui/accessibility/platform/browser_accessibility_manager_mac.mm
+Skipping non-existent file: src/ui/accessibility/platform/inspect/ax_transform_mac.mm
+Skipping non-existent file: src/ui/base/BUILD.gn
+Skipping non-existent file: src/ui/base/cocoa/remote_accessibility_api.h
+Skipping non-existent file: src/ui/base/cocoa/remote_layer_api.h
+Skipping non-existent file: src/ui/base/cocoa/remote_layer_api.mm
+Skipping non-existent file: src/ui/display/BUILD.gn
+Skipping non-existent file: src/ui/display/mac/screen_mac.mm
+Skipping non-existent file: src/ui/gfx/BUILD.gn
+Skipping non-existent file: src/ui/gfx/platform_font_mac.mm
+Skipping non-existent file: src/ui/views/BUILD.gn
+Skipping non-existent file: src/ui/views/cocoa/native_widget_mac_ns_window_host.h
+Skipping non-existent file: src/ui/views/cocoa/native_widget_mac_ns_window_host.mm
+Skipping non-existent file: src/ui/views/controls/webview/BUILD.gn
+Skipping non-existent file: src/content/public/renderer/render_frame_observer.h
+Skipping non-existent file: src/content/renderer/render_frame_impl.cc
+Skipping non-existent file: src/content/renderer/render_frame_impl.h
+Skipping non-existent file: src/third_party/blink/public/web/web_local_frame_client.h
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/local_window_proxy.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client_impl.h
+Skipping non-existent file: src/third_party/blink/renderer/core/loader/empty_clients.h
+Skipping non-existent file: src/chrome/browser/media/webrtc/native_desktop_media_list.cc
+Skipping non-existent file: src/chrome/browser/net/proxy_config_monitor.cc
+Skipping non-existent file: src/chrome/browser/net/proxy_config_monitor.h
+Skipping non-existent file: src/tools/gritsettings/resource_ids.spec
+Skipping non-existent file: src/gin/isolate_holder.cc
+Skipping non-existent file: src/gin/public/isolate_holder.h
+Skipping non-existent file: src/chrome/browser/notifications/platform_notification_service_impl.cc
+Skipping non-existent file: src/chrome/browser/notifications/platform_notification_service_impl.h
+Skipping non-existent file: src/content/browser/notifications/blink_notification_service_impl.cc
+Skipping non-existent file: src/content/browser/notifications/blink_notification_service_impl.h
+Skipping non-existent file: src/content/browser/notifications/blink_notification_service_impl_unittest.cc
+Skipping non-existent file: src/content/browser/notifications/platform_notification_context_impl.cc
+Skipping non-existent file: src/content/browser/notifications/platform_notification_context_impl.h
+Skipping non-existent file: src/content/browser/renderer_host/render_process_host_impl.cc
+Skipping non-existent file: src/content/public/browser/platform_notification_service.h
+Skipping non-existent file: src/content/test/mock_platform_notification_service.cc
+Skipping non-existent file: src/content/test/mock_platform_notification_service.h
+Skipping non-existent file: src/content/browser/media/media_keys_listener_manager_impl.cc
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_ozone.cc
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_ozone.h
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_win.cc
+Skipping non-existent file: src/ui/base/accelerators/media_keys_listener.cc
+Skipping non-existent file: src/ui/base/accelerators/media_keys_listener_mac.mm
+Skipping non-existent file: src/ui/base/x/x11_global_shortcut_listener.cc
+Skipping non-existent file: src/ui/base/x/x11_global_shortcut_listener.h
+Skipping non-existent file: src/ui/ozone/platform/x11/x11_global_shortcut_listener_ozone.cc
+Skipping non-existent file: src/ui/ozone/platform/x11/x11_global_shortcut_listener_ozone.h
+Skipping non-existent file: src/ui/ozone/public/platform_global_shortcut_listener.h
+Skipping non-existent file: src/chrome/browser/printing/print_job.cc
+Skipping non-existent file: src/chrome/browser/printing/print_view_manager_base.cc
+Skipping non-existent file: src/chrome/browser/printing/print_view_manager_base.h
+Skipping non-existent file: src/chrome/browser/printing/printer_query.cc
+Skipping non-existent file: src/chrome/browser/printing/printer_query_oop.cc
+Skipping non-existent file: src/components/printing/browser/print_manager.cc
+Skipping non-existent file: src/components/printing/browser/print_manager.h
+Skipping non-existent file: src/components/printing/common/print.mojom
+Skipping non-existent file: src/components/printing/renderer/print_render_frame_helper.cc
+Skipping non-existent file: src/components/printing/renderer/print_render_frame_helper.h
+Skipping non-existent file: src/printing/printing_context.cc
+Skipping non-existent file: src/printing/printing_context.h
+Skipping non-existent file: src/printing/printing_context_linux.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_process_host_impl.cc
+Skipping non-existent file: src/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.cc
+Skipping non-existent file: src/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.h
+Skipping non-existent file: src/base/trace_event/builtin_categories.h
+Skipping non-existent file: src/content/public/renderer/content_renderer_client.h
+Skipping non-existent file: src/content/renderer/renderer_blink_platform_impl.cc
+Skipping non-existent file: src/content/renderer/renderer_blink_platform_impl.h
+Skipping non-existent file: src/third_party/blink/public/platform/platform.h
+Skipping non-existent file: src/third_party/blink/renderer/core/workers/worker_thread.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_frame_host_manager.cc
+Skipping non-existent file: src/content/public/browser/content_browser_client.h
+Skipping non-existent file: src/services/network/network_context.cc
+Skipping non-existent file: src/services/network/network_context.h
+Skipping non-existent file: src/services/network/public/mojom/network_context.mojom
+Skipping non-existent file: src/services/network/test/test_network_context.h
+Skipping non-existent file: src/chrome/browser/ui/views/overlay/close_image_button.cc
+Skipping non-existent file: src/chrome/browser/ui/views/overlay/video_overlay_window_views.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_mac.mm
+Skipping non-existent file: src/content/browser/child_process_launcher_helper_linux.cc
+Skipping non-existent file: src/net/url_request/static_http_user_agent_settings.h
+Skipping non-existent file: src/services/network/network_context.cc
+Skipping non-existent file: src/services/network/network_context.h
+Skipping non-existent file: src/services/network/public/mojom/network_context.mojom
+Skipping non-existent file: src/services/network/test/test_network_context.h
+Skipping non-existent file: src/ui/native_theme/native_theme.h
+Skipping non-existent file: src/third_party/blink/public/web/web_message_port_converter.h
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_message_port_converter.cc
+Skipping non-existent file: src/build/toolchain/win/rc/rc.py
+Skipping non-existent file: src/content/browser/renderer_host/navigation_controller_impl_unittest.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_view_host_impl.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_view_host_impl.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_aura.cc
+Skipping non-existent file: src/content/public/browser/render_view_host.h
+Skipping non-existent file: src/content/test/test_page_broadcast.h
+Skipping non-existent file: src/third_party/blink/public/mojom/page/page.mojom
+Skipping non-existent file: src/third_party/blink/public/web/web_view.h
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_view_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_view_impl.h
+Skipping non-existent file: src/chrome/browser/plugins/plugin_response_interceptor_url_loader_throttle.cc
+Skipping non-existent file: src/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+Skipping non-existent file: src/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.h
+Skipping non-existent file: src/components/viz/host/host_display_client.cc
+Skipping non-existent file: src/components/viz/host/host_display_client.h
+Skipping non-existent file: src/components/viz/host/layered_window_updater_impl.cc
+Skipping non-existent file: src/components/viz/host/layered_window_updater_impl.h
+Skipping non-existent file: src/components/viz/service/BUILD.gn
+Skipping non-existent file: src/components/viz/service/display_embedder/output_surface_provider.h
+Skipping non-existent file: src/components/viz/service/display_embedder/output_surface_provider_impl.cc
+Skipping non-existent file: src/components/viz/service/display_embedder/output_surface_provider_impl.h
+Skipping non-existent file: src/components/viz/service/display_embedder/software_output_device_mac.cc
+Skipping non-existent file: src/components/viz/service/display_embedder/software_output_device_mac.h
+Skipping non-existent file: src/components/viz/service/display_embedder/software_output_device_proxy.cc
+Skipping non-existent file: src/components/viz/service/display_embedder/software_output_device_proxy.h
+Skipping non-existent file: src/components/viz/service/display_embedder/software_output_device_win.cc
+Skipping non-existent file: src/components/viz/service/frame_sinks/root_compositor_frame_sink_impl.cc
+Skipping non-existent file: src/components/viz/test/test_output_surface_provider.cc
+Skipping non-existent file: src/components/viz/test/test_output_surface_provider.h
+Skipping non-existent file: src/content/browser/compositor/viz_process_transport_factory.cc
+Skipping non-existent file: src/services/viz/privileged/mojom/compositing/display_private.mojom
+Skipping non-existent file: src/services/viz/privileged/mojom/compositing/frame_sink_manager.mojom
+Skipping non-existent file: src/services/viz/privileged/mojom/compositing/layered_window_updater.mojom
+Skipping non-existent file: src/ui/compositor/compositor.h
+Skipping non-existent file: src/ui/gfx/ca_layer_params.h
+Skipping non-existent file: src/ui/gfx/mojom/ca_layer_params.mojom
+Skipping non-existent file: src/ui/gfx/mojom/ca_layer_params_mojom_traits.cc
+Skipping non-existent file: src/ui/gfx/mojom/ca_layer_params_mojom_traits.h
+Skipping non-existent file: src/chrome/browser/spellchecker/spellcheck_service.cc
+Skipping non-existent file: src/chrome/browser/spellchecker/spellcheck_service.h
+Skipping non-existent file: src/third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
+Skipping non-existent file: src/third_party/blink/public/common/web_preferences/web_preferences.h
+Skipping non-existent file: src/third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
+Skipping non-existent file: src/third_party/blink/public/mojom/webpreferences/web_preferences.mojom
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_delegate.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_impl.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.h
+Skipping non-existent file: src/content/public/browser/web_contents_observer.h
+Skipping non-existent file: src/components/crash/core/app/crash_reporter_client.cc
+Skipping non-existent file: src/components/crash/core/app/crash_reporter_client.h
+Skipping non-existent file: src/components/crash/core/app/crashpad_linux.cc
+Skipping non-existent file: src/components/crash/core/app/crashpad_mac.mm
+Skipping non-existent file: src/components/crash/core/app/crashpad_win.cc
+Skipping non-existent file: src/third_party/blink/renderer/platform/media/multi_buffer_data_source.cc
+Skipping non-existent file: src/third_party/blink/renderer/platform/media/multi_buffer_data_source.h
+Skipping non-existent file: src/third_party/blink/renderer/platform/media/resource_multi_buffer_data_provider.cc
+Skipping non-existent file: src/chrome/browser/ui/webui/accessibility/accessibility_ui.cc
+Skipping non-existent file: src/chrome/browser/ui/webui/accessibility/accessibility_ui.h
+Skipping non-existent file: src/content/public/renderer/content_renderer_client.h
+Skipping non-existent file: src/content/renderer/renderer_blink_platform_impl.cc
+Skipping non-existent file: src/content/renderer/renderer_blink_platform_impl.h
+Skipping non-existent file: src/third_party/blink/public/platform/platform.h
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/worker_or_worklet_script_controller.cc
+Skipping non-existent file: src/third_party/zlib/BUILD.gn
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/content/public/browser/web_contents.h
+Skipping non-existent file: src/content/browser/renderer_host/render_frame_host_impl.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/fullscreen/fullscreen.cc
+Skipping non-existent file: src/buildtools/third_party/libc++/BUILD.gn
+Skipping non-existent file: src/content/app/content_main.cc
+Skipping non-existent file: src/content/browser/media/media_keys_listener_manager_impl.cc
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener.cc
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener.h
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener.h
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_linux.cc
+Skipping non-existent file: src/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_linux.h
+Skipping non-existent file: src/services/network/public/cpp/resource_request.cc
+Skipping non-existent file: src/services/network/public/cpp/resource_request.h
+Skipping non-existent file: src/services/network/public/cpp/url_request_mojom_traits.cc
+Skipping non-existent file: src/services/network/public/cpp/url_request_mojom_traits.h
+Skipping non-existent file: src/services/network/public/mojom/url_request.mojom
+Skipping non-existent file: src/services/network/public/mojom/url_response_head.mojom
+Skipping non-existent file: src/services/network/url_loader.cc
+Skipping non-existent file: src/services/network/url_loader.h
+Skipping non-existent file: src/chrome/browser/process_singleton.h
+Skipping non-existent file: src/chrome/browser/process_singleton_posix.cc
+Skipping non-existent file: src/chrome/browser/process_singleton_win.cc
+Skipping non-existent file: src/chrome/browser/process_singleton.h
+Skipping non-existent file: src/chrome/browser/process_singleton_posix.cc
+Skipping non-existent file: src/chrome/browser/process_singleton_win.cc
+Skipping non-existent file: src/chrome/browser/win/chrome_process_finder.cc
+Skipping non-existent file: src/chrome/browser/win/chrome_process_finder.h
+Skipping non-existent file: src/chrome/browser/ui/exclusive_access/fullscreen_controller.cc
+Skipping non-existent file: src/chrome/browser/ui/exclusive_access/fullscreen_controller.h
+Skipping non-existent file: src/content/browser/renderer_host/legacy_render_widget_host_win.cc
+Skipping non-existent file: src/content/browser/renderer_host/legacy_render_widget_host_win.h
+Skipping non-existent file: src/buildtools/third_party/libc++/__config_site
+Skipping non-existent file: src/components/password_manager/core/browser/password_form_manager.cc
+Skipping non-existent file: src/extensions/common/value_counter.cc
+Skipping non-existent file: src/extensions/common/value_counter.h
+Skipping non-existent file: src/ui/gtk/gtk_compat.cc
+Skipping non-existent file: src/ui/gtk/gtk_compat.h
+Skipping non-existent file: src/content/browser/service_worker/service_worker_context_wrapper.cc
+Skipping non-existent file: src/content/browser/media/capture/screen_capture_kit_device_mac.mm
+Skipping non-existent file: src/components/webrtc/media_stream_devices_controller.cc
+Skipping non-existent file: src/components/webrtc/media_stream_devices_controller.h
+Skipping non-existent file: src/.gitignore
+Skipping non-existent file: src/third_party/.gitignore
+Skipping non-existent file: src/ui/events/event.h
+Skipping non-existent file: src/ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
+Skipping non-existent file: src/ui/views/widget/desktop_aura/desktop_window_tree_host_win.h
+Skipping non-existent file: src/ui/views/win/hwnd_message_handler.cc
+Skipping non-existent file: src/ui/views/win/hwnd_message_handler_delegate.h
+Skipping non-existent file: src/tools/licenses/licenses.py
+Skipping non-existent file: src/content/browser/renderer_host/navigation_request.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/loader/document_loader.cc
+Skipping non-existent file: src/content/browser/child_process_launcher.h
+Skipping non-existent file: src/content/browser/child_process_launcher_helper_linux.cc
+Skipping non-existent file: src/content/browser/child_process_launcher_helper_mac.cc
+Skipping non-existent file: src/content/browser/child_process_launcher_helper_win.cc
+Skipping non-existent file: src/content/browser/sandboxed_process_launcher_delegate.cc
+Skipping non-existent file: src/content/browser/sandboxed_process_launcher_delegate.h
+Skipping non-existent file: src/content/browser/service_host/service_process_host_impl.cc
+Skipping non-existent file: src/content/browser/service_host/utility_process_host.cc
+Skipping non-existent file: src/content/browser/service_host/utility_process_host.h
+Skipping non-existent file: src/content/browser/service_host/utility_sandbox_delegate.cc
+Skipping non-existent file: src/content/browser/service_host/utility_sandbox_delegate.h
+Skipping non-existent file: src/content/public/browser/service_process_host.cc
+Skipping non-existent file: src/content/public/browser/service_process_host.h
+Skipping non-existent file: src/sandbox/policy/win/sandbox_win.cc
+Skipping non-existent file: src/sandbox/policy/win/sandbox_win.h
+Skipping non-existent file: src/components/os_crypt/common/keychain_password_mac.mm
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_aura.cc
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_aura.h
+Skipping non-existent file: src/content/browser/renderer_host/text_input_manager.cc
+Skipping non-existent file: src/content/browser/renderer_host/text_input_manager.h
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/ui/views/win/hwnd_message_handler.cc
+Skipping non-existent file: src/.gn
+Skipping non-existent file: src/base/threading/thread_restrictions.h
+Skipping non-existent file: src/content/browser/site_instance_impl.cc
+Skipping non-existent file: src/chrome/browser/pdf/chrome_pdf_stream_delegate.cc
+Skipping non-existent file: src/chrome/browser/pdf/pdf_extension_util.cc
+Skipping non-existent file: src/chrome/browser/spellchecker/spellcheck_service.cc
+Skipping non-existent file: src/services/device/usb/usb_service_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/v8_initializer.cc
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/v8_initializer.h
+Skipping non-existent file: src/third_party/blink/public/web/web_document_loader.h
+Skipping non-existent file: src/third_party/blink/renderer/core/loader/document_loader.h
+Skipping non-existent file: src/ui/compositor/compositor.cc
+Skipping non-existent file: src/ui/compositor/compositor.h
+Skipping non-existent file: src/ui/views/controls/menu/menu_controller.cc
+Skipping non-existent file: src/extensions/renderer/script_injection.cc
+Skipping non-existent file: src/third_party/blink/public/web/web_local_frame.h
+Skipping non-existent file: src/third_party/blink/public/web/web_script_execution_callback.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/pausable_script_executor.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/pausable_script_executor.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/web_frame_test.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/web_local_frame_impl.h
+Skipping non-existent file: src/content/browser/media/capture/desktop_capture_device.cc
+Skipping non-existent file: src/third_party/blink/public/web/web_blob.h
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_blob.cc
+Skipping non-existent file: src/chrome/browser/picture_in_picture/picture_in_picture_window_manager.cc
+Skipping non-existent file: src/chrome/browser/picture_in_picture/picture_in_picture_window_manager.h
+Skipping non-existent file: src/chrome/browser/ui/views/overlay/video_overlay_window_views.cc
+Skipping non-existent file: src/chrome/browser/ui/views/overlay/video_overlay_window_views.h
+Skipping non-existent file: src/third_party/blink/renderer/modules/websockets/websocket_channel_impl.cc
+Skipping non-existent file: src/gin/object_template_builder.cc
+Skipping non-existent file: src/gin/object_template_builder.h
+Skipping non-existent file: src/extensions/browser/script_injection_tracker.cc
+Skipping non-existent file: src/content/browser/code_cache/generated_code_cache.cc
+Skipping non-existent file: src/content/browser/code_cache/generated_code_cache.h
+Skipping non-existent file: src/content/browser/code_cache/generated_code_cache_browsertest.cc
+Skipping non-existent file: src/content/browser/renderer_host/code_cache_host_impl.cc
+Skipping non-existent file: src/content/common/url_schemes.cc
+Skipping non-existent file: src/content/public/common/content_client.h
+Skipping non-existent file: src/url/url_util.cc
+Skipping non-existent file: src/url/url_util.h
+Skipping non-existent file: src/chrome/browser/file_system_access/chrome_file_system_access_permission_context.h
+Skipping non-existent file: src/ui/gtk/select_file_dialog_linux_gtk.cc
+Skipping non-existent file: src/ui/gtk/select_file_dialog_linux_gtk.h
+Skipping non-existent file: src/ui/shell_dialogs/select_file_dialog.h
+Skipping non-existent file: src/ui/shell_dialogs/select_file_dialog_linux.cc
+Skipping non-existent file: src/ui/shell_dialogs/select_file_dialog_linux.h
+Skipping non-existent file: src/ui/shell_dialogs/select_file_dialog_linux_portal.cc
+Skipping non-existent file: src/ui/shell_dialogs/select_file_dialog_linux_portal.h
+Skipping non-existent file: src/chrome/browser/ui/color/BUILD.gn
+Skipping non-existent file: src/ui/views/window/frame_caption_button.cc
+Skipping non-existent file: src/ui/views/window/frame_caption_button.h
+Skipping non-existent file: src/content/public/common/BUILD.gn
+Skipping non-existent file: src/gpu/command_buffer/service/shared_image/d3d_image_backing_factory.cc
+Skipping non-existent file: src/media/video/renderable_mappable_shared_image_video_frame_pool.cc
+Skipping non-existent file: src/content/browser/media/capture/desktop_capture_device_mac.cc
+Skipping non-existent file: src/content/browser/media/capture/io_surface_capture_device_base_mac.cc
+Skipping non-existent file: src/content/browser/media/capture/io_surface_capture_device_base_mac.h
+Skipping non-existent file: src/content/browser/media/capture/screen_capture_kit_device_mac.mm
+Skipping non-existent file: src/content/browser/renderer_host/media/in_process_video_capture_device_launcher.cc
+Skipping non-existent file: src/content/public/browser/desktop_media_id.h
+Skipping non-existent file: src/media/capture/video_capture_types.h
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
+Skipping non-existent file: src/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
+Skipping non-existent file: src/components/remote_cocoa/common/native_widget_ns_window.mojom
+Skipping non-existent file: src/ui/views/cocoa/native_widget_mac_ns_window_host.h
+Skipping non-existent file: src/ui/views/cocoa/native_widget_mac_ns_window_host.mm
+Skipping non-existent file: src/ui/views/widget/widget.cc
+Skipping non-existent file: src/ui/views/widget/widget.h
+Skipping non-existent file: src/components/input/render_input_router.cc
+Skipping non-existent file: src/components/input/render_input_router.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_impl.cc
+Skipping non-existent file: src/content/browser/web_contents/web_contents_impl.cc
+Skipping non-existent file: src/third_party/blink/public/mojom/use_counter/metrics/css_property_id.mojom
+Skipping non-existent file: src/third_party/blink/renderer/build/scripts/core/css/css_properties.py
+Skipping non-existent file: src/third_party/blink/renderer/core/css/css_properties.json5
+Skipping non-existent file: src/third_party/blink/renderer/core/css/css_property_equality.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/css/resolver/style_builder_converter.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/css/resolver/style_builder_converter.h
+Skipping non-existent file: src/third_party/blink/renderer/core/paint/contoured_border_geometry.cc
+Skipping non-existent file: src/third_party/blink/renderer/platform/BUILD.gn
+Skipping non-existent file: src/third_party/blink/renderer/platform/geometry/contoured_rect.h
+Skipping non-existent file: src/third_party/blink/renderer/platform/geometry/path_builder.cc
+Skipping non-existent file: src/third_party/blink/renderer/platform/runtime_enabled_features.json5
+Skipping non-existent file: src/third_party/simdutf/BUILD.gn
+Skipping non-existent file: src/content/app_shim_remote_cocoa/web_contents_view_cocoa.mm
+Skipping non-existent file: src/components/permissions/permission_util.cc
+Skipping non-existent file: src/content/browser/permissions/permission_controller_impl.cc
+Skipping non-existent file: src/content/browser/permissions/permission_descriptor_util.cc
+Skipping non-existent file: src/third_party/blink/common/permissions/permission_utils.cc
+Skipping non-existent file: src/third_party/blink/public/common/permissions/permission_utils.h
+Skipping non-existent file: src/third_party/blink/public/mojom/permissions/permission.mojom
+Skipping non-existent file: src/third_party/blink/public/platform/web_content_settings_client.h
+Skipping non-existent file: src/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
+Skipping non-existent file: src/third_party/blink/renderer/modules/permissions/permission_utils.cc
+Skipping non-existent file: src/components/spellcheck/browser/windows_spell_checker.cc
+Skipping non-existent file: src/ui/views/view.h
+Skipping non-existent file: src/ui/views/widget/widget_delegate.h
+Skipping non-existent file: src/components/permissions/permission_util.cc
+Skipping non-existent file: src/content/browser/permissions/permission_controller_impl.cc
+Skipping non-existent file: src/content/browser/permissions/permission_descriptor_util.cc
+Skipping non-existent file: src/third_party/blink/common/permissions/permission_utils.cc
+Skipping non-existent file: src/third_party/blink/public/common/permissions/permission_utils.h
+Skipping non-existent file: src/third_party/blink/public/mojom/permissions/permission.mojom
+Skipping non-existent file: src/third_party/blink/renderer/modules/permissions/permission_utils.cc
+Skipping non-existent file: src/ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
+Skipping non-existent file: src/ui/views/widget/desktop_aura/desktop_window_tree_host_win.h
+Skipping non-existent file: src/ui/views/win/hwnd_message_handler.cc
+Skipping non-existent file: src/gin/v8_initializer.cc
+Skipping non-existent file: src/gin/v8_initializer.h
+Skipping non-existent file: src/content/public/renderer/content_renderer_client.h
+Skipping non-existent file: src/content/public/renderer/render_frame_observer.h
+Skipping non-existent file: src/content/renderer/render_frame_impl.cc
+Skipping non-existent file: src/content/renderer/render_frame_impl.h
+Skipping non-existent file: src/content/renderer/service_worker/service_worker_context_client.cc
+Skipping non-existent file: src/content/renderer/service_worker/service_worker_context_client.h
+Skipping non-existent file: src/extensions/renderer/dispatcher.cc
+Skipping non-existent file: src/extensions/renderer/dispatcher.h
+Skipping non-existent file: src/extensions/renderer/extension_frame_helper.cc
+Skipping non-existent file: src/extensions/renderer/extension_frame_helper.h
+Skipping non-existent file: src/third_party/blink/public/web/modules/service_worker/web_service_worker_context_client.h
+Skipping non-existent file: src/third_party/blink/public/web/web_local_frame_client.h
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/local_window_proxy.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_client_impl.h
+Skipping non-existent file: src/third_party/blink/renderer/core/loader/empty_clients.h
+Skipping non-existent file: src/third_party/blink/renderer/modules/service_worker/service_worker_global_scope_proxy.cc
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/referrer_script_info.cc
+Skipping non-existent file: src/third_party/blink/renderer/bindings/core/v8/referrer_script_info.h
+Skipping non-existent file: src/extensions/browser/api/protocol_handlers/protocol_handlers_manager.cc
+Skipping non-existent file: src/tools/clang/scripts/update.py
+Skipping non-existent file: src/chrome/browser/ui/views/status_icons/status_icon_linux_dbus.cc
+Skipping non-existent file: src/chrome/browser/ui/views/status_icons/status_icon_linux_dbus.h
+Skipping non-existent file: src/ui/gtk/gtk_ui.h
+Skipping non-existent file: src/content/browser/renderer_host/render_widget_host_view_base.h
+Skipping non-existent file: src/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
+Skipping non-existent file: src/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
+Skipping non-existent file: src/ui/ozone/platform/wayland/host/wayland_connection.cc
+Skipping non-existent file: src/base/version_info/nix/version_extra_utils.cc
+Skipping non-existent file: src/base/task/sequence_manager/thread_controller_with_message_pump_impl.cc
+Skipping non-existent file: src/media/audio/pulse/pulse_util.cc
+Skipping non-existent file: src/extensions/browser/api/content_settings/content_settings_helpers.cc
+Skipping non-existent file: src/extensions/common/api/web_request/web_request_filter.h
+Skipping non-existent file: src/extensions/common/extension.cc
+Skipping non-existent file: src/extensions/common/url_pattern.cc
+Skipping non-existent file: src/extensions/common/url_pattern.h
+Skipping non-existent file: src/extensions/common/user_script.cc
+Skipping non-existent file: src/url/url_util.cc
+Skipping non-existent file: src/url/url_util.h
+Skipping non-existent file: src/chrome/browser/media/webrtc/native_desktop_media_list.cc
+Skipping non-existent file: src/base/trace_event/builtin_categories.h
+Skipping non-existent file: src/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
+Skipping non-existent file: src/content/browser/devtools/devtools_http_handler.cc
+Skipping non-existent file: src/content/public/browser/devtools_manager_delegate.cc
+Skipping non-existent file: src/content/public/browser/devtools_manager_delegate.h
+Skipping non-existent file: src/third_party/blink/renderer/core/execution_context/window_agent_factory.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/execution_context/window_agent_factory.h
+Skipping non-existent file: src/third_party/blink/renderer/core/loader/document_loader.cc
+Skipping non-existent file: src/content/browser/storage_partition_impl.cc
+Skipping non-existent file: src/content/browser/storage_partition_impl.h
+Skipping non-existent file: src/content/browser/renderer_host/render_frame_host_impl.cc
+Skipping non-existent file: src/content/common/frame.mojom
+Skipping non-existent file: src/content/public/browser/content_browser_client.cc
+Skipping non-existent file: src/content/public/browser/content_browser_client.h
+Skipping non-existent file: src/content/public/renderer/content_renderer_client.h
+Skipping non-existent file: src/content/renderer/render_frame_impl.cc
+Skipping non-existent file: src/content/browser/service_worker/service_worker_version.cc
+Skipping non-existent file: src/content/public/browser/content_browser_client.cc
+Skipping non-existent file: src/content/public/browser/content_browser_client.h
+Skipping non-existent file: src/content/renderer/service_worker/embedded_worker_instance_client_impl.cc
+Skipping non-existent file: src/third_party/blink/public/mojom/service_worker/embedded_worker.mojom
+Skipping non-existent file: src/third_party/blink/public/web/modules/service_worker/web_service_worker_context_proxy.h
+Skipping non-existent file: src/third_party/blink/public/web/web_embedded_worker_start_data.h
+Skipping non-existent file: src/third_party/blink/renderer/core/workers/global_scope_creation_params.h
+Skipping non-existent file: src/third_party/blink/renderer/core/workers/worker_global_scope.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/workers/worker_global_scope.h
+Skipping non-existent file: src/third_party/blink/renderer/modules/exported/web_embedded_worker_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/modules/service_worker/service_worker_global_scope_proxy.cc
+Skipping non-existent file: src/third_party/blink/renderer/modules/service_worker/service_worker_global_scope_proxy.h
+Skipping non-existent file: src/build/toolchain/gcc_toolchain.gni
+Skipping non-existent file: src/extensions/browser/api/webstore_private/webstore_private_api.cc
+Skipping non-existent file: src/content/browser/webauth/authenticator_common_impl.cc
+Skipping non-existent file: src/device/fido/authenticator_get_assertion_response.h
+Skipping non-existent file: src/device/fido/authenticator_make_credential_response.h
+Skipping non-existent file: src/base/files/file_util_win.cc
+Skipping non-existent file: src/dbus/bus.cc
+Skipping non-existent file: src/dbus/bus.h
+Skipping non-existent file: src/components/dbus/thread_linux/dbus_thread_linux.cc
+Skipping non-existent file: src/components/dbus/thread_linux/dbus_thread_linux.h
+Skipping non-existent file: src/build/config/mac/BUILD.gn
+Skipping non-existent file: src/tools/ubsan/ignorelist.txt
+Skipping non-existent file: src/tools/ubsan/vptr_ignorelist.txt
+Skipping non-existent file: src/ui/ozone/platform/wayland/host/wayland_toplevel_window.cc
+Skipping non-existent file: src/device/fido/mac/get_assertion_operation.mm
+Skipping non-existent file: src/device/fido/mac/make_credential_operation.mm
+Skipping non-existent file: src/gpu/ipc/service/gpu_init.cc
+Skipping non-existent file: src/chrome/browser/ui/views/status_icons/status_icon_linux_dbus.cc
+Skipping non-existent file: src/chrome/browser/ui/views/status_icons/status_icon_linux_dbus.h
+Skipping non-existent file: src/chrome/browser/hid/chrome_hid_delegate.cc
+Skipping non-existent file: src/chrome/browser/hid/chrome_hid_delegate.h
+Skipping non-existent file: src/chrome/browser/hid/chrome_hid_delegate_unittest.cc
+Skipping non-existent file: src/chrome/browser/usb/chrome_usb_delegate.cc
+Skipping non-existent file: src/chrome/browser/usb/chrome_usb_delegate.h
+Skipping non-existent file: src/chrome/browser/usb/chrome_usb_delegate_unittest.cc
+Skipping non-existent file: src/content/browser/hid/hid_service.cc
+Skipping non-existent file: src/content/browser/hid/hid_test_utils.h
+Skipping non-existent file: src/content/browser/usb/usb_test_utils.h
+Skipping non-existent file: src/content/browser/usb/web_usb_service_impl.cc
+Skipping non-existent file: src/content/public/browser/hid_delegate.h
+Skipping non-existent file: src/content/public/browser/usb_delegate.h
+Skipping non-existent file: src/content/browser/hid/hid_service.cc
+Skipping non-existent file: src/content/browser/usb/web_usb_service_impl.cc
+Skipping non-existent file: src/components/os_crypt/common/BUILD.gn
+Skipping non-existent file: src/chrome/browser/ui/views/status_icons/status_icon_linux_dbus.cc
+Skipping non-existent file: src/gin/arguments.cc
+Skipping non-existent file: src/gin/arguments.h
+Skipping non-existent file: src/gin/arguments_unittest.cc
+Skipping non-existent file: src/gin/converter.cc
+Skipping non-existent file: src/gin/converter_unittest.cc
+Skipping non-existent file: src/gin/function_template.h
+Skipping non-existent file: src/gin/function_template.h
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_view.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/frame/local_frame_view_test.cc
+Skipping non-existent file: src/components/surface_embed/browser/surface_embed_host.cc
+Skipping non-existent file: src/third_party/blink/public/web/web_plugin_container.h
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
+Skipping non-existent file: src/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
+Skipping non-existent file: src/components/surface_embed/renderer/surface_embed_web_plugin.cc
+Skipping non-existent file: src/components/surface_embed/browser/surface_embed_host.cc
+Skipping non-existent file: src/content/browser/surface_embed/surface_embed_connector_impl.cc
+Skipping non-existent file: src/content/browser/surface_embed/surface_embed_connector_impl.h
+Skipping non-existent file: src/content/public/browser/surface_embed_connector.h
+Skipping non-existent file: src/third_party/boringssl/src/crypto/digest/digest_extra.cc
+Skipping non-existent file: src/third_party/boringssl/src/crypto/fipsmodule/digest/digests.cc.inc
+Skipping non-existent file: src/third_party/boringssl/src/decrepit/evp/evp_do_all.cc
+Skipping non-existent file: src/third_party/boringssl/src/include/openssl/digest.h
+Skipping non-existent file: src/third_party/boringssl/src/crypto/cipher/get_cipher.cc
+Skipping non-existent file: src/third_party/boringssl/src/decrepit/evp/evp_do_all.cc
+Skipping non-existent file: src/third_party/ffmpeg/BUILD.gn
+Skipping non-existent file: src/v8/include/v8-microtask-queue.h
+Skipping non-existent file: src/v8/src/execution/microtask-queue.h
+Skipping non-existent file: src/v8/BUILD.gn
+Skipping non-existent file: src/v8/src/builtins/builtins-trace.cc
+Skipping non-existent file: src/v8/include/cppgc/heap.h
+Skipping non-existent file: src/v8/BUILD.gn
+Skipping non-existent file: src/v8/gni/version_hash_salt.gni
+Skipping non-existent file: src/v8/src/utils/version.cc
+Skipping non-existent file: src/v8/src/utils/version.h
+Skipping non-existent file: src/v8/src/wasm/wasm-serialization.cc
+Skipping non-existent file: src/v8/src/wasm/wasm-serialization.h
+Skipping non-existent file: src/v8/tools/gen-version-hash-salt.py
+Skipping non-existent file: src/third_party/electron_node/configure.py
+Skipping non-existent file: src/third_party/electron_node/node.gni
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.h
+Skipping non-existent file: src/third_party/electron_node/tools/js2c.cc
+Skipping non-existent file: src/third_party/electron_node/tools/search_files.py
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/cjs/loader.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/fs/watchers.js
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.h
+Skipping non-existent file: src/third_party/electron_node/deps/ncrypto/ncrypto.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_common.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_context.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_dh.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_hash.cc
+Skipping non-existent file: src/third_party/electron_node/src/env.h
+Skipping non-existent file: src/third_party/electron_node/src/node_metadata.h
+Skipping non-existent file: src/third_party/electron_node/src/node_options.h
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-crypto-keygen-deprecation.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-crypto-pqc-key-objects-ml-dsa.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-openssl-unreadable-config.js
+Skipping non-existent file: src/third_party/electron_node/deps/uv/docs/src/loop.rst
+Skipping non-existent file: src/third_party/electron_node/deps/uv/include/uv.h
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/unix/async.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/unix/core.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/unix/internal.h
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/unix/loop.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/uv-common.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/uv-common.h
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/win/core.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/test/test-embed.c
+Skipping non-existent file: src/third_party/electron_node/deps/uv/test/test-list.h
+Skipping non-existent file: src/third_party/electron_node/node.gyp
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_util.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_x509.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_buffer.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_i18n.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_ipc_serdes.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_serdes.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_serdes_utils.h
+Skipping non-existent file: src/third_party/electron_node/src/node_trace_events.cc
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-worker-sharedarraybuffer-from-worker-thread.js
+Skipping non-existent file: src/third_party/electron_node/common.gypi
+Skipping non-existent file: src/third_party/electron_node/configure.py
+Skipping non-existent file: src/third_party/electron_node/src/node.h
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/customization_hooks.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/get_format.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/load.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/loader.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/resolve.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/translators.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/url.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/utils.js
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.h
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/translators.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/modules/esm/resolve.js
+Skipping non-existent file: src/third_party/electron_node/src/node_file.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_file.h
+Skipping non-existent file: src/third_party/electron_node/deps/simdjson/simdjson.h
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/inspector/node_string.cc
+Skipping non-existent file: src/third_party/electron_node/src/inspector/node_string.h
+Skipping non-existent file: src/third_party/electron_node/src/api/environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers.cc
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers.h
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/src/node.h
+Skipping non-existent file: src/third_party/electron_node/src/node_main_instance.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_worker.cc
+Skipping non-existent file: src/third_party/electron_node/src/env_properties.h
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.h
+Skipping non-existent file: src/third_party/electron_node/test/fixtures/test-runner/output/describe_it.snapshot
+Skipping non-existent file: src/third_party/electron_node/deps/ada/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/api/environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/base_object-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_context.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_x509.cc
+Skipping non-existent file: src/third_party/electron_node/src/encoding_binding.cc
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/src/inspector/network_agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/js_native_api_v8.h
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node.h
+Skipping non-existent file: src/third_party/electron_node/src/node_blob.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_constants.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_env_var.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_errors.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_file.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_messaging.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_process_methods.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_realm.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_report.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_snapshotable.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_sqlite.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_task_queue.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_url.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_v8.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_wasi.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_webstorage.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_worker.cc
+Skipping non-existent file: src/third_party/electron_node/src/timers.cc
+Skipping non-existent file: src/third_party/electron_node/src/util-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/util.cc
+Skipping non-existent file: src/third_party/electron_node/src/util.h
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/api/environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/base_object-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/base_object.cc
+Skipping non-existent file: src/third_party/electron_node/src/env-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/src/histogram.cc
+Skipping non-existent file: src/third_party/electron_node/src/js_udp_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_context_data.h
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_object_wrap.h
+Skipping non-existent file: src/third_party/electron_node/src/node_process_methods.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_realm-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/node_snapshotable.cc
+Skipping non-existent file: src/third_party/electron_node/src/stream_base-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/udp_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/test/common/globals.js
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_wasm_web_api.cc
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_sqlite.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_util.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_webstorage.cc
+Skipping non-existent file: src/third_party/electron_node/src/crypto/crypto_context.cc
+Skipping non-existent file: src/third_party/electron_node/src/js_native_api_v8.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_util.cc
+Skipping non-existent file: src/third_party/electron_node/src/stream_base.cc
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-v8-serdes.js
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.h
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/node.gni
+Skipping non-existent file: src/third_party/electron_node/src/api/embed_helpers.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_constants.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_external_reference.h
+Skipping non-existent file: src/third_party/electron_node/src/node_snapshot_builder.h
+Skipping non-existent file: src/third_party/electron_node/src/node_snapshot_stub.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_snapshotable.cc
+Skipping non-existent file: src/third_party/electron_node/tools/snapshot/node_mksnapshot.cc
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/src/heap_utils.cc
+Skipping non-existent file: src/third_party/electron_node/src/js_native_api.h
+Skipping non-existent file: src/third_party/electron_node/src/memory_tracker-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/node_builtins.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_http2.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_http2.h
+Skipping non-existent file: src/third_party/electron_node/src/node_union_bytes.h
+Skipping non-existent file: src/third_party/electron_node/deps/uv/src/win/util.c
+Skipping non-existent file: src/third_party/electron_node/deps/sqlite/sqlite3.c
+Skipping non-existent file: src/third_party/electron_node/src/inspector_agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers.h
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/node_task_queue.cc
+Skipping non-existent file: src/third_party/electron_node/src/api/environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/internal_only_v8.cc
+Skipping non-existent file: src/third_party/electron_node/src/js_native_api_v8.cc
+Skipping non-existent file: src/third_party/electron_node/src/module_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_buffer.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_constants.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_modules.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_options.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_sqlite.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_util.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_webstorage.cc
+Skipping non-existent file: src/third_party/electron_node/src/util-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.h
+Skipping non-existent file: src/third_party/electron_node/test/cctest/test_environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_platform.cc
+Skipping non-existent file: src/third_party/electron_node/src/inspector_agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/inspector_agent.h
+Skipping non-existent file: src/third_party/electron_node/src/inspector_js_api.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.h
+Skipping non-existent file: src/third_party/electron_node/src/node_env_var.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_external_reference.h
+Skipping non-existent file: src/third_party/electron_node/src/node_process_object.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_sqlite.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_sqlite.h
+Skipping non-existent file: src/third_party/electron_node/src/node_webstorage.cc
+Skipping non-existent file: src/third_party/electron_node/src/async_context_frame.cc
+Skipping non-existent file: src/third_party/electron_node/benchmark/misc/trace.js
+Skipping non-existent file: src/third_party/electron_node/common.gypi
+Skipping non-existent file: src/third_party/electron_node/configure.py
+Skipping non-existent file: src/third_party/electron_node/lib/internal/console/constructor.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/constants.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/http.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/perf/usertiming.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/trace_events.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/trace_events_async_hooks.js
+Skipping non-existent file: src/third_party/electron_node/lib/internal/util/debuglog.js
+Skipping non-existent file: src/third_party/electron_node/node.gyp
+Skipping non-existent file: src/third_party/electron_node/src/api/environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/debug_utils.h
+Skipping non-existent file: src/third_party/electron_node/src/inspector/node_inspector.gypi
+Skipping non-existent file: src/third_party/electron_node/src/inspector_agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_constants.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_dir.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_file.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_internals.h
+Skipping non-existent file: src/third_party/electron_node/src/node_options.h
+Skipping non-existent file: src/third_party/electron_node/src/node_platform.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_platform.h
+Skipping non-existent file: src/third_party/electron_node/src/node_trace_events.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent_perfetto.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent_perfetto.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event_perfetto.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event_perfetto.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/traced_value.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/traced_value.h
+Skipping non-existent file: src/third_party/electron_node/test/common/index.js
+Skipping non-existent file: src/third_party/electron_node/test/common/index.mjs
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-bootstrap-modules.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-inspector-tracing-domain.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-module-print-timing.mjs
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-permission-fs-write-trace-events.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-all.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-api.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-async-hooks-dynamic.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-async-hooks-worker.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-async-hooks.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-binding.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-bootstrap.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-console.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-dynamic-enable.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-environment.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-file-pattern.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-fs-async.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-fs-sync.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-get-category-enabled-buffer.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-http.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-metadata.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-net-abstract-socket.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-net.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-none.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-perfetto-pftrace.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-process-exit.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-promises.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-threadpool.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-v8.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-vm.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-worker-metadata-with-name.js
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-trace-events-worker-metadata.js
+Skipping non-existent file: src/third_party/electron_node/tools/v8_gypfiles/features.gypi
+Skipping non-existent file: src/third_party/electron_node/tools/v8_gypfiles/v8.gyp
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-fs-rm.js
+Skipping non-existent file: src/third_party/electron_node/node.gni
+Skipping non-existent file: src/third_party/electron_node/src/async_wrap.cc
+Skipping non-existent file: src/third_party/electron_node/src/env.cc
+Skipping non-existent file: src/third_party/electron_node/src/node.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_contextify.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_dir.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_file.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_internals.h
+Skipping non-existent file: src/third_party/electron_node/src/node_trace_events.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent_perfetto.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/agent_perfetto.h
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event_perfetto.cc
+Skipping non-existent file: src/third_party/electron_node/src/tracing/trace_event_perfetto.h
+Skipping non-existent file: src/third_party/electron_node/unofficial.gni
+Skipping non-existent file: src/third_party/electron_node/src/node_wasi.cc
+Skipping non-existent file: src/third_party/electron_node/src/node.cc
+Skipping non-existent file: src/third_party/electron_node/src/api/hooks.cc
+Skipping non-existent file: src/third_party/electron_node/test/addons/worker-addon/binding.cc
+Skipping non-existent file: src/third_party/electron_node/src/api/hooks.cc
+Skipping non-existent file: src/third_party/electron_node/test/cctest/test_environment.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_binding.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_file.cc
+Skipping non-existent file: src/third_party/electron_node/test/parallel/test-fs-rm.js
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers.cc
+Skipping non-existent file: src/third_party/electron_node/src/cppgc_helpers.h
+Skipping non-existent file: src/third_party/electron_node/src/node_realm-inl.h
+Skipping non-existent file: src/third_party/electron_node/src/node_realm.cc
+Skipping non-existent file: src/third_party/electron_node/src/node_realm.h
+Skipping non-existent file: src/third_party/electron_node/test/cctest/test_cppgc.cc
+Skipping non-existent file: src/third_party/nan/.yarnrc.yml
+Skipping non-existent file: src/third_party/nan/yarn.lock
+Skipping non-existent file: src/third_party/libaddressinput/src/cpp/src/language.cc
+Skipping non-existent file: src/third_party/perfetto/include/perfetto/ext/base/sys_types.h
+Skipping non-existent file: src/third_party/webrtc/modules/desktop_capture/screen_capturer_linux.cc
+Skipping non-existent file: src/third_party/webrtc/modules/desktop_capture/window_capturer_linux.cc
+Skipping non-existent file: src/third_party/sqlite/src/amalgamation/rename_exports.h
+
+src/electron (Elapsed: 0:00:00)
+----------------------------------------
+[0:00:00] Started.
+_____ src/electron at refs/remotes/origin/main
+[0:00:00] ________ unmanaged solution; skipping src/electron
+[0:00:00] Finished running: git rev-parse --verify HEAD
+[0:00:00] Finished.
+----------------------------------------
+[0:01:00] Still working on:
+[0:01:00]   src
+[0:01:10] Still working on:
+[0:01:10]   src
+[0:01:20] Still working on:
+[0:01:20]   src
+[0:01:30] Still working on:
+[0:01:30]   src
+[0:01:40] Still working on:
+[0:01:40]   src
+[0:01:50] Still working on:
+[0:01:50]   src
+[0:02:00] Still working on:
+[0:02:00]   src
+[0:02:10] Still working on:
+[0:02:10]   src
+[0:02:20] Still working on:
+[0:02:20]   src
+[0:02:30] Still working on:
+[0:02:30]   src
+[0:02:40] Still working on:
+[0:02:40]   src
+[0:02:50] Still working on:
+[0:02:50]   src
+[0:03:00] Still working on:
+[0:03:00]   src
+[0:03:10] Still working on:
+[0:03:10]   src
+[0:03:20] Still working on:
+[0:03:20]   src
+[0:03:30] Still working on:
+[0:03:30]   src
+[0:03:40] Still working on:
+[0:03:40]   src
+[0:03:50] Still working on:
+[0:03:50]   src
+[0:04:00] Still working on:
+[0:04:00]   src
+[0:04:10] Still working on:
+[0:04:10]   src
+[0:04:20] Still working on:
+[0:04:20]   src
+[0:04:30] Still working on:
+[0:04:30]   src
+[0:04:40] Still working on:
+[0:04:40]   src
+[0:04:50] Still working on:
+[0:04:50]   src
+[0:05:00] Still working on:
+[0:05:00]   src
+[0:05:10] Still working on:
+[0:05:10]   src
+[0:05:20] Still working on:
+[0:05:20]   src
+[0:05:30] Still working on:
+[0:05:30]   src
+[0:05:40] Still working on:
+[0:05:40]   src
+[0:05:50] Still working on:
+[0:05:50]   src
+[0:06:00] Still working on:
+[0:06:00]   src
+[0:06:10] Still working on:
+[0:06:10]   src
+[0:06:20] Still working on:
+[0:06:20]   src
+[0:06:30] Still working on:
+[0:06:30]   src
+[0:06:40] Still working on:
+[0:06:40]   src
+[0:06:50] Still working on:
+[0:06:50]   src
+[0:07:00] Still working on:
+[0:07:00]   src
+[0:07:10] Still working on:
+[0:07:10]   src
+[0:07:20] Still working on:
+[0:07:20]   src
+[0:07:30] Still working on:
+[0:07:30]   src
+[0:07:40] Still working on:
+[0:07:40]   src
+[0:07:50] Still working on:
+[0:07:50]   src
+[0:08:00] Still working on:
+[0:08:00]   src
+[0:08:10] Still working on:
+[0:08:10]   src
+[0:08:20] Still working on:
+[0:08:20]   src
+[0:08:30] Still working on:
+[0:08:30]   src
+[0:08:40] Still working on:
+[0:08:40]   src
+[0:08:50] Still working on:
+[0:08:50]   src
+[0:09:00] Still working on:
+[0:09:00]   src
+[0:09:10] Still working on:
+[0:09:10]   src
+[0:09:20] Still working on:
+[0:09:20]   src
+[0:09:30] Still working on:
+[0:09:30]   src
+[0:09:40] Still working on:
+[0:09:40]   src
+[0:09:50] Still working on:
+[0:09:50]   src
+[0:10:00] Still working on:
+[0:10:00]   src
+[0:10:10] Still working on:
+[0:10:10]   src
+[0:10:20] Still working on:
+[0:10:20]   src
+[0:10:30] Still working on:
+[0:10:30]   src
+[0:10:40] Still working on:
+[0:10:40]   src
+[0:10:50] Still working on:
+[0:10:50]   src
+[0:11:00] Still working on:
+[0:11:00]   src
+[0:11:10] Still working on:
+[0:11:10]   src
+[0:11:20] Still working on:
+[0:11:20]   src
+[0:11:30] Still working on:
+[0:11:30]   src
+[0:11:40] Still working on:
+[0:11:40]   src
+[0:11:50] Still working on:
+[0:11:50]   src
+[0:12:00] Still working on:
+[0:12:00]   src
+[0:12:10] Still working on:
+[0:12:10]   src
+[0:12:20] Still working on:
+[0:12:20]   src
+[0:12:30] Still working on:
+[0:12:30]   src
+[0:12:40] Still working on:
+[0:12:40]   src
+[0:12:50] Still working on:
+[0:12:50]   src
+[0:13:00] Still working on:
+[0:13:00]   src
+[0:13:10] Still working on:
+[0:13:10]   src
+[0:13:20] Still working on:
+[0:13:20]   src
+[0:13:30] Still working on:
+[0:13:30]   src
+[0:13:40] Still working on:
+[0:13:40]   src
+[0:13:50] Still working on:
+[0:13:50]   src
+[0:14:00] Still working on:
+[0:14:00]   src
+[0:14:10] Still working on:
+[0:14:10]   src
+[0:14:20] Still working on:
+[0:14:20]   src
+[0:14:30] Still working on:
+[0:14:30]   src
+[0:14:40] Still working on:
+[0:14:40]   src
+[0:14:50] Still working on:
+[0:14:50]   src
+[0:15:00] Still working on:
+[0:15:00]   src
+[0:15:10] Still working on:
+[0:15:10]   src
+[0:15:20] Still working on:
+[0:15:20]   src
+[0:15:30] Still working on:
+[0:15:30]   src
+[0:15:40] Still working on:
+[0:15:40]   src
+[0:15:50] Still working on:
+[0:15:50]   src
+[0:16:00] Still working on:
+[0:16:00]   src
+[0:16:10] Still working on:
+[0:16:10]   src
+[0:16:20] Still working on:
+[0:16:20]   src
+[0:16:30] Still working on:
+[0:16:30]   src
+[0:16:40] Still working on:
+[0:16:40]   src
+[0:16:50] Still working on:
+[0:16:50]   src
+[0:17:00] Still working on:
+[0:17:00]   src
+[0:17:10] Still working on:
+[0:17:10]   src
+[0:17:20] Still working on:
+[0:17:20]   src
+[0:17:30] Still working on:
+[0:17:30]   src
+[0:17:40] Still working on:
+[0:17:40]   src
+[0:17:50] Still working on:
+[0:17:50]   src
+[0:18:00] Still working on:
+[0:18:00]   src
+[0:18:10] Still working on:
+[0:18:10]   src
+[0:18:20] Still working on:
+[0:18:20]   src
+[0:18:30] Still working on:
+[0:18:30]   src
+[0:18:40] Still working on:
+[0:18:40]   src
+[0:18:50] Still working on:
+[0:18:50]   src
+[0:19:00] Still working on:
+[0:19:00]   src
+[0:19:10] Still working on:
+[0:19:10]   src
+[0:19:20] Still working on:
+[0:19:20]   src
+[0:19:30] Still working on:
+[0:19:30]   src
+[0:19:40] Still working on:
+[0:19:40]   src
+[0:19:50] Still working on:
+[0:19:50]   src
+[0:20:00] Still working on:
+[0:20:00]   src
+[0:20:10] Still working on:
+[0:20:10]   src
+[0:20:20] Still working on:
+[0:20:20]   src
+[0:20:30] Still working on:
+[0:20:30]   src
+[0:20:40] Still working on:
+[0:20:40]   src
+[0:20:50] Still working on:
+[0:20:50]   src
+[0:21:00] Still working on:
+[0:21:00]   src
+[0:21:10] Still working on:
+[0:21:10]   src
+[0:21:20] Still working on:
+[0:21:20]   src
+[0:21:30] Still working on:
+[0:21:30]   src
+[0:21:40] Still working on:
+[0:21:40]   src
+[0:21:50] Still working on:
+[0:21:50]   src
+[0:22:00] Still working on:
+[0:22:00]   src
+[0:22:10] Still working on:
+[0:22:10]   src
+[0:22:20] Still working on:
+[0:22:20]   src
+[0:22:30] Still working on:
+[0:22:30]   src
+[0:22:40] Still working on:
+[0:22:40]   src
+[0:22:50] Still working on:
+[0:22:50]   src
+[0:23:00] Still working on:
+[0:23:00]   src
+[0:23:10] Still working on:
+[0:23:10]   src
+[0:23:20] Still working on:
+[0:23:20]   src
+[0:23:30] Still working on:
+[0:23:30]   src
+[0:23:40] Still working on:
+[0:23:40]   src
+[0:23:50] Still working on:
+[0:23:50]   src
+[0:24:00] Still working on:
+[0:24:00]   src
+[0:24:10] Still working on:
+[0:24:10]   src
+[0:24:20] Still working on:
+[0:24:20]   src
+[0:24:30] Still working on:
+[0:24:30]   src
+[0:24:40] Still working on:
+[0:24:40]   src
+[0:24:50] Still working on:
+[0:24:50]   src
+[0:25:00] Still working on:
+[0:25:00]   src
+[0:25:10] Still working on:
+[0:25:10]   src
+[0:25:20] Still working on:
+[0:25:20]   src
+[0:25:30] Still working on:
+[0:25:30]   src
+[0:25:40] Still working on:
+[0:25:40]   src
+[0:25:50] Still working on:
+[0:25:50]   src
+[0:26:00] Still working on:
+[0:26:00]   src
+[0:26:10] Still working on:
+[0:26:10]   src
+[0:26:20] Still working on:
+[0:26:20]   src
+[0:26:30] Still working on:
+[0:26:30]   src
+[0:26:40] Still working on:
+[0:26:40]   src
+[0:26:50] Still working on:
+[0:26:50]   src
+[0:27:01] Still working on:
+[0:27:01]   src
+[0:27:11] Still working on:
+[0:27:11]   src
+[0:27:21] Still working on:
+[0:27:21]   src
+[0:27:31] Still working on:
+[0:27:31]   src
+[0:27:41] Still working on:
+[0:27:41]   src
+[0:27:51] Still working on:
+[0:27:51]   src
+[0:28:01] Still working on:
+[0:28:01]   src
+[0:28:11] Still working on:
+[0:28:11]   src
+[0:28:21] Still working on:
+[0:28:21]   src
+[0:28:31] Still working on:
+[0:28:31]   src
+[0:28:41] Still working on:
+[0:28:41]   src
+[0:28:51] Still working on:
+[0:28:51]   src
+[0:29:01] Still working on:
+[0:29:01]   src
+[0:29:11] Still working on:
+[0:29:11]   src
+[0:29:21] Still working on:
+[0:29:21]   src
+[0:29:31] Still working on:
+[0:29:31]   src
+[0:29:41] Still working on:
+[0:29:41]   src
+[0:29:51] Still working on:
+[0:29:51]   src
+[0:30:01] Still working on:
+[0:30:01]   src
+[0:30:11] Still working on:
+[0:30:11]   src
+[0:30:21] Still working on:
+[0:30:21]   src
+[0:30:31] Still working on:
+[0:30:31]   src
+[0:30:41] Still working on:
+[0:30:41]   src
+[0:30:51] Still working on:
+[0:30:51]   src
+[0:31:01] Still working on:
+[0:31:01]   src
+[0:31:11] Still working on:
+[0:31:11]   src
+[0:31:21] Still working on:
+[0:31:21]   src
+[0:31:31] Still working on:
+[0:31:31]   src
+[0:31:41] Still working on:
+[0:31:41]   src
+[0:31:51] Still working on:
+[0:31:51]   src
+[0:32:01] Still working on:
+[0:32:01]   src
+[0:32:11] Still working on:
+[0:32:11]   src
+[0:32:21] Still working on:
+[0:32:21]   src
+[0:32:31] Still working on:
+[0:32:31]   src
+[0:32:41] Still working on:
+[0:32:41]   src
+[0:32:51] Still working on:
+[0:32:51]   src
+[0:33:01] Still working on:
+[0:33:01]   src
+[0:33:11] Still working on:
+[0:33:11]   src
+[0:33:21] Still working on:
+[0:33:21]   src
+[0:33:31] Still working on:
+[0:33:31]   src
+[0:33:41] Still working on:
+[0:33:41]   src
+[0:33:51] Still working on:
+[0:33:51]   src
+[0:34:01] Still working on:
+[0:34:01]   src
+[0:34:11] Still working on:
+[0:34:11]   src
+[0:34:21] Still working on:
+[0:34:21]   src
+[0:34:31] Still working on:
+[0:34:31]   src
+[0:34:41] Still working on:
+[0:34:41]   src
+[0:34:51] Still working on:
+[0:34:51]   src
+[0:35:01] Still working on:
+[0:35:01]   src
+[0:35:11] Still working on:
+[0:35:11]   src
+2>WARNING: subprocess '"git" "-c" "core.deltaBaseCacheLimit=2g" "clone" "--no-checkout" "--progress" "--verbose" "https://chromium.googlesource.com/chromium/src.git" "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/_gclient_src_7zy_hjd0"' in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src failed; will retry after a short nap...
+[0:35:21] Still working on:
+[0:35:21]   src
+[0:35:31] Still working on:
+[0:35:31]   src
+[0:35:41] Still working on:
+[0:35:41]   src
+[0:35:51] Still working on:
+[0:35:51]   src
+[0:36:01] Still working on:
+[0:36:01]   src
+[0:36:11] Still working on:
+[0:36:11]   src
+[0:36:21] Still working on:
+[0:36:21]   src
+[0:36:31] Still working on:
+[0:36:31]   src
+[0:36:41] Still working on:
+[0:36:41]   src
+[0:36:51] Still working on:
+[0:36:51]   src
+[0:37:01] Still working on:
+[0:37:01]   src
+[0:37:11] Still working on:
+[0:37:11]   src
+[0:37:21] Still working on:
+[0:37:21]   src
+[0:37:31] Still working on:
+[0:37:31]   src
+[0:37:41] Still working on:
+[0:37:41]   src
+[0:37:51] Still working on:
+[0:37:51]   src
+[0:38:01] Still working on:
+[0:38:01]   src
+[0:38:11] Still working on:
+[0:38:11]   src
+[0:38:21] Still working on:
+[0:38:21]   src
+[0:38:31] Still working on:
+[0:38:31]   src
+[0:38:41] Still working on:
+[0:38:41]   src
+[0:38:51] Still working on:
+[0:38:51]   src
+[0:39:01] Still working on:
+[0:39:01]   src
+[0:39:11] Still working on:
+[0:39:11]   src
+[0:39:21] Still working on:
+[0:39:21]   src
+[0:39:31] Still working on:
+[0:39:31]   src
+[0:39:41] Still working on:
+[0:39:41]   src
+[0:39:51] Still working on:
+[0:39:51]   src
+[0:40:01] Still working on:
+[0:40:01]   src
+[0:40:11] Still working on:
+[0:40:11]   src
+[0:40:21] Still working on:
+[0:40:21]   src
+[0:40:31] Still working on:
+[0:40:31]   src
+[0:40:41] Still working on:
+[0:40:41]   src
+[0:40:51] Still working on:
+[0:40:51]   src
+[0:41:01] Still working on:
+[0:41:01]   src
+[0:41:11] Still working on:
+[0:41:11]   src
+[0:41:21] Still working on:
+[0:41:21]   src
+[0:41:31] Still working on:
+[0:41:31]   src
+[0:41:41] Still working on:
+[0:41:41]   src
+[0:41:51] Still working on:
+[0:41:51]   src
+[0:42:01] Still working on:
+[0:42:01]   src
+[0:42:11] Still working on:
+[0:42:11]   src
+[0:42:21] Still working on:
+[0:42:21]   src
+[0:42:31] Still working on:
+[0:42:31]   src
+[0:42:41] Still working on:
+[0:42:41]   src
+[0:42:51] Still working on:
+[0:42:51]   src
+[0:43:01] Still working on:
+[0:43:01]   src
+[0:43:11] Still working on:
+[0:43:11]   src
+[0:43:21] Still working on:
+[0:43:21]   src
+[0:43:31] Still working on:
+[0:43:31]   src
+[0:43:41] Still working on:
+[0:43:41]   src
+[0:43:51] Still working on:
+[0:43:51]   src
+[0:44:01] Still working on:
+[0:44:01]   src
+[0:44:11] Still working on:
+[0:44:11]   src
+[0:44:21] Still working on:
+[0:44:21]   src
+[0:44:31] Still working on:
+[0:44:31]   src
+[0:44:41] Still working on:
+[0:44:41]   src
+[0:44:51] Still working on:
+[0:44:51]   src
+[0:45:01] Still working on:
+[0:45:01]   src
+[0:45:11] Still working on:
+[0:45:11]   src
+[0:45:21] Still working on:
+[0:45:21]   src
+[0:45:31] Still working on:
+[0:45:31]   src
+[0:45:41] Still working on:
+[0:45:41]   src
+[0:45:51] Still working on:
+[0:45:51]   src
+[0:46:01] Still working on:
+[0:46:01]   src
+[0:46:11] Still working on:
+[0:46:11]   src
+[0:46:21] Still working on:
+[0:46:21]   src
+[0:46:31] Still working on:
+[0:46:31]   src
+[0:46:41] Still working on:
+[0:46:41]   src
+[0:46:51] Still working on:
+[0:46:51]   src
+[0:47:01] Still working on:
+[0:47:01]   src
+[0:47:11] Still working on:
+[0:47:11]   src
+[0:47:21] Still working on:
+[0:47:21]   src
+[0:47:31] Still working on:
+[0:47:31]   src
+[0:47:41] Still working on:
+[0:47:41]   src
+[0:47:51] Still working on:
+[0:47:51]   src
+[0:48:01] Still working on:
+[0:48:01]   src
+[0:48:11] Still working on:
+[0:48:11]   src
+[0:48:21] Still working on:
+[0:48:21]   src

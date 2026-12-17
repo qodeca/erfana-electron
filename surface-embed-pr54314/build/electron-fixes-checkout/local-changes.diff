@@ -1,0 +1,143 @@
+diff --git a/lib/browser/guest-view-manager.ts b/lib/browser/guest-view-manager.ts
+index b61364c..2f87187 100644
+--- a/lib/browser/guest-view-manager.ts
++++ b/lib/browser/guest-view-manager.ts
+@@ -229,6 +229,35 @@ const detachGuest = function (embedder: Electron.WebContents, guestInstanceId: n
+   }
+ };
+ 
++// Destroy the guests whose embedder document is gone. A guest used to be an
++// inner WebContents that the embedder's frame tree destroyed together with the
++// document. Now that the browser owns it, a reload or navigation of the
++// embedder (which does not run the element's disconnectedCallback) would
++// otherwise leave it running with nothing left to display it.
++const destroyGuestsOfReplacedDocument = function (
++  embedder: Electron.WebContents,
++  frameTreeNodeId: number,
++  isMainFrame: boolean
++) {
++  for (const [guestInstanceId, guestInstance] of guestInstances) {
++    if (guestInstance.embedder !== embedder) continue;
++    const frame = guestInstance.embedderFrame;
++    // Subframes of the replaced document are already destroyed by now.
++    const documentGone = frame ? frame.isDestroyed() || frame.frameTreeNodeId === frameTreeNodeId : isMainFrame;
++    if (documentGone) {
++      detachGuest(embedder, guestInstanceId);
++    }
++  }
++};
++
++const destroyGuestsOfEmbedder = function (embedder: Electron.WebContents) {
++  for (const [guestInstanceId, guestInstance] of guestInstances) {
++    if (guestInstance.embedder === embedder) {
++      detachGuest(embedder, guestInstanceId);
++    }
++  }
++};
++
+ // Once an embedder has had a guest attached we watch it for destruction to
+ // destroy any remaining guests.
+ const watchedEmbedders = new Set<Electron.WebContents>();
+@@ -238,6 +267,18 @@ const watchEmbedder = function (embedder: Electron.WebContents) {
+   }
+   watchedEmbedders.add(embedder);
+ 
++  embedder.on(
++    '-frame-document-replaced' as any,
++    (_event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => {
++      destroyGuestsOfReplacedDocument(embedder, frameTreeNodeId, isMainFrame);
++    }
++  );
++
++  // The documents of a crashed embedder renderer are gone as well.
++  embedder.on('render-process-gone', () => {
++    destroyGuestsOfEmbedder(embedder);
++  });
++
+   embedder.once('will-destroy' as any, () => {
+     // Usually the guestInstances is cleared when guest is destroyed, but it
+     // may happen that the embedder gets manually destroyed earlier than guest,
+diff --git a/patches/chromium/.patches b/patches/chromium/.patches
+index d767a59..3eb5f35 100644
+--- a/patches/chromium/.patches
++++ b/patches/chromium/.patches
+@@ -149,3 +149,5 @@ gin_take_the_callback_by_const_reference_in.patch
+ gin_mark_invoker_as_stack_allocated_and_drop_raw_ptr_for_its.patch
+ cherry-pick-0728ae248ac5.patch
+ tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
++surface_embed_size_the_child_to_the_untransformed_embed_box.patch
++surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch
+diff --git a/shell/browser/api/electron_api_web_contents.cc b/shell/browser/api/electron_api_web_contents.cc
+index be31cc2..0ca97b3 100644
+--- a/shell/browser/api/electron_api_web_contents.cc
++++ b/shell/browser/api/electron_api_web_contents.cc
+@@ -3578,6 +3578,18 @@ void WebContents::DidFinishNavigation(
+     frame_process_id = frame_host->GetProcess()->GetID().GetUnsafeValue();
+     frame_routing_id = frame_host->GetRoutingID();
+   }
++
++  // A cross-document commit replaces the frame's document, also when the new
++  // document is an error page. <webview> guests are owned by the browser, not
++  // by the embedder's frame tree, so nothing else destroys the guests of the
++  // document that just went away (a reload does not run the element's
++  // disconnectedCallback). Let guest-view-manager know.
++  if (!navigation_handle->IsSameDocument()) {
++    Emit("-frame-document-replaced",
++         navigation_handle->GetFrameTreeNodeId().value(),
++         navigation_handle->IsInPrimaryMainFrame());
++  }
++
+   if (!navigation_handle->IsErrorPage()) {
+     auto url = navigation_handle->GetURL();
+     bool is_same_document = navigation_handle->IsSameDocument();
+diff --git a/spec/webview.spec.ts b/spec/webview.spec.ts
+index b8d1fb8..08232b4 100644
+--- a/spec/webview.spec.ts
++++ b/spec/webview.spec.ts
+@@ -278,6 +278,46 @@ describe('<webview> tag', function () {
+     });
+   });
+ 
++  describe('guest lifetime', () => {
++    afterEach(closeAllWindows);
++
++    const createWindowWithAttachedWebview = async () => {
++      const w = new BrowserWindow({
++        show: false,
++        webPreferences: {
++          webviewTag: true,
++          nodeIntegration: true,
++          contextIsolation: false
++        }
++      });
++      const didAttachWebview = once(w.webContents, 'did-attach-webview') as Promise<[any, WebContents]>;
++      w.loadFile(path.join(fixtures, 'pages', 'webview-did-attach-event.html'));
++      const [, guest] = await didAttachWebview;
++      return { w, guest };
++    };
++
++    it('destroys the guest when the embedder navigates to another page', async () => {
++      const { w, guest } = await createWindowWithAttachedWebview();
++      const guestDestroyed = once(guest, 'destroyed');
++      // The new page has no <webview>, so nothing re-uses the old element slot.
++      await w.loadURL('about:blank');
++      await guestDestroyed;
++      expect(guest.isDestroyed()).to.be.true();
++    });
++
++    it('destroys the old guest when the embedder reloads', async () => {
++      const { w, guest } = await createWindowWithAttachedWebview();
++      const guestDestroyed = once(guest, 'destroyed');
++      const didAttachAgain = once(w.webContents, 'did-attach-webview') as Promise<[any, WebContents]>;
++      w.webContents.reload();
++      await guestDestroyed;
++      const [, newGuest] = await didAttachAgain;
++      expect(newGuest.id).to.not.equal(guest.id);
++      expect(guest.isDestroyed()).to.be.true();
++      expect(newGuest.isDestroyed()).to.be.false();
++    });
++  });
++
+   describe('did-attach event', () => {
+     afterEach(closeAllWindows);
+     it('is emitted when a webview has been attached', async () => {

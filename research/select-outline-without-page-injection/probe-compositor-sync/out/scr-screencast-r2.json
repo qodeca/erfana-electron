@@ -1,0 +1,34 @@
+{
+ "mode": "screencast",
+ "busy": 0,
+ "speed": 300,
+ "dist": 2400,
+ "dpr": 1,
+ "hz": 30,
+ "updates": 251,
+ "finalScrollY": 2400,
+ "versions": "44.9.3/152.0.7977.167",
+ "samples": [
+  {
+   "t": 2282,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 7963,
+   "redTop": 278,
+   "redN": 20,
+   "blueTop": 298,
+   "blueN": 150
+  },
+  {
+   "t": 11549,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  }
+ ]
+}

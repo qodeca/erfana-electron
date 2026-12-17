@@ -1,0 +1,133 @@
+{
+ "tag": "rl-emulate1",
+ "started": "2026-12-17T08:40:39.098Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app-fixed",
+  "--out=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/evidence/out",
+  "--tag=rl-emulate1",
+  "--checks=7b",
+  "--tmp=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/evidence/tmp",
+  "--watchdog=120000",
+  "--emulate-fix3=1"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/evidence/tmp/se-probe-hsnpvh",
+ "checks": {
+  "7b": {
+   "rounds": [
+    {
+     "withDebugger": false,
+     "guestId": 3,
+     "destroyedWithin4s": true,
+     "stillRunning": null,
+     "hostWebContents": null
+    },
+    {
+     "withDebugger": false,
+     "guestId": 4,
+     "destroyedWithin4s": true,
+     "stillRunning": null,
+     "hostWebContents": null
+    },
+    {
+     "withDebugger": true,
+     "guestId": 5,
+     "destroyedWithin4s": true,
+     "stillRunning": null,
+     "hostWebContents": null
+    },
+    {
+     "withDebugger": true,
+     "guestId": 6,
+     "destroyedWithin4s": true,
+     "stillRunning": null,
+     "hostWebContents": null
+    }
+   ],
+   "webContentsAfter": [
+    "window#1"
+   ],
+   "leakedGuests": 0,
+   "metricsTabs": 1,
+   "afterManualClose": [
+    "window#1"
+   ]
+  },
+  "7b-ms": 4713
+ },
+ "events": [
+  {
+   "t": "emulate-fix3-destroy",
+   "why": "did-frame-navigate",
+   "guest": 3
+  },
+  {
+   "t": "emulate-fix3-destroy",
+   "why": "did-frame-navigate",
+   "guest": 4
+  },
+  {
+   "t": "emulate-fix3-destroy",
+   "why": "did-frame-navigate",
+   "guest": 5
+  },
+  {
+   "t": "emulate-fix3-destroy",
+   "why": "did-frame-navigate",
+   "guest": 6
+  }
+ ],
+ "profileDir": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/evidence/tmp/se-probe-hsnpvh/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/fixes/evidence/tmp/se-probe-hsnpvh/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:55529/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:40:44.694Z",
+ "gateLogCount": 6
+}

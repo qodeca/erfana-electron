@@ -1,0 +1,5 @@
+APP|electron|pid=11201
+  application|electron|￼
+    frame|SE probe host|
+
+--stderr--

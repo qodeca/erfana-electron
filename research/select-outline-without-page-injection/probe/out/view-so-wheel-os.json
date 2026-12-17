@@ -1,0 +1,186 @@
+{
+ "tag": "view-so-wheel",
+ "electron": "44.9.3",
+ "chrome": "152.0.7977.167",
+ "scale": 1,
+ "hz": 30,
+ "baseline": 19,
+ "restScan": {
+  "blue": 480,
+  "green": 499,
+  "mag": -1,
+  "greenPx": 498,
+  "magPx": 0,
+  "greenAll": 724,
+  "magAll": 0
+ },
+ "results": [
+  {
+   "kind": "page",
+   "captures": 28,
+   "ms": 1239,
+   "lags": [
+    0,
+    1,
+    0,
+    4,
+    8,
+    11,
+    13,
+    15,
+    17,
+    19,
+    20,
+    21,
+    20,
+    21,
+    19,
+    19,
+    19,
+    19,
+    19,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    18,
+    19
+   ],
+   "greenMissing": 0,
+   "magPresent": 0,
+   "blueTops": [
+    480,
+    479,
+    477,
+    473,
+    465,
+    454,
+    441,
+    426,
+    409,
+    390,
+    370,
+    349,
+    329,
+    308,
+    289,
+    270,
+    251,
+    232,
+    213,
+    193,
+    174,
+    154,
+    134,
+    114,
+    94,
+    74,
+    56,
+    37
+   ],
+   "afterLag": {
+    "blue": -1,
+    "green": 0,
+    "mag": -1,
+    "greenPx": 498,
+    "magPx": 0,
+    "greenAll": 656,
+    "magAll": 0
+   }
+  },
+  {
+   "kind": "os",
+   "captures": 4,
+   "ms": 8814,
+   "lags": [
+    4,
+    -23,
+    1,
+    -8
+   ],
+   "greenMissing": 0,
+   "magPresent": 0,
+   "blueTops": [
+    507,
+    456,
+    291,
+    482
+   ],
+   "afterLag": null
+  }
+ ],
+ "page": {
+  "before": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 0,
+   "ev": {
+    "scroll": 1
+   },
+   "fromPoint": "box",
+   "scrollY": 400,
+   "boxTop": 500
+  },
+  "afterScroll": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 0,
+   "ev": {
+    "scroll": 196,
+    "wheel": 350
+   },
+   "fromPoint": "box",
+   "scrollY": 400,
+   "boxTop": 500
+  },
+  "afterClick": {
+   "nodes": 8,
+   "htmlLen": 2053,
+   "styleHash": -824316638,
+   "styleProps": 477,
+   "sheets": 0,
+   "scrollW": 800,
+   "scrollH": 6000,
+   "mut": 1,
+   "clicks": 2,
+   "ev": {
+    "scroll": 196,
+    "wheel": 350,
+    "pointerover": 1,
+    "mouseover": 1,
+    "mousemove": 1,
+    "mousedown": 2,
+    "mouseup": 2,
+    "click": 2
+   },
+   "fromPoint": "box",
+   "scrollY": 400,
+   "boxTop": 500
+  }
+ },
+ "overlayAfterClick": {
+  "blue": 480,
+  "green": 499,
+  "mag": -1,
+  "greenPx": 498,
+  "magPx": 0,
+  "greenAll": 724,
+  "magAll": 0
+ },
+ "swallowed": 0
+}

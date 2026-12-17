@@ -1,0 +1,2 @@
+import("//electron/build/args/testing.gn")
+mac_sdk_path = "//out/Testing/xcode_links/electron/MacOSX26.5.sdk"

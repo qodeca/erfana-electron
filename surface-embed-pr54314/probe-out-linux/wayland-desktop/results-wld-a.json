@@ -1,0 +1,442 @@
+{
+ "tag": "wld-a",
+ "started": "2026-12-17T08:35:55.502Z",
+ "argv": [
+  "--no-sandbox",
+  "--ozone-platform=wayland",
+  "/tmp/probe",
+  "--out=/tmp/out",
+  "--tag=wld-a",
+  "--checks=1,2,8,8os",
+  "--tmp=/tmp/probe-tmp",
+  "--watchdog=300000"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/tmp/probe-tmp/se-probe-G6gtoM",
+ "checks": {
+  "1": {
+   "dom": {
+    "shadowHTML": "<style>:host { display: flex; }</style><embed tabindex=\"0\" data-content-id=\"32EBE7C7358782565DDFF8EEBBF669BD\" type=\"application/x-chromium-surface-embed\" style=\"flex: 1 1 auto; width: 100%; border: 0px;\">",
+    "contentWindowIn": false,
+    "contentWindowType": "undefined",
+    "iframesInShadow": 0,
+    "embedType": "application/x-chromium-surface-embed",
+    "contentId": "32EBE7C7358782565DDFF8EEBBF669BD",
+    "windowFrames": 0
+   },
+   "hostFramesInSubtree": 1,
+   "guestType": "webview",
+   "guestUrl": "http://127.0.0.1:38947/page.html",
+   "hostPid": 177,
+   "guestPid": 199,
+   "hasTokenMethod": "function",
+   "token": "32EBE7C7358782565DDFF8EEBBF669BD",
+   "hostWebContents": 1,
+   "tokenMatchesDomContentId": true,
+   "metrics": [
+    {
+     "pid": 110,
+     "type": "Browser"
+    },
+    {
+     "pid": 140,
+     "type": "GPU",
+     "serviceName": "GPU"
+    },
+    {
+     "pid": 144,
+     "type": "Utility",
+     "name": "Network Service",
+     "serviceName": "network.mojom.NetworkService"
+    },
+    {
+     "pid": 177,
+     "type": "Tab"
+    },
+    {
+     "pid": 199,
+     "type": "Tab"
+    }
+   ],
+   "allWebContents": [
+    {
+     "id": 2,
+     "type": "webview",
+     "url": "http://127.0.0.1:38947/page.html"
+    },
+    {
+     "id": 1,
+     "type": "window",
+     "url": "file:///tmp/probe/gen/host-erfana.html"
+    }
+   ],
+   "cmdEnable": "",
+   "cmdDisable": "",
+   "capturePagePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "capturePageLeftStripeIsGuestMagenta": true,
+   "screencapturePixelLeftStripe": [
+    132,
+    124,
+    122
+   ],
+   "screencaptureSize": [
+    1400,
+    900
+   ]
+  },
+  "2": {
+   "guestFramesAdvanced": 36,
+   "capturePage": {
+    "sampled": 5750,
+    "changedPixelsUnderOverlay": 1500,
+    "overlayOverPageBg": [
+     122,
+     182,
+     250
+    ],
+    "pageBgOutsideOverlay": [
+     244,
+     244,
+     244
+    ],
+    "overlayBorderPixel": [
+     255,
+     255,
+     255
+    ]
+   },
+   "screencapture": {
+    "sampled": 5750,
+    "changedPixelsUnderOverlay": 44,
+    "overlayOverPageBg": [
+     104,
+     60,
+     128
+    ],
+    "pageBgOutsideOverlay": [
+     244,
+     244,
+     244
+    ],
+    "overlayBorderPixel": [
+     75,
+     71,
+     70
+    ]
+   },
+   "expectedBlend": "rgba(0,120,255,.5) over #f4f4f4 = about [122,182,250]"
+  },
+  "8": {
+   "frontmost": {
+    "os": {
+     "ok": true,
+     "how": "wayland: the app is the only client of the compositor"
+    },
+    "ourPid": 110,
+    "winFocused": true
+   },
+   "afterClick": {
+    "hostActive": "wv",
+    "guestActive": "gi",
+    "guestHasFocus": true,
+    "hostHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "guestInputAfterTyping_cdpKeysOnHost": "se1",
+   "hostDomKeydownsDuringGuestTyping": 0,
+   "guestInputAfter_sendInputEventOnHost": "se1",
+   "hostDomKeydownsAfter_sendInputEventOnHost": 1,
+   "guestInputAfter_sendInputEventOnGuest": "se1f",
+   "cmdF_observeOnly": {
+    "menuAcceleratorFired": 1,
+    "guestBeforeInput": [
+     "Mod+f"
+    ],
+    "hostBeforeInput": [],
+    "hostDomKeydown": 0,
+    "guestDomKeydown": 1,
+    "handledInMainViaGuestBeforeInput": 0,
+    "guestStillFocused": true,
+    "guestInput": "se1f"
+   },
+   "cmdF_mainSwallowsInGuestBeforeInput": {
+    "menuAcceleratorFired": 0,
+    "guestBeforeInput": [
+     "Mod+f"
+    ],
+    "hostBeforeInput": [],
+    "hostDomKeydown": 0,
+    "guestDomKeydown": 0,
+    "handledInMainViaGuestBeforeInput": 1,
+    "guestStillFocused": true,
+    "guestInput": "se1f"
+   },
+   "tab": [
+    "hostBtnA|gi",
+    "hostBtnA|gs",
+    "hostBtnA|gb",
+    "hostBtnA|ga",
+    "hostBtnA|-",
+    "hostInput|-",
+    "wv|gi",
+    "wv|gs",
+    "wv|gb",
+    "wv|ga",
+    "hostBtnB|-"
+   ],
+   "shiftTab": [
+    "hostBtnB|-",
+    "wv|ga",
+    "wv|gb",
+    "wv|gs",
+    "wv|gi",
+    "hostInput|-",
+    "hostBtnA|-",
+    "hostBtnB|-",
+    "wv|ga",
+    "wv|gb",
+    "wv|gs"
+   ],
+   "hostInputFocused": {
+    "hostActive": "hostInput",
+    "guestHasFocus": true
+   },
+   "hostInputValue": "",
+   "guestInputUnchanged": "se1f",
+   "webviewFocusCall": {
+    "hostActive": "wv",
+    "guestHasFocus": true,
+    "guestActive": "gs"
+   },
+   "afterWebviewFocusTyping": {
+    "hostInputValue": "",
+    "guestInput": "se1f",
+    "guestLastKey": {
+     "key": "2",
+     "ctrl": false,
+     "meta": false,
+     "shift": false,
+     "target": "gs"
+    }
+   }
+  },
+  "1-ms": 402,
+  "2-ms": 955,
+  "8-ms": 7795,
+  "8os": {
+   "front": {
+    "ok": true,
+    "how": "wayland: the app is the only client of the compositor"
+   },
+   "winFocused": true,
+   "click": "cdp (window position unknown)",
+   "afterClick": {
+    "hostActive": "wv",
+    "guestActive": "gi",
+    "guestHasFocus": true,
+    "hostHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "type": "sent",
+   "guestInputValueAfterOsTyping": "se1",
+   "hostDomKeydownsDuringGuestTyping": 0,
+   "beforeInputDuringTyping": {
+    "guest": [
+     "s",
+     "e",
+     "1"
+    ],
+    "host": []
+   },
+   "ctrlF_noMenu": {
+    "sent": "sent",
+    "menuAcceleratorFired": 0,
+    "guestBeforeInput": [
+     "Ctrl+Control",
+     "Ctrl+f"
+    ],
+    "hostBeforeInput": [],
+    "hostDomKeydown": 0,
+    "guestDomKeydown": 2,
+    "handledInMainViaGuestBeforeInput": 0,
+    "guestStillFocused": true,
+    "guestInput": "se1"
+   },
+   "ctrlF_mainSwallowsInGuestBeforeInput": {
+    "sent": "sent",
+    "menuAcceleratorFired": 0,
+    "guestBeforeInput": [
+     "Ctrl+Control",
+     "Ctrl+f"
+    ],
+    "hostBeforeInput": [],
+    "hostDomKeydown": 0,
+    "guestDomKeydown": 1,
+    "handledInMainViaGuestBeforeInput": 1,
+    "guestStillFocused": true,
+    "guestInput": "se1"
+   },
+   "ctrlF_withMenuAccelerator": {
+    "sent": "sent",
+    "menuAcceleratorFired": 1,
+    "guestBeforeInput": [
+     "Ctrl+Control",
+     "Ctrl+f"
+    ],
+    "hostBeforeInput": [],
+    "hostDomKeydown": 0,
+    "guestDomKeydown": 2,
+    "handledInMainViaGuestBeforeInput": 0,
+    "guestStillFocused": true,
+    "guestInput": "se1"
+   },
+   "tab": [
+    "hostBtnA|gi",
+    "hostBtnA|gs",
+    "hostBtnA|gb",
+    "hostBtnA|ga",
+    "hostBtnA|-",
+    "hostInput|-",
+    "wv|gi",
+    "wv|gs",
+    "wv|gb",
+    "wv|ga",
+    "hostBtnB|-"
+   ],
+   "shiftTab": [
+    "hostBtnB|-",
+    "wv|ga",
+    "wv|gb",
+    "wv|gs",
+    "wv|gi",
+    "hostInput|-",
+    "hostBtnA|-",
+    "hostBtnB|-",
+    "wv|ga",
+    "wv|gb",
+    "wv|gs"
+   ],
+   "tabSends": [
+    "sent"
+   ],
+   "typeHost": "sent",
+   "hostInputValue": "",
+   "guestInputFinal": "se1",
+   "typeAfterWebviewFocus": "sent",
+   "afterWebviewFocusTyping": {
+    "hostInputValue": "",
+    "guestInput": "se1",
+    "guestActive": "gs"
+   }
+  },
+  "8os-ms": 11895
+ },
+ "events": [],
+ "linux": {
+  "wayland": true,
+  "ozone": "wayland",
+  "DISPLAY": null,
+  "WAYLAND_DISPLAY": "wl-probe",
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "enabled_on",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "noSandbox": true,
+  "gpuBasic": {
+   "gpuDevice": [
+    {
+     "active": false,
+     "deviceId": 0,
+     "gpuPreference": 0,
+     "vendorId": 0
+    }
+   ],
+   "aux": {
+    "glImplementationParts": "(gl=none,angle=none)"
+   }
+  },
+  "hostViewport": {
+   "w": 1400,
+   "h": 863,
+   "dpr": 1
+  },
+  "contentBounds": {
+   "x": 120,
+   "y": 127,
+   "width": 1400,
+   "height": 863
+  },
+  "fullscreen": false
+ },
+ "profileDir": "/tmp/probe-tmp/se-probe-G6gtoM/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/tmp/probe-tmp/se-probe-G6gtoM/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:38947/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:36:17.317Z",
+ "gateLogCount": 1
+}

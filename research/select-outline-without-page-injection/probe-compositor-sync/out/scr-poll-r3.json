@@ -1,0 +1,55 @@
+{
+ "mode": "poll",
+ "busy": 0,
+ "speed": 300,
+ "dist": 2400,
+ "dpr": 1,
+ "hz": 30,
+ "updates": 133385,
+ "finalScrollY": 2400,
+ "versions": "44.9.3/152.0.7977.167",
+ "samples": [
+  {
+   "t": 386,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 2296,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 3546,
+   "redTop": 268,
+   "redN": 10,
+   "blueTop": 278,
+   "blueN": 150
+  },
+  {
+   "t": 4948,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": 40,
+   "blueN": 26
+  },
+  {
+   "t": 6580,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  },
+  {
+   "t": 8695,
+   "redTop": -1,
+   "redN": 0,
+   "blueTop": -1,
+   "blueN": 0
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+ lib/browser/guest-view-manager.ts              | 41 ++++++++++++++++++++++++++
+ patches/chromium/.patches                      |  2 ++
+ shell/browser/api/electron_api_web_contents.cc | 12 ++++++++
+ spec/webview.spec.ts                           | 40 +++++++++++++++++++++++++
+ 4 files changed, 95 insertions(+)

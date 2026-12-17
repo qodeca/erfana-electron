@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe page</title></head>
+<body style="margin:0;height:6000px;background:#fff;font:14px sans-serif">
+<div id="band" style="position:absolute;left:300px;top:880px;width:200px;height:6px;background:#0000ff"></div>
+<div id="box" style="position:absolute;left:300px;top:900px;width:200px;height:100px;background:#ff0000"></div>
+<script>
+// Page-side instrumentation: this stands for "what a page script can see".
+window.__p = { mut: 0, clicks: 0, ev: {} };
+new MutationObserver(r => { __p.mut += r.length }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+for (const t of ['click','mousedown','mouseup','mousemove','mouseover','mouseout','pointerover','pointerout','pointerleave','focus','blur','scroll','resize','wheel'])
+  window.addEventListener(t, e => { __p.ev[t] = (__p.ev[t] || 0) + 1; if (t === 'click' && e.target.id === 'box') __p.clicks++ }, true);
+window.__snap = () => {
+  const box = document.getElementById('box'); const cs = getComputedStyle(box); let s = '';
+  for (let i = 0; i < cs.length; i++) s += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  const r = box.getBoundingClientRect();
+  return { nodes: document.querySelectorAll('*').length, htmlLen: document.documentElement.outerHTML.length,
+    styleHash: h, styleProps: cs.length, sheets: document.styleSheets.length, scrollW: document.documentElement.scrollWidth,
+    scrollH: document.documentElement.scrollHeight, mut: __p.mut, clicks: __p.clicks, ev: JSON.parse(JSON.stringify(__p.ev)),
+    fromPoint: (document.elementFromPoint(r.left + 10, r.top + 10) || {}).id || null, scrollY, boxTop: r.top };
+};
+// "Script scroll at 60 fps": the page's own rAF loop scrolls n px per frame.
+window.__scriptScroll = (px, frames) => new Promise(res => { let i = 0; const f = () => { scrollBy(0, px); if (++i < frames) requestAnimationFrame(f); else res(scrollY) }; requestAnimationFrame(f) });
+</script></body></html>

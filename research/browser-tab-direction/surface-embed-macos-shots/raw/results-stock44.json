@@ -1,0 +1,954 @@
+{
+ "tag": "stock44",
+ "started": "2026-12-17T08:01:48.821Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app",
+  "--out=/private/tmp/claude-501/s/442829008759/scratchpad/se-out",
+  "--tag=stock44",
+  "--checks=1,3,4,5,9",
+  "--tmp=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp",
+  "--watchdog=200000"
+ ],
+ "versions": {
+  "node": "24.22.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "149",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.11",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026d",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.2.124.43-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "44.9.3",
+  "chrome": "152.0.7977.167"
+ },
+ "arch": "arm64",
+ "tmp": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-D63qrm",
+ "checks": {
+  "1": {
+   "dom": {
+    "shadowHTML": "<style>:host { display: flex; }</style><iframe style=\"flex: 1 1 auto; width: 100%; border: 0px;\"></iframe>",
+    "contentWindowIn": true,
+    "contentWindowType": "object",
+    "iframesInShadow": 1,
+    "embedType": null,
+    "contentId": null,
+    "windowFrames": 0
+   },
+   "hostFramesInSubtree": 2,
+   "guestType": "webview",
+   "guestUrl": "http://127.0.0.1:54667/page.html",
+   "hostPid": 15096,
+   "guestPid": 15098,
+   "hasTokenMethod": "undefined",
+   "token": "ERR g._getSurfaceEmbedToken is not a function",
+   "hostWebContents": 1,
+   "tokenMatchesDomContentId": false,
+   "metrics": [
+    {
+     "pid": 15084,
+     "type": "Browser"
+    },
+    {
+     "pid": 15094,
+     "type": "GPU",
+     "serviceName": "GPU"
+    },
+    {
+     "pid": 15095,
+     "type": "Utility",
+     "name": "Network Service",
+     "serviceName": "network.mojom.NetworkService"
+    },
+    {
+     "pid": 15096,
+     "type": "Tab"
+    },
+    {
+     "pid": 15098,
+     "type": "Tab"
+    }
+   ],
+   "allWebContents": [
+    {
+     "id": 2,
+     "type": "webview",
+     "url": "http://127.0.0.1:54667/page.html"
+    },
+    {
+     "id": 1,
+     "type": "window",
+     "url": "file:///Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr"
+    }
+   ],
+   "cmdEnable": "",
+   "cmdDisable": "",
+   "capturePagePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "capturePageLeftStripeIsGuestMagenta": true,
+   "screencapturePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "screencaptureSize": [
+    1400,
+    932
+   ]
+  },
+  "3": {
+   "methods": {
+    "cdp-on-host": {
+     "overlayOn": {
+      "overlayGotClick": 1,
+      "guestGotClick": 0,
+      "guestMoves": 0
+     },
+     "pointerEventsNone": {
+      "overlayGotClick": 0,
+      "guestGotClick": 1,
+      "guestTarget": {
+       "id": "gb",
+       "x": 375,
+       "y": 211,
+       "t": 1797494511018
+      },
+      "dispatchToGuestMs": 12,
+      "guestMoves": 1
+     },
+     "noOverlay": {
+      "guestGotClick": 1,
+      "guestTarget": {
+       "id": "gb",
+       "x": 375,
+       "y": 211,
+       "t": 1797494511483
+      }
+     }
+    },
+    "sendInputEvent-on-host": {
+     "overlayOn": {
+      "overlayGotClick": 1,
+      "guestGotClick": 0,
+      "guestMoves": 0
+     },
+     "pointerEventsNone": {
+      "overlayGotClick": 0,
+      "guestGotClick": 0,
+      "guestTarget": null,
+      "dispatchToGuestMs": null,
+      "guestMoves": 0
+     },
+     "noOverlay": {
+      "guestGotClick": 0,
+      "guestTarget": null
+     }
+    }
+   },
+   "point": {
+    "x": 375,
+    "y": 251,
+    "gx": 375.2421875,
+    "gy": 210.5,
+    "scale": 1
+   },
+   "wheel": {
+    "guestWheelEvents": 1,
+    "scrollTopBefore": 0,
+    "scrollTopAfter": 240
+   },
+   "cdpClickToGuestHandlerMs": {
+    "n": 20,
+    "p50": 33,
+    "max": 39
+   }
+  },
+  "4": {
+   "display": 30,
+   "scaleFactor": 1,
+   "webview": {
+    "timing": {
+     "frames": 149,
+     "p50": 33.3,
+     "p95": 34.2,
+     "p99": 66.9,
+     "max": 67.5,
+     "droppedVsMedian": 2,
+     "over1_5xMedian": 2,
+     "fps": 29.6
+    },
+    "guestDuring": {
+     "frames": 150,
+     "resizeEvents": 148
+    },
+    "timingWhileOsCapture": {
+     "frames": 148,
+     "p50": 33.3,
+     "p95": 34.2,
+     "p99": 67.2,
+     "max": 67.4,
+     "droppedVsMedian": 3,
+     "over1_5xMedian": 3,
+     "fps": 29.4
+    },
+    "osShots": {
+     "frames": 39,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 17,
+     "minYellowPx": 0,
+     "framesCyanCovered": 0,
+     "minCyanPx": 8,
+     "framesNotAdjacent": 17,
+     "distinctEdgeX": 32
+    },
+    "osWorst": [
+     {
+      "f": "stock44-c4-webview-os-002.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 843,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     },
+     {
+      "f": "stock44-c4-webview-os-003.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 885,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     },
+     {
+      "f": "stock44-c4-webview-os-013.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 315,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     },
+     {
+      "f": "stock44-c4-webview-os-014.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 400,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     },
+     {
+      "f": "stock44-c4-webview-os-015.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 508,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     },
+     {
+      "f": "stock44-c4-webview-os-016.png",
+      "green": 0,
+      "yellow": 0,
+      "cyan": 8,
+      "magenta": 8,
+      "yellowLast": -1,
+      "cyanFirst": 631,
+      "magentaFirst": 0,
+      "scale": 1,
+      "adj": null
+     }
+    ],
+    "timingWhileCapturePage": {
+     "frames": 144,
+     "p50": 33.3,
+     "p95": 34.4,
+     "p99": 67.3,
+     "max": 67.6,
+     "droppedVsMedian": 7,
+     "over1_5xMedian": 7,
+     "fps": 28.6
+    },
+    "capturePageShots": {
+     "frames": 150,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 61,
+     "minYellowPx": 0,
+     "framesCyanCovered": 0,
+     "minCyanPx": 8,
+     "framesNotAdjacent": 61,
+     "distinctEdgeX": 39
+    }
+   },
+   "wcv": {
+    "timing": {
+     "frames": 152,
+     "p50": 33.3,
+     "p95": 34.3,
+     "p99": 34.4,
+     "max": 34.5,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "guestDuring": {
+     "frames": 151,
+     "resizeEvents": 151
+    },
+    "timingWhileOsCapture": {
+     "frames": 152,
+     "p50": 33.3,
+     "p95": 34,
+     "p99": 34.3,
+     "max": 34.3,
+     "droppedVsMedian": 0,
+     "over1_5xMedian": 0,
+     "fps": 30
+    },
+    "osShots": {
+     "frames": 41,
+     "framesWithGreenGap": 0,
+     "maxGreenGapPx": 0,
+     "framesYellowClipped": 0,
+     "minYellowPx": 8,
+     "framesCyanCovered": 0,
+     "minCyanPx": 8,
+     "framesNotAdjacent": 0,
+     "distinctEdgeX": 29
+    },
+    "osWorst": [],
+    "setBoundsCalls": 304
+   }
+  },
+  "5": {
+   "scales": {
+    "1": {
+     "guest": {
+      "iw": 800,
+      "ih": 500,
+      "dpr": 1,
+      "resizeEventsCaused": 0
+     },
+     "pixels": {
+      "magentaPx": 8,
+      "yellowPx": 8,
+      "yellowLastX": 799,
+      "expectedStripePx": 8,
+      "expectedYellowLastX": 799,
+      "greenPx": 450
+     },
+     "screenPixels": {
+      "magentaPx": 8,
+      "yellowPx": 8,
+      "yellowLastX": 799
+     },
+     "hits": {
+      "#gb": {
+       "target": "gb",
+       "ok": true,
+       "dx": -0.24,
+       "dy": 0.5,
+       "hostPoint": [
+        375,
+        251
+       ]
+      },
+      "#tiny": {
+       "target": "tiny",
+       "ok": true,
+       "dx": -0.31,
+       "dy": 0.5,
+       "hostPoint": [
+        618,
+        251
+       ]
+      },
+      "#gi": {
+       "target": "gi",
+       "ok": true,
+       "dx": 0.5,
+       "dy": 0.5,
+       "hostPoint": [
+        125,
+        251
+       ]
+      },
+      "#ga": {
+       "target": "ga",
+       "ok": true,
+       "dx": -0.4,
+       "dy": 0.5,
+       "hostPoint": [
+        534,
+        251
+       ]
+      }
+     },
+     "activeAfterInputClick": null
+    },
+    "0.5": {
+     "guest": {
+      "iw": 800,
+      "ih": 500,
+      "dpr": 1,
+      "resizeEventsCaused": 0
+     },
+     "pixels": {
+      "magentaPx": 4,
+      "yellowPx": 4,
+      "yellowLastX": 399,
+      "expectedStripePx": 4,
+      "expectedYellowLastX": 399,
+      "greenPx": 850
+     },
+     "screenPixels": {
+      "magentaPx": 4,
+      "yellowPx": 4,
+      "yellowLastX": 399
+     },
+     "hits": {
+      "#gb": {
+       "target": "gb",
+       "ok": true,
+       "dx": 0.76,
+       "dy": -0.5,
+       "hostPoint": [
+        188,
+        145
+       ]
+      },
+      "#tiny": {
+       "target": "tiny",
+       "ok": true,
+       "dx": -0.31,
+       "dy": -0.5,
+       "hostPoint": [
+        309,
+        145
+       ]
+      },
+      "#gi": {
+       "target": "gi",
+       "ok": true,
+       "dx": -0.5,
+       "dy": -0.5,
+       "hostPoint": [
+        62,
+        145
+       ]
+      },
+      "#ga": {
+       "target": "ga",
+       "ok": true,
+       "dx": -0.4,
+       "dy": -0.5,
+       "hostPoint": [
+        267,
+        145
+       ]
+      }
+     },
+     "activeAfterInputClick": null
+    },
+    "0.75": {
+     "guest": {
+      "iw": 800,
+      "ih": 500,
+      "dpr": 1,
+      "resizeEventsCaused": 0
+     },
+     "pixels": {
+      "magentaPx": 6,
+      "yellowPx": 6,
+      "yellowLastX": 599,
+      "expectedStripePx": 6,
+      "expectedYellowLastX": 599,
+      "greenPx": 650
+     },
+     "screenPixels": {
+      "magentaPx": 6,
+      "yellowPx": 6,
+      "yellowLastX": 599
+     },
+     "hits": {
+      "#gb": {
+       "target": "gb",
+       "ok": true,
+       "dx": -1.24,
+       "dy": -0.5,
+       "hostPoint": [
+        281,
+        198
+       ]
+      },
+      "#tiny": {
+       "target": "tiny",
+       "ok": true,
+       "dx": -0.31,
+       "dy": -0.5,
+       "hostPoint": [
+        464,
+        198
+       ]
+      },
+      "#gi": {
+       "target": "gi",
+       "ok": true,
+       "dx": -0.5,
+       "dy": -0.5,
+       "hostPoint": [
+        93,
+        198
+       ]
+      },
+      "#ga": {
+       "target": "ga",
+       "ok": true,
+       "dx": -0.4,
+       "dy": -0.5,
+       "hostPoint": [
+        401,
+        198
+       ]
+      }
+     },
+     "activeAfterInputClick": null
+    },
+    "1.5": {
+     "guest": {
+      "iw": 800,
+      "ih": 500,
+      "dpr": 1,
+      "resizeEventsCaused": 0
+     },
+     "pixels": {
+      "magentaPx": 12,
+      "yellowPx": 12,
+      "yellowLastX": 1199,
+      "expectedStripePx": 12,
+      "expectedYellowLastX": 1199,
+      "greenPx": 50
+     },
+     "screenPixels": {
+      "magentaPx": 12,
+      "yellowPx": 12,
+      "yellowLastX": 1199
+     },
+     "hits": {
+      "#gb": {
+       "target": "gb",
+       "ok": true,
+       "dx": -0.24,
+       "dy": -0.5,
+       "hostPoint": [
+        563,
+        356
+       ]
+      },
+      "#tiny": {
+       "target": "tiny",
+       "ok": true,
+       "dx": -0.31,
+       "dy": -0.5,
+       "hostPoint": [
+        927,
+        356
+       ]
+      },
+      "#gi": {
+       "target": "gi",
+       "ok": true,
+       "dx": -0.5,
+       "dy": -0.5,
+       "hostPoint": [
+        187,
+        356
+       ]
+      },
+      "#ga": {
+       "target": "ga",
+       "ok": true,
+       "dx": -0.4,
+       "dy": -0.5,
+       "hostPoint": [
+        802,
+        356
+       ]
+      }
+     },
+     "activeAfterInputClick": null
+    },
+    "1-again": {
+     "guest": {
+      "iw": 800,
+      "ih": 500,
+      "dpr": 1,
+      "resizeEventsCaused": 0
+     },
+     "pixels": {
+      "magentaPx": 8,
+      "yellowPx": 8,
+      "yellowLastX": 799,
+      "expectedStripePx": 8,
+      "expectedYellowLastX": 799,
+      "greenPx": 450
+     },
+     "screenPixels": {
+      "magentaPx": 8,
+      "yellowPx": 8,
+      "yellowLastX": 799
+     },
+     "hits": {
+      "#gb": {
+       "target": "gb",
+       "ok": true,
+       "dx": -0.24,
+       "dy": 0.5,
+       "hostPoint": [
+        375,
+        251
+       ]
+      },
+      "#tiny": {
+       "target": "tiny",
+       "ok": true,
+       "dx": -0.31,
+       "dy": 0.5,
+       "hostPoint": [
+        618,
+        251
+       ]
+      },
+      "#gi": {
+       "target": "gi",
+       "ok": true,
+       "dx": 0.5,
+       "dy": 0.5,
+       "hostPoint": [
+        125,
+        251
+       ]
+      },
+      "#ga": {
+       "target": "ga",
+       "ok": true,
+       "dx": -0.4,
+       "dy": 0.5,
+       "hostPoint": [
+        534,
+        251
+       ]
+      }
+     },
+     "activeAfterInputClick": null
+    }
+   },
+   "base": {
+    "iw": 800,
+    "ih": 500,
+    "dpr": 1
+   }
+  },
+  "9": {
+   "displayNoneOnWebview": {
+    "guestDestroyedWhileHidden": false,
+    "whileHidden": {
+     "rAFframesIn600ms": 0,
+     "timerTicksIn600ms": 1,
+     "visibilityState": "visible",
+     "state": "kept-dn"
+    },
+    "hiddenShot": {
+     "leftStripe": "green",
+     "px": [
+      1,
+      255,
+      0
+     ]
+    },
+    "wvEvents": [],
+    "newAttachEvents": 0,
+    "webviewGuestsNow": [
+     4
+    ],
+    "sameGuestId": true,
+    "after": {
+     "state": "kept-dn",
+     "inputValue": "typed-dn",
+     "scrollTop": 150,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   },
+   "displayNoneOnAncestor": {
+    "guestDestroyedWhileHidden": false,
+    "whileHidden": {
+     "rAFframesIn600ms": 0,
+     "timerTicksIn600ms": 1,
+     "visibilityState": "visible",
+     "state": "kept-dna"
+    },
+    "hiddenShot": {
+     "leftStripe": "cyan",
+     "px": [
+      1,
+      255,
+      255
+     ]
+    },
+    "wvEvents": [],
+    "newAttachEvents": 0,
+    "webviewGuestsNow": [
+     4
+    ],
+    "sameGuestId": true,
+    "after": {
+     "state": "kept-dna",
+     "inputValue": "typed-dna",
+     "scrollTop": 150,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   },
+   "visibilityHidden": {
+    "guestDestroyedWhileHidden": false,
+    "whileHidden": {
+     "rAFframesIn600ms": 0,
+     "timerTicksIn600ms": 1,
+     "visibilityState": "visible",
+     "state": "kept-vh"
+    },
+    "hiddenShot": {
+     "leftStripe": "green",
+     "px": [
+      1,
+      255,
+      0
+     ]
+    },
+    "wvEvents": [],
+    "newAttachEvents": 0,
+    "webviewGuestsNow": [
+     4
+    ],
+    "sameGuestId": true,
+    "after": {
+     "state": "kept-vh",
+     "inputValue": "typed-vh",
+     "scrollTop": 150,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   },
+   "offscreen": {
+    "guestDestroyedWhileHidden": false,
+    "whileHidden": {
+     "rAFframesIn600ms": 0,
+     "timerTicksIn600ms": 1,
+     "visibilityState": "visible",
+     "state": "kept-off"
+    },
+    "hiddenShot": {
+     "leftStripe": "cyan",
+     "px": [
+      1,
+      255,
+      255
+     ]
+    },
+    "wvEvents": [],
+    "newAttachEvents": 0,
+    "webviewGuestsNow": [
+     4
+    ],
+    "sameGuestId": true,
+    "after": {
+     "state": "kept-off",
+     "inputValue": "typed-off",
+     "scrollTop": 150,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   },
+   "zeroSize": {
+    "guestDestroyedWhileHidden": false,
+    "whileHidden": {
+     "rAFframesIn600ms": 0,
+     "timerTicksIn600ms": 1,
+     "visibilityState": "visible",
+     "state": "kept-zero"
+    },
+    "hiddenShot": {
+     "leftStripe": "cyan",
+     "px": [
+      1,
+      255,
+      255
+     ]
+    },
+    "wvEvents": [],
+    "newAttachEvents": 0,
+    "webviewGuestsNow": [
+     4
+    ],
+    "sameGuestId": true,
+    "after": {
+     "state": "kept-zero",
+     "inputValue": "typed-zero",
+     "scrollTop": 150,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   },
+   "detachReattachDom": {
+    "guestDestroyedWhileHidden": true,
+    "hiddenShot": {
+     "leftStripe": "green",
+     "px": [
+      1,
+      255,
+      0
+     ]
+    },
+    "wvEvents": [
+     "did-start-loading",
+     "did-attach",
+     "dom-ready"
+    ],
+    "newAttachEvents": 1,
+    "webviewGuestsNow": [
+     5
+    ],
+    "sameGuestId": false,
+    "after": {
+     "state": null,
+     "inputValue": "",
+     "scrollTop": 0,
+     "reloadsDuringTrial": 0,
+     "visibilityState": "visible",
+     "rAFframesIn400ms": 12
+    },
+    "shownShot": {
+     "leftStripe": "magenta",
+     "px": [
+      255,
+      0,
+      255
+     ]
+    }
+   }
+  },
+  "1-ms": 717,
+  "3-ms": 3932,
+  "4-ms": 30531,
+  "5-ms": 9070,
+  "9-ms": 21813
+ },
+ "events": [],
+ "profileDir": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-D63qrm/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-D63qrm/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:54667/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:02:55.744Z",
+ "gateLogCount": 3
+}

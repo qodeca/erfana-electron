@@ -1,0 +1,6 @@
+[probe] initial webview true
+[probe] check 7b start
+[probe] check 7b done 4713 ms
+[probe] done
+[39259:1217/094044.757147:ERROR:base/process/process_posix.cc:313] Unable to terminate process 39261: No such process (3)
+$D/run/darwin_arm64/Electron.app/Contents/MacOS/Electron $D/probe-app-fixed    1.92s user 0.52s system 41% cpu 5.818 total

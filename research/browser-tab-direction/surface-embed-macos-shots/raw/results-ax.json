@@ -1,0 +1,115 @@
+{
+ "tag": "ax",
+ "started": "2026-12-17T08:04:25.238Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app",
+  "--out=/private/tmp/claude-501/s/442829008759/scratchpad/se-out",
+  "--tag=ax",
+  "--checks=AXP",
+  "--tmp=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp",
+  "--watchdog=60000"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-nIFm1C",
+ "checks": {
+  "AXP": {
+   "rows": [
+    "SE probe host file:///Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app/gen/host-erfana.html Native: trueWeb: trueInline text: disabledExtende",
+    "Accessibility Internals chrome://accessibility/ Native: trueWeb: trueInline text: disabledExtended properties: trueScreen reader: disabledHTML: disabledHTML Met"
+   ],
+   "native": {
+    "clicked": "clicked:Show accessibility tree",
+    "lines": 179,
+    "hostLines": 8,
+    "guestLines": 91,
+    "sampleGuest": [
+     "++++++++++++++++++++++++id#=8 heading location=(20, 10) size=(644, 23) pageLocation=(28, 50) pageSize=(644, 23) unclippedLocation=(28, 50) unclippedSize=(644, 23) display='block' fontFamily='Helvetica",
+     "++++++++++++++++++++++++++id#=51 staticText location=(20, 10) size=(243, 23) pageLocation=(28, 50) pageSize=(243, 23) unclippedLocation=(28, 50) unclippedSize=(243, 23) fontFamily='Helvetica' language",
+     "++++++++++++++++++++++++++++id#=-1000000002 inlineTextBox location=(0, 0) size=(243, 23) pageLocation=(28, 50) pageSize=(243, 23) unclippedLocation=(28, 50) unclippedSize=(243, 23) fontFamily='Helveti",
+     "++++++++++++++++++++++++++id#=96 textField editable focusable location=(0, 0) size=(153, 21) pageLocation=(48, 240) pageSize=(153, 21) unclippedLocation=(48, 240) unclippedSize=(153, 21) display='bloc",
+     "++++++++++++++++++++++++++id#=100 comboBoxSelect collapsed focusable location=(165, 1) size=(66, 19) pageLocation=(213, 241) pageSize=(66, 19) unclippedLocation=(213, 241) unclippedSize=(66, 19) displ",
+     "++++++++++++++++++++++++++id#=103 button focusable location=(243, 0) size=(161, 21) pageLocation=(291, 240) pageSize=(161, 21) unclippedLocation=(291, 240) unclippedSize=(161, 21) display='block' font"
+    ],
+    "aroundEmbed": [
+     "id#=1 rootWebArea focusable location=(0, 0) size=(1400, 900) pageLocation=(0, 0) pageSize=(1400, 900) unclippedLocation=(0, 0) unclippedSize=(1400, 900) fontFamily='Times' htmlTag='#document' language",
+     "++++++++++++++id#=22 embeddedObject location=(0, 0) size=(700, 820) pageLocation=(0, 40) pageSize=(700, 820) unclippedLocation=(0, 40) unclippedSize=(700, 820) childTreeId='4E2E3A36C64D7E88D3ADF220E94",
+     "++++++++++++++++id#=2 rootWebArea focusable location=(0, 0) size=(700, 820) pageLocation=(0, 40) pageSize=(700, 820) unclippedLocation=(0, 40) unclippedSize=(700, 820) fontFamily='Times' htmlTag='#doc"
+    ]
+   },
+   "internal": {
+    "clicked": "clicked:Refresh accessibility tree",
+    "lines": 179,
+    "hostLines": 8,
+    "guestLines": 91,
+    "sampleGuest": [
+     "++++++++++++++++++++++++id#=8 heading location=(20, 10) size=(644, 23) pageLocation=(28, 50) pageSize=(644, 23) unclippedLocation=(28, 50) unclippedSize=(644, 23) display='block' fontFamily='Helvetica",
+     "++++++++++++++++++++++++++id#=51 staticText location=(20, 10) size=(243, 23) pageLocation=(28, 50) pageSize=(243, 23) unclippedLocation=(28, 50) unclippedSize=(243, 23) fontFamily='Helvetica' language",
+     "++++++++++++++++++++++++++++id#=-1000000002 inlineTextBox location=(0, 0) size=(243, 23) pageLocation=(28, 50) pageSize=(243, 23) unclippedLocation=(28, 50) unclippedSize=(243, 23) fontFamily='Helveti",
+     "++++++++++++++++++++++++++id#=96 textField editable focusable location=(0, 0) size=(153, 21) pageLocation=(48, 240) pageSize=(153, 21) unclippedLocation=(48, 240) unclippedSize=(153, 21) display='bloc",
+     "++++++++++++++++++++++++++id#=100 comboBoxSelect collapsed focusable location=(165, 1) size=(66, 19) pageLocation=(213, 241) pageSize=(66, 19) unclippedLocation=(213, 241) unclippedSize=(66, 19) displ",
+     "++++++++++++++++++++++++++id#=103 button focusable location=(243, 0) size=(161, 21) pageLocation=(291, 240) pageSize=(161, 21) unclippedLocation=(291, 240) unclippedSize=(161, 21) display='block' font"
+    ],
+    "aroundEmbed": [
+     "id#=1 rootWebArea focusable location=(0, 0) size=(1400, 900) pageLocation=(0, 0) pageSize=(1400, 900) unclippedLocation=(0, 0) unclippedSize=(1400, 900) fontFamily='Times' htmlTag='#document' language",
+     "++++++++++++++id#=22 embeddedObject location=(0, 0) size=(700, 820) pageLocation=(0, 40) pageSize=(700, 820) unclippedLocation=(0, 40) unclippedSize=(700, 820) childTreeId='4E2E3A36C64D7E88D3ADF220E94",
+     "++++++++++++++++id#=2 rootWebArea focusable location=(0, 0) size=(700, 820) pageLocation=(0, 40) pageSize=(700, 820) unclippedLocation=(0, 40) unclippedSize=(700, 820) fontFamily='Times' htmlTag='#doc"
+    ]
+   }
+  },
+  "AXP-ms": 8403
+ },
+ "events": [],
+ "profileDir": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-nIFm1C/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-nIFm1C/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:54690/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:04:34.536Z",
+ "gateLogCount": 1
+}

@@ -1,0 +1,15 @@
+[11201:1217/083058.847611:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[11201:1217/083058.850313:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11201:1217/083058.933492:ERROR:ui/ozone/platform/wayland/host/wayland_seat.cc:91] Not implemented reached in static void ui::WaylandSeat::OnName(void *, wl_seat *, const char *). 
+[11201:1217/083058.988439:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11201:1217/083058.988552:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11231:1217/083058.993188:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[11201:1217/083059.064229:ERROR:components/power_monitor/power_monitor_device_source_linux.cc:106] Failed to connect to org.freedesktop.login1.Manager for signal PrepareForSleep
+[11201:1217/083059.101943:ERROR:ui/ozone/platform/wayland/host/xdg_toplevel.cc:289] Not implemented reached in static void ui::XdgToplevel::OnWmCapabilities(void *, xdg_toplevel *, wl_array *). 
+[probe] initial webview true
+[probe] check 11 start
+[11201:1217/083059.719718:ERROR:ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc:80] Not implemented reached in bool views::(anonymous namespace)::DetermineInactivity(ui::mojom::WindowShowState). 
+[11201:1217/083100.151785:ERROR:content/browser/renderer_host/render_widget_host_view_aura.cc:592] Not implemented reached in virtual gfx::NativeViewAccessible content::RenderWidgetHostViewAura::GetNativeViewAccessible(). 
+[probe] check 11 done 2086 ms
+[probe] done
+[11201:1217/083101.842061:ERROR:base/process/process_posix.cc:313] Unable to terminate process 11235: No such process (3)

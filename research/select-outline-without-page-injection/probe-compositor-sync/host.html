@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#fff;overflow:hidden">
+<webview id="wv"></webview>
+<div id="ov" style="position:absolute;left:0;top:0;background:#0000ff;pointer-events:none;will-change:transform;display:none"></div>
+<script>
+const q = new URLSearchParams(location.search), wv = document.getElementById('wv'), ov = document.getElementById('ov')
+Object.assign(wv.style, { position: 'absolute', left: q.get('l') + 'px', top: q.get('t') + 'px', width: q.get('w') + 'px', height: q.get('h') + 'px' })
+Object.assign(ov.style, { width: q.get('bw') + 'px', height: q.get('bh') + 'px' })
+wv.setAttribute('src', q.get('src'))
+</script></body></html>

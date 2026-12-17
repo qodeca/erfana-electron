@@ -1,0 +1,147 @@
+[190:1217/083927.150182:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+Received signal 11 SEGV_MAPERR cdcdcdcdcdcdcdd5
+#0 0x00400e6c9b82 base::debug::CollectStackTrace() [../../base/debug/stack_trace_posix.cc:1051:7]
+#1 0x00400e6ac1b4 base::debug::StackTrace::StackTrace() [../../base/debug/stack_trace.cc:281:20]
+#2 0x00400e6c94c8 base::debug::(anonymous namespace)::StackDumpSignalHandler() [../../base/debug/stack_trace_posix.cc:484:3]
+#3 0x00401cdae330 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x4532f)
+#4 0x004010752028 FcCharSetSerializeAlloc [../../third_party/fontconfig/src/src/fccharset.c:1128:5]
+#5 0x00401075de4c FcValueListSerializeAlloc [../../third_party/fontconfig/src/src/fcpat.c:1492:11]
+#6 0x00401075dd9c FcPatternSerializeAlloc [../../third_party/fontconfig/src/src/fcpat.c:1433:7]
+#7 0x004010755270 FcFontSetSerializeAlloc [../../third_party/fontconfig/src/src/fcfs.c:88:7]
+#8 0x00401074a250 FcDirCacheBuild [../../third_party/fontconfig/src/src/fccache.c:1403:10]
+#9 0x00401075501d FcDirCacheScan [../../third_party/fontconfig/src/src/fcdir.c:377:13]
+#10 0x0040107550c6 [200:1217/083927.562777:FATAL:content/zygote/zygote_main_linux.cc:146] Check failed: sandbox::ThreadHelpers::IsSingleThreaded(). 
+#0 0x00400e6c9b82 base::debug::CollectStackTrace() [../../base/debug/stack_trace_posix.cc:1051:7]
+#1 0x00400e6ac1b4 base::debug::StackTrace::StackTrace() [../../base/debug/stack_trace.cc:281:20]
+#2 0x00400e5763f1 logging::LogMessage::Flush() [../../base/logging.cc:708:29]
+#3 0x00400e5762cc logging::LogMessage::~LogMessage() [../../base/logging.cc:697:3]
+#4 0x00400e55a3d0 logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:199:3]
+#5 0x00400e55a43e logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:196:31]
+#6 0x00400e55a01b logging::CheckNoreturnError::~CheckNoreturnError() [../../base/check.cc:364:16]
+#7 0x00400d91574d content::ZygoteMain() [../../content/zygote/zygote_main_linux.cc:146:3]
+#8 0x004006ff0741 content::RunZygote() [../../content/app/content_main_runner_impl.cc:614:8]
+#9 0x004006ff1dca content::RunOtherNamedProcessTypeMain() [../../content/app/content_main_runner_impl.cc:830:12]
+#10 0x004006ff450e content::ContentMainRunnerImpl::Run() [../../content/app/content_main_runner_impl.cc:1245:10]
+#11 0x004006fef966 content::RunContentProcess() [../../content/app/content_main.cc:335:36]
+#12 0x004006fefb90 content::ContentMain() [../../content/app/content_main.cc:348:10]
+#13 0x00400664daff main [../../electron/shell/app/electron_main_linux.cc:70:10]
+#14 0x00401cd931ca (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9)
+#15 0x00401cd9328b __libc_start_main
+#16 0x00400663102a _start
+Crash keys:
+  "platform" = "linux"
+  "process_type" = "zygote"
+
+Received signal 6
+[198:1217/083927.562715:FATAL:content/zygote/zygote_main_linux.cc:146] Check failed: sandbox::ThreadHelpers::IsSingleThreaded(). 
+#0 0x00400e6c9b82 base::debug::CollectStackTrace() [../../base/debug/stack_trace_posix.cc:1051:7]
+#1 0x00400e6ac1b4 base::debug::StackTrace::StackTrace() [../../base/debug/stack_trace.cc:281:20]
+#2 0x00400e5763f1 logging::LogMessage::Flush() [../../base/logging.cc:708:29]
+#3 0x00400e5762cc logging::LogMessage::~LogMessage() [../../base/logging.cc:697:3]
+#4 0x00400e55a3d0 logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:199:3]
+#5 0x00400e55a43e logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:196:31]
+#6 0x00400e55a01b logging::CheckNoreturnError::~CheckNoreturnError() [../../base/check.cc:364:16]
+#7 0x00400d91574d content::ZygoteMain() [../../content/zygote/zygote_main_linux.cc:146:3]
+#8 0x004006ff0741 content::RunZygote() [../../content/app/content_main_runner_impl.cc:614:8]
+#9 0x004006ff1dca content::RunOtherNamedProcessTypeMain() [../../content/app/content_main_runner_impl.cc:830:12]
+#10 0x004006ff450e content::ContentMainRunnerImpl::Run() [../../content/app/content_main_runner_impl.cc:1245:10]
+#11 0x004006fef966 content::RunContentProcess() [../../content/app/content_main.cc:335:36]
+#12 0x004006fefb90 content::ContentMain() [../../content/app/content_main.cc:348:10]
+#13 0x00400664daff main [../../electron/shell/app/electron_main_linux.cc:70:10]
+#14 0x00401cd931ca (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9)
+#15 0x00401cd9328b __libc_start_main
+#16 0x00400663102a _start
+Crash keys:
+  "platform" = "linux"
+  "process_type" = "zygote"
+
+Received signal 6
+IA__FcDirCacheRead [../../third_party/fontconfig/src/src/fcdir.c:480:10]
+#11 0x00401074c157 FcConfigAddDirList [../../third_party/fontconfig/src/src/fccfg.c:532:10]
+#12 0x00401074c0a2 IA__FcConfigBuildFonts [../../third_party/fontconfig/src/src/fccfg.c:565:10]
+#13 0x004010755c21 IA__FcInitLoadConfigAndFonts [../../third_party/fontconfig/src/src/fcinit.c:188:10]
+#14 0x00401074b3e1 FcConfigInit [../../third_party/fontconfig/src/src/fccfg.c:95:11]
+#15 0x0040109a4969 base::NoDestructor<>::NoDestructor<>() [../../ui/gfx/linux/fontconfig_util.cc:58:5]
+#16 0x0040109a4393 gfx::GetGlobalFontConfig() [../../ui/gfx/linux/fontconfig_util.cc:134:49]
+#17 0x00401098fbc0 gfx::InitializeFonts() [../../ui/gfx/font_util.cc:32:22]
+#18 0x00400c39d4a4 content::BrowserMainRunnerImpl::Initialize() [../../content/browser/browser_main_runner_impl.cc:99:5]
+#19 0x00400c395f1a content::BrowserMain() [../../content/browser/browser_main.cc:28:32]
+#20 0x004006ff186e content::RunBrowserProcessMain() [../../content/app/content_main_runner_impl.cc:755:10]
+#21 0x004006ff53e1 content::ContentMainRunnerImpl::RunBrowser() [../../content/app/content_main_runner_impl.cc:1438:10]
+#22 0x004006ff453c content::ContentMainRunnerImpl::Run() [../../content/app/content_main_runner_impl.cc:1242:12]
+#23 0x004006fef966 content::RunContentProcess() [../../content/app/content_main.cc:335:36]
+#24 0x004006fefb90 content::ContentMain() [../../content/app/content_main.cc:348:10]
+#25 0x00400664daff main [../../electron/shell/app/electron_main_linux.cc:70:10]
+#26 0x00401cd931ca (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9)
+#27 0x00401cd9328b __libc_start_main
+#28 0x00400663102a _start
+  r8: 0000000000000010  r9: 000000401b37f658 r10: 000000401b37f66f r11: 0000000000000560
+ r12: 0000004004925fb0 r13: 000010bc00124328 r14: 000010bc002a4f60 r15: 0000000000000000
+  di: 000010bc000d0000  si: 0000000000000000  bp: 000000401b37f890  bx: 000010bc00004960
+  dx: 0000003ff0b808d3  ax: cdcdcdcdcdcdcdcd  cx: 0000000000000027  sp: 000000401b37f860
+  ip: 0000004010752028 efl: 0000000000000282 cgf: 002b000000000033 erf: 0000000000000004
+ trp: ffffffffffffffff msk: 0000000000000000 cr2: cdcdcdcdcdcdcdd5
+[end of stack trace]
+Assertion failed: p_rcu_reader->depth != 0 (/qemu/include/qemu/rcu.h: rcu_read_unlock: 102)
+#0 0x00400e6c9b82 #0 0x00400e6c9b82 base::debug::CollectStackTrace() [../../base/debug/stack_trace_posix.cc:1051:7]
+#1 0x00400e6ac1b4 base::debug::CollectStackTrace() [../../base/debug/stack_trace_posix.cc:1051:7]
+#1 0x00400e6ac1b4 base::debug::StackTrace::StackTrace() [../../base/debug/stack_trace.cc:281:20]
+#2 0x00400e6c94c8 base::debug::StackTrace::StackTrace() [../../base/debug/stack_trace.cc:281:20]
+#2 0x00400e6c94c8 base::debug::(anonymous namespace)::StackDumpSignalHandler() [../../base/debug/stack_trace_posix.cc:484:3]
+#3 0x00401cdae330 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x4532f)
+#4 0x00401ce078fc pthread_kill
+#5 0x00401cdae27e gsignal
+#6 0x00401cd918ff abort
+#7 0x00400e576ea3 base::debug::(anonymous namespace)::StackDumpSignalHandler() [../../base/debug/stack_trace_posix.cc:484:3]
+#3 0x00401cdae330 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x4532f)
+#4 0x00401ce078fc pthread_kill
+#5 0x00401cdae27e gsignal
+#6 0x00401cd918ff abort
+#7 0x00400e576ea3 logging::LogMessage::HandleFatal() [../../base/immediate_crash.h:185:3]
+#8 0x00400e5769a7 logging::LogMessage::HandleFatal() [../../base/immediate_crash.h:185:3]
+#8 0x00400e5769a7 logging::LogMessage::Flush() [../../base/logging.cc:743:7]
+#9 0x00400e5762cc logging::LogMessage::Flush() [../../base/logging.cc:743:7]
+#9 0x00400e5762cc logging::LogMessage::~LogMessage() [../../base/logging.cc:697:3]
+#10 0x00400e55a3d0 logging::LogMessage::~LogMessage() [../../base/logging.cc:697:3]
+#10 0x00400e55a3d0 logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:199:3]
+#11 0x00400e55a43e logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:199:3]
+#11 0x00400e55a43e logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:196:31]
+#12 0x00400e55a01b logging::(anonymous namespace)::CheckLogMessage::~CheckLogMessage() [../../base/check.cc:196:31]
+#12 0x00400e55a01b logging::CheckNoreturnError::~CheckNoreturnError() [../../base/check.cc:364:16]
+#13 0x00400d91574d logging::CheckNoreturnError::~CheckNoreturnError() [../../base/check.cc:364:16]
+#13 0x00400d91574d content::ZygoteMain() [../../content/zygote/zygote_main_linux.cc:146:3]
+#14 0x004006ff0741 content::RunZygote() [../../content/app/content_main_runner_impl.cc:614:8]
+#15 0x004006ff1dca content::RunOtherNamedProcessTypeMain() [../../content/app/content_main_runner_impl.cc:830:12]
+#16 0x004006ff450e content::ZygoteMain() [../../content/zygote/zygote_main_linux.cc:146:3]
+#14 0x004006ff0741 content::ContentMainRunnerImpl::Run()content::RunZygote() [../../content/app/content_main_runner_impl.cc:614:8]
+#15 0x004006ff1dca  [../../content/app/content_main_runner_impl.cc:1245:10]
+#17 0x004006fef966 content::RunOtherNamedProcessTypeMain()content::RunContentProcess() [../../content/app/content_main.cc:335:36]
+#18 0x004006fefb90  [../../content/app/content_main_runner_impl.cc:830:12]
+#16 0x004006ff450e content::ContentMain()content::ContentMainRunnerImpl::Run() [../../content/app/content_main.cc:348:10]
+#19 0x00400664daff main [../../electron/shell/app/electron_main_linux.cc:70:10]
+#20 0x00401cd931ca (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9)
+#21 0x00401cd9328b __libc_start_main
+#22 0x00400663102a  [../../content/app/content_main_runner_impl.cc:1245:10]
+#17 0x004006fef966 content::RunContentProcess() [../../content/app/content_main.cc:335:36]
+#18 0x004006fefb90 content::ContentMain() [../../content/app/content_main.cc:348:10]
+#19 0x00400664daff main [../../electron/shell/app/electron_main_linux.cc:70:10]
+#20 0x00401cd931ca (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9)
+#21 0x00401cd9328b __libc_start_main
+#22 0x00400663102a _start
+  r8: 00000000000003ff  r9: 0000000000000000 r10: 0000000000000008 r11: 0000000000000560
+ r12: 0000000000000006 r13: 000000401b37e3d1 r14: 0000000000000016 r15: 000000401b37e3d0
+  di: 00000000000000c8  si: 00000000000000c8  bp: 000000401b37de00  bx: 00000000000000c8
+  dx: 0000000000000006  ax: 0000000000000000  cx: 0000000000000000  sp: 000000401b37ddc0
+  ip: 000000401ce078fc efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000
+ trp: ffffffffffffffff msk: 0000000000000000 cr2: 0000000000000000
+[end of stack trace]
+qemu: uncaught target signal 6 (Aborted) - core dumped
+_start
+  r8: 00000000000003ff  r9: 0000000000000000 r10: 0000000000000008 r11: 0000000000000560
+ r12: 0000000000000006 r13: 000000401b37e3b1 r14: 0000000000000016 r15: 000000401b37e3b0
+  di: 00000000000000c6  si: 00000000000000c6  bp: 000000401b37dde0  bx: 00000000000000c6
+  dx: 0000000000000006  ax: 0000000000000000  cx: 0000000000000000  sp: 000000401b37dda0
+  ip: 000000401ce078fc efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000
+ trp: ffffffffffffffff msk: 0000000000000000 cr2: 0000000000000000
+[end of stack trace]
+qemu: uncaught target signal 6 (Aborted) - core dumped

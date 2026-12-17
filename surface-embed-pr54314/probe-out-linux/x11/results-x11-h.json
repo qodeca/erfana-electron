@@ -1,0 +1,181 @@
+{
+ "tag": "x11-h",
+ "started": "2026-12-17T08:27:14.722Z",
+ "argv": [
+  "--no-sandbox",
+  "--ozone-platform=x11",
+  "/tmp/probe",
+  "--out=/tmp/out",
+  "--tag=x11-h",
+  "--checks=8f",
+  "--tmp=/tmp/probe-tmp",
+  "--watchdog=300000"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/tmp/probe-tmp/se-probe-fncxH8",
+ "checks": {
+  "8f": {
+   "realClickOnHostField": {
+    "sent": "sent",
+    "hostInput": "ab",
+    "guestInput": "",
+    "hostActive": "hostInput",
+    "guestHasFocus": false,
+    "mainSeesFocused": "guest"
+   },
+   "hostElementFocus": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "hostInput",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "webviewBlurThenFocus": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "hostInput",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "windowFocusThenFocus": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "hostInput",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "mainWebContentsFocusThenFocus": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "hostInput",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "focusThenMainWebContentsFocus": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "hostInput",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   },
+   "webviewFocusFromHostField": {
+    "sent": "sent",
+    "hostInput": "",
+    "guestInput": "ab",
+    "hostActive": "wv",
+    "guestHasFocus": true,
+    "mainSeesFocused": "guest"
+   }
+  },
+  "8f-ms": 11673
+ },
+ "events": [],
+ "linux": {
+  "wayland": false,
+  "ozone": "x11",
+  "DISPLAY": ":99",
+  "WAYLAND_DISPLAY": null,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "enabled_on",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "noSandbox": true,
+  "gpuBasic": {
+   "gpuDevice": [
+    {
+     "active": false,
+     "deviceId": 0,
+     "gpuPreference": 0,
+     "vendorId": 0
+    }
+   ],
+   "aux": {
+    "glImplementationParts": "(gl=none,angle=none)"
+   }
+  },
+  "hostViewport": {
+   "w": 1400,
+   "h": 900,
+   "dpr": 1
+  },
+  "contentBounds": {
+   "x": 120,
+   "y": 90,
+   "width": 1400,
+   "height": 900
+  },
+  "fullscreen": false
+ },
+ "profileDir": "/tmp/probe-tmp/se-probe-fncxH8/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/tmp/probe-tmp/se-probe-fncxH8/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:39813/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:27:27.166Z",
+ "gateLogCount": 1
+}

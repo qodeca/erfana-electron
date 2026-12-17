@@ -1,0 +1,22 @@
+{
+  "$schema": "file:///Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/evm-config.schema.json",
+  "remoteBuild": "none",
+  "root": "/Users/marcinobel/Projects/erfana-electron-build/electron-src",
+  "remotes": {
+    "electron": {
+      "origin": "https://github.com/electron/electron.git"
+    }
+  },
+  "gen": {
+    "args": [
+      "import(\"//electron/build/args/testing.gn\")"
+    ],
+    "out": "Testing"
+  },
+  "preserveSDK": 5,
+  "env": {
+    "CHROMIUM_BUILDTOOLS_PATH": "/Users/marcinobel/Projects/erfana-electron-build/electron-src/src/buildtools",
+    "GIT_CACHE_PATH": "/Users/marcinobel/.git_cache",
+    "SDKROOT": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs/MacOSX26.5.sdk"
+  }
+}

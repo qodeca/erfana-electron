@@ -1,0 +1,19 @@
+Subject: Surface Embed: size the child to the untransformed embed box
+
+SurfaceEmbedWebPlugin used the size of |window_rect| from
+WebPlugin::UpdateGeometry() as the child's local_frame_size. With
+AvoidEmbeddedContentViewLocation (stable since M153) that rect comes from
+LayoutBox::LocalToAbsoluteRect(), so it is the bounding box of the element
+after CSS transforms. A scaled or rotated <embed> therefore re-laid-out the
+child at the transformed size, and the compositor then applied the same
+transform again to the cc::SurfaceLayer, whose bounds are the untransformed
+size: at scale(0.5) the child covered a quarter of its box.
+
+Expose the container's untransformed size (the size it already gives to the
+plugin's layer) through WebPluginContainer and use it as local_frame_size,
+which is what RemoteFrame does for an out-of-process <iframe>.
+rect_in_local_root keeps the transformed rect; it is only used for the
+child's position on screen.
+
+This should be upstreamed to Chromium.
+

@@ -1,0 +1,5 @@
+Path: /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/source/electron
+origin	https://github.com/electron/electron.git (fetch)
+origin	https://github.com/electron/electron.git (push)
+HEAD: d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745
+Status (empty = clean):

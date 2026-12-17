@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Detectability probe for Erfana Select mode outlines (research, 2026-12-17). Hostile-page view: logs every trace § 2 of detectability-and-risk.md defines. -->
+<html><head><meta charset="utf-8"><title>Detectability probe</title>
+<style>body{font:13px system-ui;margin:0}#log{position:fixed;right:0;top:0;width:40%;height:100%;overflow:auto;background:#111;color:#ddd;white-space:pre-wrap;font:11px monospace;padding:6px}
+.box{margin:40px;padding:20px;border:1px solid #888;width:300px}#tall{height:4000px}</style></head>
+<body><div id="content"><div class="box" id="a">Box A <a href="#">link</a></div><div class="box" id="b">Box B</div><div id="tall"></div></div><div id="log"></div>
+<script>
+const out = document.getElementById('log'); const t0 = performance.now();
+const log = (k, v) => { const line = `${(performance.now()-t0).toFixed(0)}ms ${k} ${typeof v === 'string' ? v : JSON.stringify(v)}\n`; out.textContent = line + out.textContent.slice(0, 20000) }
+const hash = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h }
+const strip = () => document.documentElement.outerHTML.replace(out.outerHTML, '')
+let baseHash = hash(strip()), baseKids = document.documentElement.children.length
+// T1 – structure
+new MutationObserver((ms) => { for (const m of ms) if (!out.contains(m.target)) log('T1 mutation', { type: m.type, target: m.target.nodeName, added: [...m.addedNodes].map(n => n.nodeName), attr: m.attributeName }) })
+  .observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+// T2 – computed / layout
+const a = document.getElementById('a')
+const snap = () => ({ kids: document.documentElement.children.length, sw: document.scrollingElement.scrollWidth, sh: document.scrollingElement.scrollHeight,
+  bodyLast: document.body.matches(':last-child'), cursor: getComputedStyle(a).cursor, hasFocus: document.hasFocus(), active: document.activeElement && document.activeElement.nodeName, hash: hash(strip()) })
+let last = JSON.stringify(snap()); log('baseline', last)
+setInterval(() => { const now = JSON.stringify(snap()); if (now !== last) { log('T1/T2 change', now); last = now } }, 50)
+new ResizeObserver((es) => es.forEach(e => log('T2 resize', e.target.nodeName + ' ' + e.contentRect.width + 'x' + e.contentRect.height))).observe(document.documentElement)
+// T3 – events (capture phase on window sees non-bubbling events too)
+for (const type of ['beforetoggle','toggle','focus','blur','focusin','focusout','visibilitychange','pointerover','pointerout','pointerleave','mouseout','mousedown','mouseup','click','contextmenu','resize','scroll'])
+  window.addEventListener(type, (e) => { if (type === 'scroll' || type.startsWith('pointer') || type === 'mouseout') return void (window['__n_' + type] = (window['__n_' + type] || 0) + 1); log('T3 event', type + ' on ' + (e.target && e.target.nodeName)) }, true)
+document.addEventListener('visibilitychange', () => log('T3 visibility', document.visibilityState), true)
+setInterval(() => log('T3 counts', ['scroll','pointerover','pointerout','pointerleave','mouseout'].map(k => k + '=' + (window['__n_' + k] || 0)).join(' ')), 5000)
+// T4 – timing
+let prev = 0, frames = []; const raf = (ts) => { if (prev) frames.push(ts - prev); prev = ts; requestAnimationFrame(raf) }; requestAnimationFrame(raf)
+let idle = 0; const ric = () => { idle++; requestIdleCallback(ric) }; requestIdleCallback(ric)
+setInterval(() => { const n = frames.length; const max = Math.max(0, ...frames); log('T4 frames/idle per 2s', { frames: n, maxGapMs: max.toFixed(1), idle }); frames = []; idle = 0 }, 2000)
+try { new PerformanceObserver((l) => l.getEntries().forEach(e => log('T4 LoAF', { dur: e.duration.toFixed(0), scripts: (e.scripts || []).map(s => s.sourceURL || s.invoker) }))).observe({ type: 'long-animation-frame', buffered: true }) } catch (e) {}
+// CDP Runtime.enable probes (published; may or may not still fire in Chromium 152)
+setInterval(() => {
+  let hit = false
+  const parent = {}; Object.defineProperty(parent, 'stack', { get() { hit = true; return '' } })
+  const err = Object.create(parent); console.debug(err)
+  const proxy = new Proxy({}, { ownKeys(t) { hit = true; return Reflect.ownKeys(t) } }); console.debug(Object.create(proxy))
+  const c0 = performance.now(); console.debug(new Array(20000).fill({ x: 1 })); const cost = performance.now() - c0
+  log('T4 cdp-probe', { runtimeHit: hit, consoleCostMs: cost.toFixed(2) })
+}, 3000)
+</script></body></html>

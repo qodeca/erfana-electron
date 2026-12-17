@@ -1,0 +1,17 @@
+[7457:1217/082042.389809:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[7457:1217/082042.519632:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[7457:1217/082042.519688:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[7457:1217/082042.570440:ERROR:components/power_monitor/power_monitor_device_source_linux.cc:106] Failed to connect to org.freedesktop.login1.Manager for signal PrepareForSleep
+[probe] initial webview true
+[probe] check 3os start
+[probe] check 3os done 6546 ms
+[probe] check 8 start
+[probe] check 8 done 7906 ms
+[probe] check 8os start
+[probe] check 8os done 12355 ms
+[probe] check S start
+[probe] check S done 2827 ms
+[probe] check 12 start
+[probe] check 12 done 1477 ms
+[probe] done
+[7457:1217/082114.397591:ERROR:base/process/process_posix.cc:313] Unable to terminate process 7488: No such process (3)

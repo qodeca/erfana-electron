@@ -1,0 +1,16 @@
+Path: /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-fixes
+Remote:
+origin	https://github.com/electron/electron.git (fetch)
+origin	https://github.com/electron/electron.git (push)
+HEAD: d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745
+Branch: 
+Commit: d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745
+Author-date: Thu Sep 24 20:55:46 2026 +0000
+Subject: chore: gn format
+Status:
+ M lib/browser/guest-view-manager.ts
+ M patches/chromium/.patches
+ M shell/browser/api/electron_api_web_contents.cc
+ M spec/webview.spec.ts
+?? patches/chromium/surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch
+?? patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch

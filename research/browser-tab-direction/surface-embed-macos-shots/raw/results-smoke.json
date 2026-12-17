@@ -1,0 +1,143 @@
+{
+ "tag": "smoke",
+ "started": "2026-12-17T07:52:41.763Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app",
+  "--out=/private/tmp/claude-501/s/442829008759/scratchpad/se-out",
+  "--tmp=/private/tmp/claude-501/s/442829008759/scratchpad",
+  "--tag=smoke",
+  "--checks=1",
+  "--watchdog=60000"
+ ],
+ "versions": {
+  "node": "24.21.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "150",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.7",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026c",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.5.18-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "46.0.0-nightly.20260924",
+  "chrome": "155.0.8046.0"
+ },
+ "arch": "arm64",
+ "tmp": "/private/tmp/claude-501/s/442829008759/scratchpad/se-probe-B7gy9u",
+ "checks": {
+  "1": {
+   "dom": {
+    "shadowHTML": "<style>:host { display: flex; }</style><embed tabindex=\"0\" data-content-id=\"DF8185CF1F981D1D6D7E5539E7F4A6D0\" type=\"application/x-chromium-surface-embed\" style=\"flex: 1 1 auto; width: 100%; border: 0px;\">",
+    "contentWindowIn": false,
+    "contentWindowType": "undefined",
+    "iframesInShadow": 0,
+    "embedType": "application/x-chromium-surface-embed",
+    "contentId": "DF8185CF1F981D1D6D7E5539E7F4A6D0",
+    "windowFrames": 0
+   },
+   "hostFramesInSubtree": 1,
+   "guestType": "webview",
+   "guestUrl": "http://127.0.0.1:54473/page.html",
+   "hostPid": 10144,
+   "guestPid": 10147,
+   "hasTokenMethod": "function",
+   "token": "DF8185CF1F981D1D6D7E5539E7F4A6D0",
+   "hostWebContents": 1,
+   "tokenMatchesDomContentId": true,
+   "metrics": [
+    {
+     "pid": 10139,
+     "type": "Browser"
+    },
+    {
+     "pid": 10142,
+     "type": "GPU",
+     "serviceName": "GPU"
+    },
+    {
+     "pid": 10143,
+     "type": "Utility",
+     "name": "Network Service",
+     "serviceName": "network.mojom.NetworkService"
+    },
+    {
+     "pid": 10144,
+     "type": "Tab"
+    },
+    {
+     "pid": 10147,
+     "type": "Tab"
+    }
+   ],
+   "allWebContents": [
+    {
+     "id": 2,
+     "type": "webview",
+     "url": "http://127.0.0.1:54473/page.html"
+    },
+    {
+     "id": 1,
+     "type": "window",
+     "url": "file:///Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr"
+    }
+   ],
+   "cmdEnable": "",
+   "cmdDisable": "",
+   "capturePagePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "capturePageLeftStripeIsGuestMagenta": true,
+   "screencapturePixelLeftStripe": [
+    255,
+    0,
+    255
+   ],
+   "screencaptureSize": [
+    1400,
+    932
+   ]
+  },
+  "1-ms": 770
+ },
+ "events": [],
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:54473/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T07:52:43.468Z",
+ "gateLogCount": 1
+}

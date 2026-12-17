@@ -1,0 +1,9 @@
+Path: /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools (not backed up; re-installable)
+origin	https://github.com/electron/build-tools.git (fetch)
+origin	https://github.com/electron/build-tools.git (push)
+HEAD: ed66b88160bda3f2297af1fbb610e505ee144e76
+Date: Mon Dec 14 16:28:50 2026 -0500
+Subject: fix: remove --list-targets tab-completion (#945)
+Local status:
+.update: 1797507303995
+evm-current: se54314

@@ -1,0 +1,19 @@
+Checking for build-tools updates
+! Corepack is about to download https://repo.yarnpkg.com/4.10.3/packages/yarnpkg-cli/bin/yarn.js
+Running "git pull origin main --rebase --autostash" in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools
+From https://github.com/electron/build-tools
+ * branch            main       -> FETCH_HEAD
+build-tools is up-to-date
+Creating /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/configs
+New build config se54314 created in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/configs/evm.se54314.json
+Now using config se54314
+WARN Could not find /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src/build/mac_toolchain.py - falling back to default of 26.5
+Creating /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs
+Downloading "https://dev-cdn-experimental.electronjs.org/xcode/MacOSX-26.5.sdk.zip" into /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs/MacOSX.sdk.zip
+
+Calculating hash for /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs/MacOSX.sdk.zip
+Extracting "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs/MacOSX.sdk.zip" into /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/build-tools/third_party/SDKs/MacOSX26.5.sdk
+INFO Now using SDK version 26.5
+INFO Root /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src already exists.
+INFO (OK if you are sharing /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src between multiple build configs)
+INFO Registered the .patches list merge driver in /Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/build/electron-src/src/electron

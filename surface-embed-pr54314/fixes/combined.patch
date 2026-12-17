@@ -1,0 +1,388 @@
+diff --git a/lib/browser/guest-view-manager.ts b/lib/browser/guest-view-manager.ts
+index b61364c..2f87187 100644
+--- a/lib/browser/guest-view-manager.ts
++++ b/lib/browser/guest-view-manager.ts
+@@ -229,6 +229,35 @@ const detachGuest = function (embedder: Electron.WebContents, guestInstanceId: n
+   }
+ };
+ 
++// Destroy the guests whose embedder document is gone. A guest used to be an
++// inner WebContents that the embedder's frame tree destroyed together with the
++// document. Now that the browser owns it, a reload or navigation of the
++// embedder (which does not run the element's disconnectedCallback) would
++// otherwise leave it running with nothing left to display it.
++const destroyGuestsOfReplacedDocument = function (
++  embedder: Electron.WebContents,
++  frameTreeNodeId: number,
++  isMainFrame: boolean
++) {
++  for (const [guestInstanceId, guestInstance] of guestInstances) {
++    if (guestInstance.embedder !== embedder) continue;
++    const frame = guestInstance.embedderFrame;
++    // Subframes of the replaced document are already destroyed by now.
++    const documentGone = frame ? frame.isDestroyed() || frame.frameTreeNodeId === frameTreeNodeId : isMainFrame;
++    if (documentGone) {
++      detachGuest(embedder, guestInstanceId);
++    }
++  }
++};
++
++const destroyGuestsOfEmbedder = function (embedder: Electron.WebContents) {
++  for (const [guestInstanceId, guestInstance] of guestInstances) {
++    if (guestInstance.embedder === embedder) {
++      detachGuest(embedder, guestInstanceId);
++    }
++  }
++};
++
+ // Once an embedder has had a guest attached we watch it for destruction to
+ // destroy any remaining guests.
+ const watchedEmbedders = new Set<Electron.WebContents>();
+@@ -238,6 +267,18 @@ const watchEmbedder = function (embedder: Electron.WebContents) {
+   }
+   watchedEmbedders.add(embedder);
+ 
++  embedder.on(
++    '-frame-document-replaced' as any,
++    (_event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => {
++      destroyGuestsOfReplacedDocument(embedder, frameTreeNodeId, isMainFrame);
++    }
++  );
++
++  // The documents of a crashed embedder renderer are gone as well.
++  embedder.on('render-process-gone', () => {
++    destroyGuestsOfEmbedder(embedder);
++  });
++
+   embedder.once('will-destroy' as any, () => {
+     // Usually the guestInstances is cleared when guest is destroyed, but it
+     // may happen that the embedder gets manually destroyed earlier than guest,
+diff --git a/patches/chromium/.patches b/patches/chromium/.patches
+index d767a59..3eb5f35 100644
+--- a/patches/chromium/.patches
++++ b/patches/chromium/.patches
+@@ -149,3 +149,5 @@ gin_take_the_callback_by_const_reference_in.patch
+ gin_mark_invoker_as_stack_allocated_and_drop_raw_ptr_for_its.patch
+ cherry-pick-0728ae248ac5.patch
+ tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
++surface_embed_size_the_child_to_the_untransformed_embed_box.patch
++surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch
+diff --git a/shell/browser/api/electron_api_web_contents.cc b/shell/browser/api/electron_api_web_contents.cc
+index be31cc2..0ca97b3 100644
+--- a/shell/browser/api/electron_api_web_contents.cc
++++ b/shell/browser/api/electron_api_web_contents.cc
+@@ -3578,6 +3578,18 @@ void WebContents::DidFinishNavigation(
+     frame_process_id = frame_host->GetProcess()->GetID().GetUnsafeValue();
+     frame_routing_id = frame_host->GetRoutingID();
+   }
++
++  // A cross-document commit replaces the frame's document, also when the new
++  // document is an error page. <webview> guests are owned by the browser, not
++  // by the embedder's frame tree, so nothing else destroys the guests of the
++  // document that just went away (a reload does not run the element's
++  // disconnectedCallback). Let guest-view-manager know.
++  if (!navigation_handle->IsSameDocument()) {
++    Emit("-frame-document-replaced",
++         navigation_handle->GetFrameTreeNodeId().value(),
++         navigation_handle->IsInPrimaryMainFrame());
++  }
++
+   if (!navigation_handle->IsErrorPage()) {
+     auto url = navigation_handle->GetURL();
+     bool is_same_document = navigation_handle->IsSameDocument();
+diff --git a/spec/webview.spec.ts b/spec/webview.spec.ts
+index b8d1fb8..08232b4 100644
+--- a/spec/webview.spec.ts
++++ b/spec/webview.spec.ts
+@@ -278,6 +278,46 @@ describe('<webview> tag', function () {
+     });
+   });
+ 
++  describe('guest lifetime', () => {
++    afterEach(closeAllWindows);
++
++    const createWindowWithAttachedWebview = async () => {
++      const w = new BrowserWindow({
++        show: false,
++        webPreferences: {
++          webviewTag: true,
++          nodeIntegration: true,
++          contextIsolation: false
++        }
++      });
++      const didAttachWebview = once(w.webContents, 'did-attach-webview') as Promise<[any, WebContents]>;
++      w.loadFile(path.join(fixtures, 'pages', 'webview-did-attach-event.html'));
++      const [, guest] = await didAttachWebview;
++      return { w, guest };
++    };
++
++    it('destroys the guest when the embedder navigates to another page', async () => {
++      const { w, guest } = await createWindowWithAttachedWebview();
++      const guestDestroyed = once(guest, 'destroyed');
++      // The new page has no <webview>, so nothing re-uses the old element slot.
++      await w.loadURL('about:blank');
++      await guestDestroyed;
++      expect(guest.isDestroyed()).to.be.true();
++    });
++
++    it('destroys the old guest when the embedder reloads', async () => {
++      const { w, guest } = await createWindowWithAttachedWebview();
++      const guestDestroyed = once(guest, 'destroyed');
++      const didAttachAgain = once(w.webContents, 'did-attach-webview') as Promise<[any, WebContents]>;
++      w.webContents.reload();
++      await guestDestroyed;
++      const [, newGuest] = await didAttachAgain;
++      expect(newGuest.id).to.not.equal(guest.id);
++      expect(guest.isDestroyed()).to.be.true();
++      expect(newGuest.isDestroyed()).to.be.false();
++    });
++  });
++
+   describe('did-attach event', () => {
+     afterEach(closeAllWindows);
+     it('is emitted when a webview has been attached', async () => {
+diff --git a/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch b/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccb9ebd2b62c868e6d3d04b4539d50d8b60369ce
+--- /dev/null
++++ b/patches/chromium/surface_embed_size_the_child_to_the_untransformed_embed_box.patch
+@@ -0,0 +1,101 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Marcin Obel <marcin.obel@gmail.com>
++Date: Thu, 17 Dec 2026 10:00:00 +0000
++Subject: Surface Embed: size the child to the untransformed embed box
++
++SurfaceEmbedWebPlugin used the size of |window_rect| from
++WebPlugin::UpdateGeometry() as the child's local_frame_size. With
++AvoidEmbeddedContentViewLocation (stable since M153) that rect comes from
++LayoutBox::LocalToAbsoluteRect(), so it is the bounding box of the element
++after CSS transforms. A scaled or rotated <embed> therefore re-laid-out the
++child at the transformed size, and the compositor then applied the same
++transform again to the cc::SurfaceLayer, whose bounds are the untransformed
++size: at scale(0.5) the child covered a quarter of its box.
++
++Expose the container's untransformed size (the size it already gives to the
++plugin's layer) through WebPluginContainer and use it as local_frame_size,
++which is what RemoteFrame does for an out-of-process <iframe>.
++rect_in_local_root keeps the transformed rect; it is only used for the
++child's position on screen.
++
++This should be upstreamed to Chromium.
++
++diff --git a/third_party/blink/public/web/web_plugin_container.h b/third_party/blink/public/web/web_plugin_container.h
++index 1e1315fdfdfc2a6b99de934734f39bfe2f4ae992..b4757a1d8316f9d204a4aa53b3b17211b9fe45ca 100644
++--- a/third_party/blink/public/web/web_plugin_container.h
+++++ b/third_party/blink/public/web/web_plugin_container.h
++@@ -35,6 +35,7 @@
++ #include "third_party/blink/public/platform/web_common.h"
++ #include "ui/gfx/geometry/point.h"
++ #include "ui/gfx/geometry/rect.h"
+++#include "ui/gfx/geometry/size.h"
++ #include "v8/include/v8-forward.h"
++ 
++ namespace cc {
++@@ -143,6 +144,14 @@ class WebPluginContainer {
++   // the effect of the CSS "zoom" property applied to ancestors.
++   virtual float LayoutZoomFactor() = 0;
++ 
+++  // Returns the size of the plugin's content box in the plugin's own
+++  // coordinate space, in physical pixels. Unlike the |window_rect| given to
+++  // WebPlugin::UpdateGeometry(), which is the bounding box of the plugin in
+++  // the root frame, this size is not affected by CSS transforms on the plugin
+++  // element or its ancestors. It is the size the container gives to the layer
+++  // set through SetCcLayer().
+++  virtual gfx::Size UntransformedSize() = 0;
+++
++   // Sets the layer representing the plugin for compositing. The
++   // WebPluginContainer does *not* take ownership.
++   virtual void SetCcLayer(cc::Layer*) = 0;
++diff --git a/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc b/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
++index a80785cf453a5bfe72d6b02492a070c99457ca88..72d34922d2ee9c50ce84f041dd517098aa1fd84d 100644
++--- a/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
+++++ b/third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
++@@ -429,6 +429,13 @@ float WebPluginContainerImpl::LayoutZoomFactor() {
++   return frame->LayoutZoomFactor();
++ }
++ 
+++gfx::Size WebPluginContainerImpl::UntransformedSize() {
+++  // The frame rect's size is the element's content box size before any
+++  // transform is applied (see LayoutEmbeddedContent::UpdateGeometry()). It is
+++  // also what Paint() uses as the bounds of |layer_|.
+++  return Size();
+++}
+++
++ void WebPluginContainerImpl::SetCcLayer(cc::Layer* new_layer) {
++   if (layer_ == new_layer)
++     return;
++diff --git a/third_party/blink/renderer/core/exported/web_plugin_container_impl.h b/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
++index eef6c76f8fa8bbfc0b669ff78444806ae175017c..0940f45674ce2add612c8005af22d47beb2a8950 100644
++--- a/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
+++++ b/third_party/blink/renderer/core/exported/web_plugin_container_impl.h
++@@ -147,6 +147,7 @@ class CORE_EXPORT WebPluginContainerImpl final
++                                  bool final_update) override;
++   float PageScaleFactor() override;
++   float LayoutZoomFactor() override;
+++  gfx::Size UntransformedSize() override;
++   void SetCcLayer(cc::Layer*) override;
++   void RequestFullscreen() override;
++   bool IsFullscreenElement() const override;
++diff --git a/components/surface_embed/renderer/surface_embed_web_plugin.cc b/components/surface_embed/renderer/surface_embed_web_plugin.cc
++index 8aaa3f094aab135d0798ac20dff2f2f908f0c6a8..ce16b0fbd5a7f2fa963cc0f4dc1d45cf09bacf9e 100644
++--- a/components/surface_embed/renderer/surface_embed_web_plugin.cc
+++++ b/components/surface_embed/renderer/surface_embed_web_plugin.cc
++@@ -347,8 +347,15 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
++   pending_visual_properties.root_widget_viewport_segments.assign(
++       viewport_segments.begin(), viewport_segments.end());
++   pending_visual_properties.rect_in_local_root = last_window_rect_;
++-  pending_visual_properties.local_frame_size =
++-      gfx::Size(last_window_rect_.width(), last_window_rect_.height());
+++  // The child is laid out at the size of the <embed>'s content box in the
+++  // element's own coordinate space, exactly like a RemoteFrame is laid out at
+++  // its FrameView size. Do not use the size of |last_window_rect_| here: it
+++  // is the bounding box of the element in the root frame, i.e. after CSS
+++  // transforms. Sizing the child to it re-lays-out the child whenever the
+++  // element (or an ancestor) is scaled or rotated, and the compositor then
+++  // applies the same transform a second time to |layer_|, whose bounds are the
+++  // untransformed size (see WebPluginContainerImpl::Paint()).
+++  pending_visual_properties.local_frame_size = container_->UntransformedSize();
++   pending_visual_properties.compositor_viewport = last_clip_rect_;
++   pending_visual_properties.compositing_scale_factor = 1.0f;
++   pending_visual_properties.cursor_accessibility_scale_factor = 1.0f;
+diff --git a/patches/chromium/surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch b/patches/chromium/surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..24d1c159f3a45df6c5246f7822b0b7f02360ebc2
+--- /dev/null
++++ b/patches/chromium/surface_embed_return_focus_to_the_parent_when_the_embed_element_blurs.patch
+@@ -0,0 +1,132 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Marcin Obel <marcin.obel@gmail.com>
++Date: Thu, 17 Dec 2026 10:00:00 +0000
++Subject: Surface Embed: return focus to the parent when the embed element
++ blurs
++
++When the <embed> element lost focus to another element of the parent
++document without a click or Tab (script calling focus() on an <input>, or
++blur() on the element), nothing told the browser: the parent's main frame is
++already the focused frame of its frame tree, so Blink sends no FrameFocused,
++and SurfaceEmbedHost::OnEmbedElementFocused(false) was a TODO
++(crbug.com/508638062). The child stayed the focused WebContents and kept
++receiving key events while document.activeElement in the parent pointed at
++the newly focused element.
++
++Handle the blur: if the child (or a WebContents nested in it) holds focus,
++make the parent WebContents the focused one. Page-level blurs (window
++deactivation) and blurs that arrive while a RequestFocusOnEmbedElement() is
++pending are still ignored.
++
++This should be upstreamed to Chromium.
++
++diff --git a/components/surface_embed/browser/surface_embed_host.cc b/components/surface_embed/browser/surface_embed_host.cc
++index 271f176c38da4c84e509b1325f0fcb1f64fe2fc3..a316910b139e18f57fea69e534fbce8e5e6e3995 100644
++--- a/components/surface_embed/browser/surface_embed_host.cc
+++++ b/components/surface_embed/browser/surface_embed_host.cc
++@@ -199,30 +199,42 @@ void SurfaceEmbedHost::OnEmbedElementFocused(
++     return;
++   }
++ 
++-  if (!focused) {
++-    // TODO(crbug.com/508638062): the <embed> element in the parent frame lost
++-    // focus. Should we remove the page focus from the embedded page?
++-    return;
++-  }
++-
++   // When a child embed requests focus via RequestFocusOnEmbedElement(),
++   // focusing the <embed> element in the parent renderer triggers
++   // OnEmbedElementFocused(). In a multi-level embedding setup
++   // (e.g., root -> parent embed -> child embed), clicking on the child embed
++   // focuses the parent <embed> element. If there is a pending
++   // RequestFocusOnEmbedElement(), do nothing so we don't call Focus() on the
++-  // parent <embed>'s WebContents.
+++  // parent <embed>'s WebContents. A blur received while the request is pending
+++  // is stale for the same reason: the renderer is about to focus the <embed>
+++  // element again.
++   if (pending_request_focus_on_embed_element_) {
++     return;
++   }
++ 
++-  // A page-focus event is fired for the active element when the window receives
++-  // OS focus and the page becomes focused. It does not indicate that the
++-  // focused element changed.
+++  // A page-focus event is fired for the active element when the window gains
+++  // or loses OS focus and the page becomes focused or blurred. It does not
+++  // indicate that the focused element changed.
++   if (focus_type == blink::mojom::FocusType::kPage) {
++     return;
++   }
++ 
+++  if (!focused) {
+++    // The <embed> element lost focus to another element of the parent
+++    // document, e.g. script called focus() on an <input> next to it. The
+++    // parent frame is already the focused frame of its frame tree, so the
+++    // parent renderer has nothing else to tell the browser. Without this the
+++    // child stays the focused WebContents and keeps receiving key events,
+++    // while document.activeElement in the parent says otherwise. Give focus
+++    // back to the parent WebContents, much like focus leaves the child when it
+++    // is advanced out of it with the Tab key
+++    // (WebContentsViewChildFrame::TakeFocus()).
+++    if (content::SurfaceEmbedConnector* connector = GetConnector()) {
+++      connector->OnEmbedElementBlurred();
+++    }
+++    return;
+++  }
+++
++   if (focus_type == blink::mojom::FocusType::kForward) {
++     child_contents_->FocusThroughTabTraversal(/*reverse=*/false);
++   } else if (focus_type == blink::mojom::FocusType::kBackward) {
++diff --git a/content/browser/surface_embed/surface_embed_connector_impl.cc b/content/browser/surface_embed/surface_embed_connector_impl.cc
++index ba8841aa8650a961efd2b29b4bfddcb5fad22cf8..7584062f2182ed678d6e697098a0f281996aef2b 100644
++--- a/content/browser/surface_embed/surface_embed_connector_impl.cc
+++++ b/content/browser/surface_embed/surface_embed_connector_impl.cc
++@@ -362,6 +362,19 @@ void SurfaceEmbedConnectorImpl::ClearFocusOnInnerWebContents() {
++       ->SetAsFocusedWebContentsIfNecessary();
++ }
++ 
+++void SurfaceEmbedConnectorImpl::OnEmbedElementBlurred() {
+++  if (!parent_web_contents_ ||
+++      !ContainsOrIsFocusedWebContents(child_web_contents())) {
+++    return;
+++  }
+++
+++  // Move focus one level up, to the WebContents whose document now holds the
+++  // focused element. This sends a page blur to the frame tree that had focus
+++  // and, when the parent is itself embedded, keeps the outer <embed> elements
+++  // focused (see SetFocusedFrameTree() above).
+++  parent_web_contents()->SetAsFocusedWebContentsIfNecessary();
+++}
+++
++ WebContentsImpl* SurfaceEmbedConnectorImpl::parent_web_contents() const {
++   return static_cast<WebContentsImpl*>(parent_web_contents_.get());
++ }
++diff --git a/content/browser/surface_embed/surface_embed_connector_impl.h b/content/browser/surface_embed/surface_embed_connector_impl.h
++index 3678dfc33ff54d112bc6498b3898e78fabc5aa82..960933f8e7e1e146414529c4b5bef4d248ce8f43 100644
++--- a/content/browser/surface_embed/surface_embed_connector_impl.h
+++++ b/content/browser/surface_embed/surface_embed_connector_impl.h
++@@ -80,6 +80,7 @@ class CONTENT_EXPORT SurfaceEmbedConnectorImpl
++   void UpdateRenderThrottlingStatus(bool is_throttled,
++                                     bool subtree_throttled,
++                                     bool display_locked) override;
+++  void OnEmbedElementBlurred() override;
++   const viz::FrameSinkId& GetFrameSinkId() const override;
++   double GetCssZoomFactorForTesting() override;
++   const gfx::Size& GetLocalFrameSizeInPixelsForTesting() override;
++diff --git a/content/public/browser/surface_embed_connector.h b/content/public/browser/surface_embed_connector.h
++index 45b087aefd1d0213b4f9a444923510e6a4ec029f..83fabbbb326bb9841eb27bad21fbda278b6fc4c6 100644
++--- a/content/public/browser/surface_embed_connector.h
+++++ b/content/public/browser/surface_embed_connector.h
++@@ -100,6 +100,12 @@ class CONTENT_EXPORT SurfaceEmbedConnector {
++                                             bool subtree_throttled,
++                                             bool display_locked) = 0;
++ 
+++  // Called by the SurfaceEmbedHost when the embedding element lost focus to
+++  // another element of the parent document. If the child WebContents (or a
+++  // WebContents nested in it) is the focused WebContents, the parent
+++  // WebContents becomes the focused one; otherwise this does nothing.
+++  virtual void OnEmbedElementBlurred() = 0;
+++
++   // Gets the FrameSinkId of the child's view.
++   virtual const viz::FrameSinkId& GetFrameSinkId() const = 0;
++ 

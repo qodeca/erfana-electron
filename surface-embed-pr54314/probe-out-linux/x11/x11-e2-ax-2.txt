@@ -1,0 +1,133 @@
+APP|electron|pid=7828
+  application|electron|￼
+    frame|SE probe host|
+      panel||￼
+        panel||￼
+          panel||￼
+            panel||￼
+              panel||￼￼
+                panel||￼￼
+                  panel||￼
+                    panel||
+                  document web|SE probe host|￼
+                    section||￼￼￼
+                      section||￼￼host toolbar
+                        push button|Host A|Host A
+                        entry|host input|
+                        static|host toolbar|host toolbar
+                      section||￼￼
+                        section||￼
+                          section||￼
+                            section||￼
+                              embedded||￼
+                                document web|SE probe guest|￼
+                                  section||￼￼￼
+                                    section||
+                                    section||
+                                    section||￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼￼
+                                      heading|Guest heading SEPROBE|Guest heading SEPROBE
+                                        static|Guest heading SEPROBE|Guest heading SEPROBE
+                                      paragraph||frame ￼
+                                        static|frame |frame 
+                                        section||152
+                                          static|152|152
+                                      section||
+                                      section||￼￼￼￼￼
+                                        entry|Guest text field SEPROBE|
+                                        combo box|Guest select SEPROBE|￼
+                                          menu||￼￼￼￼
+                                            menu item|Alpha|Alpha
+                                            menu item|Beta|Beta
+                                            menu item|Gamma|Gamma
+                                            menu item|Delta|Delta
+                                        push button|Guest button SEPROBE|Guest button SEPROBE
+                                        link|Guest link SEPROBE|Guest link SEPROBE
+                                          static|Guest link SEPROBE|Guest link SEPROBE
+                                        section||
+                                      paragraph||Scrolling paragraph 1 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 1 – lorem ipsum dolor sit amet.|Scrolling paragraph 1 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 2 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 2 – lorem ipsum dolor sit amet.|Scrolling paragraph 2 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 3 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 3 – lorem ipsum dolor sit amet.|Scrolling paragraph 3 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 4 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 4 – lorem ipsum dolor sit amet.|Scrolling paragraph 4 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 5 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 5 – lorem ipsum dolor sit amet.|Scrolling paragraph 5 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 6 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 6 – lorem ipsum dolor sit amet.|Scrolling paragraph 6 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 7 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 7 – lorem ipsum dolor sit amet.|Scrolling paragraph 7 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 8 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 8 – lorem ipsum dolor sit amet.|Scrolling paragraph 8 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 9 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 9 – lorem ipsum dolor sit amet.|Scrolling paragraph 9 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 10 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 10 – lorem ipsum dolor sit amet.|Scrolling paragraph 10 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 11 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 11 – lorem ipsum dolor sit amet.|Scrolling paragraph 11 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 12 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 12 – lorem ipsum dolor sit amet.|Scrolling paragraph 12 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 13 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 13 – lorem ipsum dolor sit amet.|Scrolling paragraph 13 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 14 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 14 – lorem ipsum dolor sit amet.|Scrolling paragraph 14 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 15 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 15 – lorem ipsum dolor sit amet.|Scrolling paragraph 15 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 16 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 16 – lorem ipsum dolor sit amet.|Scrolling paragraph 16 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 17 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 17 – lorem ipsum dolor sit amet.|Scrolling paragraph 17 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 18 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 18 – lorem ipsum dolor sit amet.|Scrolling paragraph 18 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 19 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 19 – lorem ipsum dolor sit amet.|Scrolling paragraph 19 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 20 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 20 – lorem ipsum dolor sit amet.|Scrolling paragraph 20 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 21 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 21 – lorem ipsum dolor sit amet.|Scrolling paragraph 21 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 22 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 22 – lorem ipsum dolor sit amet.|Scrolling paragraph 22 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 23 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 23 – lorem ipsum dolor sit amet.|Scrolling paragraph 23 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 24 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 24 – lorem ipsum dolor sit amet.|Scrolling paragraph 24 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 25 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 25 – lorem ipsum dolor sit amet.|Scrolling paragraph 25 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 26 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 26 – lorem ipsum dolor sit amet.|Scrolling paragraph 26 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 27 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 27 – lorem ipsum dolor sit amet.|Scrolling paragraph 27 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 28 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 28 – lorem ipsum dolor sit amet.|Scrolling paragraph 28 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 29 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 29 – lorem ipsum dolor sit amet.|Scrolling paragraph 29 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 30 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 30 – lorem ipsum dolor sit amet.|Scrolling paragraph 30 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 31 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 31 – lorem ipsum dolor sit amet.|Scrolling paragraph 31 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 32 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 32 – lorem ipsum dolor sit amet.|Scrolling paragraph 32 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 33 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 33 – lorem ipsum dolor sit amet.|Scrolling paragraph 33 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 34 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 34 – lorem ipsum dolor sit amet.|Scrolling paragraph 34 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 35 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 35 – lorem ipsum dolor sit amet.|Scrolling paragraph 35 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 36 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 36 – lorem ipsum dolor sit amet.|Scrolling paragraph 36 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 37 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 37 – lorem ipsum dolor sit amet.|Scrolling paragraph 37 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 38 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 38 – lorem ipsum dolor sit amet.|Scrolling paragraph 38 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 39 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 39 – lorem ipsum dolor sit amet.|Scrolling paragraph 39 – lorem ipsum dolor sit amet.
+                                      paragraph||Scrolling paragraph 40 – lorem ipsum dolor sit amet.
+                                        static|Scrolling paragraph 40 – lorem ipsum dolor sit amet.|Scrolling paragraph 40 – lorem ipsum dolor sit amet.
+                        section||side panel
+                          static|side panel|side panel
+                      section||￼
+                        push button|Host B|Host B
+                panel||
+
+--stderr--

@@ -1,0 +1,16 @@
+[315:1217/083107.980120:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[315:1217/083108.037824:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[315:1217/083108.037853:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[probe] initial webview true
+[probe] check 4 start
+[probe] check 4 done 65634 ms
+[probe] check 5 start
+[probe] check 5 done 8286 ms
+[probe] check 7b start
+[315:1217/083223.018374:ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:748] Message 6 rejected by interface blink.mojom.WidgetHost
+[315:1217/083223.018433:ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:748] Message 7 rejected by interface blink.mojom.WidgetHost
+[315:1217/083223.018467:ERROR:mojo/public/cpp/bindings/lib/interface_endpoint_client.cc:748] Message 2 rejected by interface blink.mojom.Widget
+[probe] check 7b done 4071 ms
+[probe] check 9 start
+[probe] check 9 done 21772 ms
+[probe] done

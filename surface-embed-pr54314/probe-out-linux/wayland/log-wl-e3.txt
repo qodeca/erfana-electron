@@ -1,0 +1,14 @@
+[11079:1217/083046.819562:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[11079:1217/083046.822624:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11079:1217/083046.905682:ERROR:ui/ozone/platform/wayland/host/wayland_seat.cc:91] Not implemented reached in static void ui::WaylandSeat::OnName(void *, wl_seat *, const char *). 
+[11079:1217/083046.962006:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11079:1217/083046.962202:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[11109:1217/083046.966490:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[11079:1217/083047.036989:ERROR:components/power_monitor/power_monitor_device_source_linux.cc:106] Failed to connect to org.freedesktop.login1.Manager for signal PrepareForSleep
+[11079:1217/083047.067207:ERROR:ui/ozone/platform/wayland/host/xdg_toplevel.cc:289] Not implemented reached in static void ui::XdgToplevel::OnWmCapabilities(void *, xdg_toplevel *, wl_array *). 
+[probe] initial webview true
+[probe] check 11 start
+[11079:1217/083047.718251:ERROR:ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc:80] Not implemented reached in bool views::(anonymous namespace)::DetermineInactivity(ui::mojom::WindowShowState). 
+[probe] check 11 done 1998 ms
+[probe] done
+[11079:1217/083049.752071:ERROR:base/process/process_posix.cc:313] Unable to terminate process 11113: No such process (3)

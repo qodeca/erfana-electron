@@ -1,0 +1,74 @@
+# erfana-electron – Erfana's custom Electron build
+
+**Private. Never make this repository public.** It backs up everything about the custom Electron build Erfana is evaluating for its browser tab: Electron draft PR [electron/electron#54314](https://github.com/electron/electron/pull/54314) ("refactor: host `<webview>` guests through Surface Embed", head `d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745`, Chromium 155.0.8046.0), the three fixes written for it, the build scripts and logs, the probe apps and their results, and the research reports.
+
+Backup taken on 2026-12-17. The originals stay where they were; this repository is a copy.
+
+## What is where
+
+Small text and code files are in git. Large binaries are GitHub Release assets on this repository.
+
+### In git
+
+| Folder | What it is | Original location |
+|---|---|---|
+| `surface-embed-pr54314/fixes/` | The three fixes: `1-transform-scale.patch`, `2-focus-return-to-host.patch`, `3-guest-lifetime-on-embedder-reload.patch`, all three in `combined.patch` (apply to the Electron checkout at `d2ebbd30`); the raw Chromium diffs (`chromium/`), the commit message headers (`headers/`), evidence logs (`evidence/`) and the re-test script (`retest/run.sh`) | `.local/downloads/electron-surface-embed-pr54314/fixes/` |
+| `surface-embed-pr54314/probe-app/` | Probe app (Electron main process + generated host pages) used to test Surface Embed on stock builds | `…/probe-app/` |
+| `surface-embed-pr54314/probe-app-fixed/` | The same probe, adjusted for the patched build | `…/probe-app-fixed/` |
+| `surface-embed-pr54314/probe-app-linux/` | The probe adapted for Linux (adds an AT-SPI accessibility dump) | `…/probe-app-linux/` |
+| `surface-embed-pr54314/probe-linux-ctl/` | Dockerfiles and scripts that ran the Linux probe (X11, Wayland, x64) | `…/probe-linux-ctl/` |
+| `surface-embed-pr54314/probe-out-linux/` | Linux probe results: JSON results, logs, accessibility trees, screenshots | `…/probe-out-linux/` |
+| `surface-embed-pr54314/build/REBUILD.sh` | **How to rebuild** – the exact commands used for the local macOS build, step by step | `…/build/REBUILD.sh` |
+| `surface-embed-pr54314/build/sync.sh` | `gclient sync` wrapper used by REBUILD.sh | `…/build/sync.sh` |
+| `surface-embed-pr54314/build/logs/` | Sync, init, gen and build logs. `build-3.log` is a snapshot: that build was still running when the backup was taken | `…/build/logs/` |
+| `surface-embed-pr54314/build/args.gn`, `dot-gclient`, `evm.se54314.json` | GN args, `.gclient` file and Electron build-tools config of the local build | `/Users/marcinobel/Projects/erfana-electron-build/electron-src/src/out/Testing/args.gn`, `…/electron-src/.gclient`, `…/build/build-tools/configs/evm.se54314.json` |
+| `surface-embed-pr54314/build/build-tools-version.txt` | Remote and commit of `electron/build-tools` (not copied – it is re-installable) | `…/build/build-tools/` |
+| `surface-embed-pr54314/build/electron-fixes-checkout/` | The `build/electron-fixes` folder is a git checkout of `electron/electron` at `d2ebbd30` with the fixes applied but not committed. Recorded here instead of copied: `CHECKOUT.txt` (remote, commit, status), `local-changes.diff` (tracked changes), `untracked/` (the two new Chromium patch files). Diff + untracked files = `fixes/combined.patch`. The build checkout in `erfana-electron-build/electron-src/src/electron` carries the same changes (compared on 2026-12-17; identical apart from abbreviated blob ids) | `…/build/electron-fixes/` |
+| `surface-embed-pr54314/source/` | Small source files: `PR-INFO.txt`, `pr54314.patch` (the whole PR as one patch), Chromium tarball hashes, Node `SHASUMS256.txt`, extract logs, `electron-checkout.txt` (the clean `source/electron` checkout: remote + commit) | `…/source/` |
+| `surface-embed-pr54314/run/*/version` | Version strings of the unpacked Electron builds that the probes ran (the binaries themselves come from the `dist.zip` release assets; `stock-44.9.3` is stock Electron 44.9.3) | `…/run/` |
+| `research/browser-tab-direction/` | Reports, handoffs and screenshots: recommendation, macOS and Linux tests of Surface Embed, fixes, security/a11y/IME, migration map, upstream and shipping, Windows test handoff | `.local/browser-tab-direction/` |
+| `research/select-outline-without-page-injection/` | Report, probe results, raw research notes, probes and screenshots for drawing the Select-mode outline without injecting into the page | `.local/select-outline-without-page-injection/` |
+| `MANIFEST.sha256` | sha256 of every file in git and every release asset | – |
+
+All "Original location" paths are under `/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/` unless they say otherwise.
+
+### Release assets
+
+| Release | Contents |
+|---|---|
+| [`pr54314-ci-builds-2026-12-17`](../../releases/tag/pr54314-ci-builds-2026-12-17) | The PR #54314 CI test builds for 6 platforms (`darwin_arm64`, `darwin_x64`, `linux_arm64`, `linux_x64`, `win_arm64`, `win_x64`): `dist.zip` (the runnable Electron), `chromedriver.zip`, `mksnapshot.zip`, `node_headers.tar.gz`, `xcache.zip`, `electron_ninja_log`, `siso-report-*.tgz`, plus `linux_arm64` cross-arch snapshots. Asset name = `<platform>__<file name>` (a `/` in the original path became `__`). These expire on GitHub's CI on 2026-12-23 and cannot be downloaded again after that |
+| [`pr54314-source-2026-12-17`](../../releases/tag/pr54314-source-2026-12-17) | `chromium-155.0.8046.0.tar.xz` split into three parts, `node-v24.21.0.tar.xz`, their hash files and `pr54314.patch` |
+
+Original locations: `…/builds/<platform>/` and `…/source/`.
+
+## Rejoining the Chromium tarball
+
+GitHub caps a release asset at 2 GB, so the 4.4 GB tarball was split with `split -b 1900m`:
+
+```bash
+gh release download pr54314-source-2026-12-17 -R qodeca/erfana-electron -p 'chromium-155.0.8046.0.tar.xz.part-*'
+cat chromium-155.0.8046.0.tar.xz.part-aa chromium-155.0.8046.0.tar.xz.part-ab chromium-155.0.8046.0.tar.xz.part-ac > chromium-155.0.8046.0.tar.xz
+shasum -a 256 chromium-155.0.8046.0.tar.xz
+# expect d8689f66f486058df14d1f6253e2f9ba4dae8889374f54c6ff69b545ae6146c0 (also in surface-embed-pr54314/source/chromium-155.0.8046.0.tar.xz.hashes)
+```
+
+## Rebuilding
+
+Follow [`surface-embed-pr54314/build/REBUILD.sh`](surface-embed-pr54314/build/REBUILD.sh). In short:
+
+1. Install `electron/build-tools` at the commit in `build/build-tools-version.txt`.
+2. Check out `electron/electron` at `d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745` and `git apply fixes/combined.patch`.
+3. Run `build/sync.sh --no-history` (shallow `gclient sync`, about 33 GB), then `e init` and `e build` as in REBUILD.sh.
+4. Keep the checkout **outside** the Erfana folder: Chromium's TypeScript build steps find Erfana's `node_modules/` and fail (see the note in REBUILD.sh).
+5. Re-test with `fixes/retest/run.sh` and `probe-app-fixed/`.
+
+## Not backed up, and why
+
+| Item | Why |
+|---|---|
+| `/Users/marcinobel/Projects/erfana-electron-build/` (40 GB checkout and the local `out/Testing` build) | Reproducible from `d2ebbd30` + `combined.patch` + `sync.sh`; a build was running there during the backup. Its `.gclient` and `args.gn` are copied. Once the build finishes, back up `out/Testing/Electron.app` (zipped) as a new release |
+| `build/build-tools/` | Re-installable; version recorded in `build/build-tools-version.txt` |
+| `source/electron/` | Clean checkout of `d2ebbd30`; remote and commit in `source/electron-checkout.txt` |
+| `source/chromium-src/` | Partial extract of the Chromium tarball (which is in the release) |
+| `run/` binaries | Unpacked copies of the `dist.zip` release assets and of stock Electron 44.9.3 |
+| `probe-tmp/`, `fixes/evidence/tmp/`, `fixes/retest/tmp/` | Throw-away Chromium profile folders (caches, cookies, session storage); no results in them |

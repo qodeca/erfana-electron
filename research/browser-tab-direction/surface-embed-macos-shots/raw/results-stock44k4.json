@@ -1,0 +1,129 @@
+{
+ "tag": "stock44k4",
+ "started": "2026-12-17T08:21:47.684Z",
+ "argv": [
+  "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-app",
+  "--out=/private/tmp/claude-501/s/442829008759/scratchpad/se-out",
+  "--tag=stock44k4",
+  "--checks=8b",
+  "--tmp=/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp",
+  "--watchdog=90000"
+ ],
+ "versions": {
+  "node": "24.22.0",
+  "acorn": "8.18.0",
+  "ada": "4.0.0",
+  "amaro": "1.1.11",
+  "ares": "1.34.8",
+  "brotli": "1.2.0",
+  "cldr": "48.0",
+  "icu": "78.2",
+  "llhttp": "9.4.3",
+  "merve": "1.2.2",
+  "modules": "149",
+  "napi": "10",
+  "nbytes": "0.1.4",
+  "ncrypto": "0.0.1",
+  "nghttp2": "1.70.0",
+  "nghttp3": "",
+  "ngtcp2": "",
+  "openssl": "0.0.0",
+  "simdjson": "4.6.11",
+  "simdutf": "7.7.0",
+  "sqlite": "3.53.4",
+  "tz": "2026d",
+  "undici": "7.29.1",
+  "unicode": "17.0",
+  "uv": "1.52.1",
+  "uvwasi": "0.0.23",
+  "v8": "15.2.124.43-electron.0",
+  "zlib": "1.3.2.1-motley",
+  "zstd": "1.6.0",
+  "electron": "44.9.3",
+  "chrome": "152.0.7977.167"
+ },
+ "arch": "arm64",
+ "tmp": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-0MpTBz",
+ "checks": {
+  "8b": {
+   "frontmost": "Electron pid 26915 / ours 26915",
+   "host-element-focus-only": {
+    "before": {
+     "guestFocus": true,
+     "guestActive": "gi"
+    },
+    "hostActive": "hostInput",
+    "guestStillHasFocus": false,
+    "hostFieldGot": "ab",
+    "guestFieldGot": "",
+    "worked": true
+   },
+   "webview-blur-then-focus": {
+    "before": {
+     "guestFocus": true,
+     "guestActive": "gi"
+    },
+    "hostActive": "hostInput",
+    "guestStillHasFocus": false,
+    "hostFieldGot": "ab",
+    "guestFieldGot": "",
+    "worked": true
+   },
+   "embed-blur-then-focus": {
+    "before": {
+     "guestFocus": true,
+     "guestActive": "gi"
+    },
+    "hostActive": "hostInput",
+    "guestStillHasFocus": false,
+    "hostFieldGot": "ab",
+    "guestFieldGot": "",
+    "worked": true
+   },
+   "main-webContents-focus-then-focus": {
+    "before": {
+     "guestFocus": true,
+     "guestActive": "gi"
+    },
+    "hostActive": "hostInput",
+    "guestStillHasFocus": false,
+    "hostFieldGot": "ab",
+    "guestFieldGot": "",
+    "worked": true
+   },
+   "mouse-click-on-host-field": {
+    "before": {
+     "guestFocus": true,
+     "guestActive": "gi"
+    },
+    "hostActive": "hostInput",
+    "guestStillHasFocus": false,
+    "hostFieldGot": "ab",
+    "guestFieldGot": "",
+    "worked": true
+   }
+  },
+  "8b-ms": 5083
+ },
+ "events": [],
+ "profileDir": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-0MpTBz/userData/browser-profiles/project-a/chromium",
+ "sessionData": "/Users/marcinobel/Projects/erfana/.local/downloads/electron-surface-embed-pr54314/probe-tmp/se-probe-0MpTBz/userData",
+ "featureFlags": {
+  "enable": "",
+  "disable": ""
+ },
+ "initialWebview": {
+  "attached": true,
+  "gate": [
+   {
+    "src": "http://127.0.0.1:55069/page.html",
+    "hadPreload": false,
+    "partition": "",
+    "nodeintegration": false,
+    "allowed": true
+   }
+  ]
+ },
+ "finished": "2026-12-17T08:21:53.586Z",
+ "gateLogCount": 1
+}
