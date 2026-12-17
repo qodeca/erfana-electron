@@ -1,0 +1,8 @@
+components/surface_embed/browser/surface_embed_host.cc
+components/surface_embed/renderer/surface_embed_web_plugin.cc
+content/browser/surface_embed/surface_embed_connector_impl.cc
+content/browser/surface_embed/surface_embed_connector_impl.h
+content/public/browser/surface_embed_connector.h
+third_party/blink/public/web/web_plugin_container.h
+third_party/blink/renderer/core/exported/web_plugin_container_impl.cc
+third_party/blink/renderer/core/exported/web_plugin_container_impl.h

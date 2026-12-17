@@ -27,6 +27,7 @@ Small text and code files are in git. Large binaries are GitHub Release assets o
 | `surface-embed-pr54314/source/` | Small source files: `PR-INFO.txt`, `pr54314.patch` (the whole PR as one patch), Chromium tarball hashes, Node `SHASUMS256.txt`, extract logs, `electron-checkout.txt` (the clean `source/electron` checkout: remote + commit) | `…/source/` |
 | `surface-embed-pr54314/run/*/version` | Version strings of the unpacked Electron builds that the probes ran (the binaries themselves come from the `dist.zip` release assets; `stock-44.9.3` is stock Electron 44.9.3) | `…/run/` |
 | `research/browser-tab-direction/` | Reports, handoffs and screenshots: recommendation, macOS and Linux tests of Surface Embed, fixes, security/a11y/IME, migration map, upstream and shipping, Windows test handoff | `.local/browser-tab-direction/` |
+| `research/browser-tab-direction/own-electron-build-plan.md` and `own-build-plan-work/` | Plan for maintaining Erfana's own Electron build, plus its working files: diffs (`pr54314.diff`, `our-chromium.diff`, `build-electron.diff`), copies of the Surface Embed Chromium files per version (`cr-152.0.7977.169/`, `cr-156.0.8078.157/`, `cr-160.0.8195.20/`), and port dry-run notes for Electron 44 and 45 (`electron-clone/t44.txt`, `t45.txt`). Not copied: `electron-clone/e/` (see "Not backed up") and the empty `.git/` folders inside the `cr-*` copies (initialised, no commits, no remote) | `.local/browser-tab-direction/own-build-plan-work/` |
 | `research/select-outline-without-page-injection/` | Report, probe results, raw research notes, probes and screenshots for drawing the Select-mode outline without injecting into the page | `.local/select-outline-without-page-injection/` |
 | `MANIFEST.sha256` | sha256 of every file in git and every release asset | – |
 
@@ -67,6 +68,7 @@ Follow [`surface-embed-pr54314/build/REBUILD.sh`](surface-embed-pr54314/build/RE
 | Item | Why |
 |---|---|
 | `/Users/marcinobel/Projects/erfana-electron-build/` (40 GB checkout and the local `out/Testing` build) | Reproducible from `d2ebbd30` + `combined.patch` + `sync.sh`; a build was running there during the backup. Its `.gclient` and `args.gn` are copied. Once the build finishes, back up `out/Testing/Electron.app` (zipped) as a new release |
+| `.local/browser-tab-direction/own-build-plan-work/electron-clone/e/` (100 MB) | Partial clone (`--filter=blob:none`, no checkout) of `https://github.com/electron/electron.git`; nothing local in it. HEAD: branch `main` at `d1d092e2ecabb4b53cb78d03478d17bfde81f815` ("test: measure exact cpp heap usage in the cpp-heap leak specs (#56369)", 2026-12-16); local branch `pr54314` at `d2ebbd30a541893d96f9ecfa5b9cb26b50bd6745`. Re-create with `git clone --filter=blob:none --no-checkout https://github.com/electron/electron.git e`; the results are the diffs and `t44.txt`/`t45.txt` next to it |
 | `build/build-tools/` | Re-installable; version recorded in `build/build-tools-version.txt` |
 | `source/electron/` | Clean checkout of `d2ebbd30`; remote and commit in `source/electron-checkout.txt` |
 | `source/chromium-src/` | Partial extract of the Chromium tarball (which is in the release) |

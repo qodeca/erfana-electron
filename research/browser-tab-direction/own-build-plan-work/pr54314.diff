@@ -1,0 +1,1022 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index ea20aa116f675..997a1800ee24e 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -512,6 +512,7 @@ source_set("electron_lib") {
+     "//components/certificate_transparency",
+     "//components/compose:buildflags",
+     "//components/embedder_support:user_agent",
++    "//components/guest_contents/browser",
+     "//components/input",
+     "//components/language/core/browser",
+     "//components/memory_system",
+@@ -526,6 +527,9 @@ source_set("electron_lib") {
+     "//components/pref_registry",
+     "//components/prefs",
+     "//components/security_state/content",
++    "//components/surface_embed/browser",
++    "//components/surface_embed/common",
++    "//components/surface_embed/renderer",
+     "//components/tracing:tracing_metrics",
+     "//components/upload_list",
+     "//components/user_prefs",
+diff --git a/docs/api/webview-tag.md b/docs/api/webview-tag.md
+index 77b3f70f0e7cf..2317ce262abdb 100644
+--- a/docs/api/webview-tag.md
++++ b/docs/api/webview-tag.md
+@@ -74,12 +74,18 @@ and displays a "loading..." message during the load time:
+ 
+ ## Internal implementation
+ 
+-Under the hood `webview` is implemented with [Out-of-Process iframes (OOPIFs)](https://www.chromium.org/developers/design-documents/oop-iframes).
+-The `webview` tag is essentially a custom element using shadow DOM to wrap an
+-`iframe` element inside it.
+-
+-So the behavior of `webview` is very similar to a cross-domain `iframe`, as
+-examples:
++Under the hood the guest is an independent `WebContents` that the browser
++process owns, and the `webview` tag is a custom element whose shadow DOM holds
++an internal plugin element that Chromium's
++[Surface Embed](https://source.chromium.org/chromium/chromium/src/+/main:components/surface_embed/README.md)
++uses to composite the guest's surface and route input and focus to it. There is
++no frame relationship between the embedder page and the guest: the guest has no
++`window.parent`, the embedder has no `contentWindow` for it, and the two cannot
++`postMessage` each other. Use [`<webview>.send()`](#webviewsendchannel-args)
++and [`ipcRenderer.sendToHost()`](ipc-renderer.md#ipcrenderersendtohostchannel-args)
++to communicate.
++
++In practice the behavior of `webview` is similar to a cross-domain `iframe`:
+ 
+ * When clicking into a `webview`, the page focus will move from the embedder
+   frame to `webview`.
+@@ -89,11 +95,23 @@ examples:
+ ## CSS Styling Notes
+ 
+ Please note that the `webview` tag's style uses `display:flex;` internally to
+-ensure the child `iframe` element fills the full height and width of its `webview`
++ensure the internal element fills the full height and width of its `webview`
+ container when used with traditional and flexbox layouts. Please do not
+ overwrite the default `display:flex;` CSS property, unless specifying
+ `display:inline-flex;` for inline layout.
+ 
++Setting `display: none;` on a `webview` (or an ancestor) detaches the guest
++from the page; it keeps running and is re-attached, without reloading, when the
++element is displayed again. Prefer `visibility: hidden;` to hide a `webview`
++temporarily.
++
++## Content Security Policy
++
++The internal element is a plugin element, so an embedder page whose
++Content Security Policy sets `object-src 'none'` (directly or through
++`default-src 'none'`) prevents the `webview` from displaying its guest. Allow
++`object-src 'self'` on pages that use the `webview` tag.
++
+ ## Tag Attributes
+ 
+ The `webview` tag has the following attributes:
+diff --git a/docs/breaking-changes.md b/docs/breaking-changes.md
+index ab2f9a7efd161..bac96988497b1 100644
+--- a/docs/breaking-changes.md
++++ b/docs/breaking-changes.md
+@@ -16,6 +16,24 @@ This document uses the following convention to categorize breaking changes:
+ 
+ ## Breaking API Changes (46.0)
+ 
++### Behavior Changed: `<webview>` is hosted through Surface Embed instead of an internal `<iframe>`
++
++The `webview` tag no longer wraps an `<iframe>` that is swapped for the guest's
++frame. The guest is an independent `WebContents` composited into the page by
++Chromium's Surface Embed plugin. The documented `<webview>` attributes, methods
++and events are unchanged. The observable differences are:
++
++* The undocumented `webview.contentWindow` property has been removed; there is
++  no window object for the guest in the embedder. Use `<webview>.send()` and
++  `ipcRenderer.sendToHost()` instead of `contentWindow.postMessage()`.
++* An embedder page whose Content Security Policy sets `object-src 'none'`
++  blocks the `webview` from displaying. Allow `object-src 'self'`.
++* `display: none;` on a `webview` now detaches the guest (it keeps running and
++  re-attaches without a reload when shown again). Use `visibility: hidden;` to
++  hide one temporarily.
++* Frames inside a `webview` are no longer reachable from the embedder's
++  `webContents.mainFrame.framesInSubtree`; use the guest's own `webContents`.
++
+ ### Behavior Changed: `utilityProcess` `child.kill()` no longer force-kills the child
+ 
+ `child.kill()` used to send `SIGTERM` and then `SIGKILL` two seconds later if the
+diff --git a/filenames.gni b/filenames.gni
+index 9d36ccf155832..d16e84d4facf9 100644
+--- a/filenames.gni
++++ b/filenames.gni
+@@ -598,8 +598,6 @@ filenames = {
+     "shell/browser/web_contents_zoom_controller.cc",
+     "shell/browser/web_contents_zoom_controller.h",
+     "shell/browser/web_contents_zoom_observer.h",
+-    "shell/browser/web_view_guest_delegate.cc",
+-    "shell/browser/web_view_guest_delegate.h",
+     "shell/browser/web_view_manager.cc",
+     "shell/browser/web_view_manager.h",
+     "shell/browser/webauthn/electron_authenticator_request_client_delegate.cc",
+diff --git a/lib/browser/guest-view-manager.ts b/lib/browser/guest-view-manager.ts
+index 5e6479de06259..b61364cbf41f5 100644
+--- a/lib/browser/guest-view-manager.ts
++++ b/lib/browser/guest-view-manager.ts
+@@ -88,7 +88,6 @@ function makeLoadURLOptions(params: Record<string, any>) {
+ const createGuest = function (
+   embedder: Electron.WebContents,
+   embedderFrame: Electron.WebFrameMain | null,
+-  embedderFrameToken: string,
+   elementInstanceId: number,
+   params: Record<string, any>
+ ) {
+@@ -105,7 +104,7 @@ const createGuest = function (
+ 
+   embedder.emit('will-attach-webview', event, webPreferences, params);
+   if (event.defaultPrevented) {
+-    return -1;
++    return { guestInstanceId: -1, contentId: '' };
+   }
+ 
+   const guest = (webContents as typeof ElectronInternal.WebContents).create({
+@@ -191,7 +190,7 @@ const createGuest = function (
+   if (oldGuestInstanceId != null) {
+     const oldGuestInstance = guestInstances.get(oldGuestInstanceId);
+     if (oldGuestInstance) {
+-      oldGuestInstance.guest.detachFromOuterFrame();
++      detachGuest(embedder, oldGuestInstanceId!);
+     }
+   }
+ 
+@@ -201,9 +200,10 @@ const createGuest = function (
+   watchEmbedder(embedder);
+ 
+   webViewManager.addGuest(guestInstanceId, embedder, guest, webPreferences);
+-  guest.attachToIframe(embedder, embedderFrameToken);
+ 
+-  return guestInstanceId;
++  // The renderer hands this id to its Surface Embed plugin, which asks the
++  // browser (SurfaceEmbedHost on the embedder frame) to attach the guest.
++  return { guestInstanceId, contentId: guest._getSurfaceEmbedToken() };
+ };
+ 
+ // Remove an guest-embedder relationship.
+@@ -221,6 +221,12 @@ const detachGuest = function (embedder: Electron.WebContents, guestInstanceId: n
+ 
+   const key = `${embedder.id}-${guestInstance.elementInstanceId}`;
+   embedderElementsMap.delete(key);
++
++  // The guest is owned by the browser now rather than by the embedder's frame
++  // tree, so tear it down explicitly once its <webview> is gone.
++  if (!guestInstance.guest.isDestroyed()) {
++    guestInstance.guest.destroy();
++  }
+ };
+ 
+ // Once an embedder has had a guest attached we watch it for destruction to
+@@ -286,8 +292,8 @@ const handleMessageSync = function (
+ 
+ handleMessage(
+   IPC_MESSAGES.GUEST_VIEW_MANAGER_CREATE_AND_ATTACH_GUEST,
+-  function (event, embedderFrameToken: string, elementInstanceId: number, params) {
+-    return createGuest(event.sender, event.senderFrame ?? null, embedderFrameToken, elementInstanceId, params);
++  function (event, elementInstanceId: number, params) {
++    return createGuest(event.sender, event.senderFrame ?? null, elementInstanceId, params);
+   }
+ );
+ 
+diff --git a/lib/renderer/web-view/guest-view-internal.ts b/lib/renderer/web-view/guest-view-internal.ts
+index e6ae04be12a5d..a58f3741b2d5f 100644
+--- a/lib/renderer/web-view/guest-view-internal.ts
++++ b/lib/renderer/web-view/guest-view-internal.ts
+@@ -2,8 +2,6 @@ import { IPC_MESSAGES } from '@electron/internal/common/ipc-messages';
+ import { ipcRendererInternal } from '@electron/internal/renderer/ipc-renderer-internal';
+ import * as ipcRendererUtils from '@electron/internal/renderer/ipc-renderer-internal-utils';
+ 
+-const { mainFrame: webFrame } = process._linkedBinding('electron_renderer_web_frame');
+-
+ export interface GuestViewDelegate {
+   dispatchEvent(eventName: string, props: Record<string, any>): void;
+ }
+@@ -22,26 +20,10 @@ export function deregisterEvents(viewInstanceId: number) {
+ }
+ 
+ export function createGuest(
+-  iframe: HTMLIFrameElement,
+   elementInstanceId: number,
+   params: Record<string, any>
+-): Promise<number> {
+-  if (!(iframe instanceof HTMLIFrameElement)) {
+-    throw new TypeError('Invalid embedder frame');
+-  }
+-
+-  const embedderFrame = webFrame._findFrameByWindow(iframe.contentWindow!);
+-  if (!embedderFrame) {
+-    // this error should not happen.
+-    throw new Error('Invalid embedder frame');
+-  }
+-
+-  return ipcRendererInternal.invoke(
+-    IPC_MESSAGES.GUEST_VIEW_MANAGER_CREATE_AND_ATTACH_GUEST,
+-    embedderFrame.frameToken,
+-    elementInstanceId,
+-    params
+-  );
++): Promise<{ guestInstanceId: number; contentId: string }> {
++  return ipcRendererInternal.invoke(IPC_MESSAGES.GUEST_VIEW_MANAGER_CREATE_AND_ATTACH_GUEST, elementInstanceId, params);
+ }
+ 
+ export function detachGuest(guestInstanceId: number) {
+diff --git a/lib/renderer/web-view/web-view-impl.ts b/lib/renderer/web-view/web-view-impl.ts
+index f077858775139..c9f17053e05b8 100644
+--- a/lib/renderer/web-view/web-view-impl.ts
++++ b/lib/renderer/web-view/web-view-impl.ts
+@@ -14,7 +14,7 @@ const getNextId = function () {
+ export interface WebViewImplHooks {
+   readonly guestViewInternal: typeof guestViewInternalModule;
+   readonly allowGuestViewElementDefinition: NodeJS.InternalWebFrame['allowGuestViewElementDefinition'];
+-  readonly setIsWebView: (iframe: HTMLIFrameElement) => void;
++  readonly setIsWebView?: (iframe: HTMLIFrameElement) => void;
+ }
+ 
+ // Represents the internal state of the WebView node.
+@@ -26,7 +26,7 @@ export class WebViewImpl {
+   public internalInstanceId?: number;
+   public viewInstanceId: number;
+ 
+-  public internalElement: HTMLIFrameElement;
++  public internalElement: HTMLEmbedElement;
+ 
+   public attributes: Map<string, WebViewAttribute>;
+ 
+@@ -34,7 +34,7 @@ export class WebViewImpl {
+     public webviewNode: HTMLElement,
+     private hooks: WebViewImplHooks
+   ) {
+-    // Create internal iframe element.
++    // Create the internal plugin element that hosts the guest surface.
+     this.internalElement = this.createInternalElement();
+     const shadowRoot = this.webviewNode.attachShadow({ mode: 'open' });
+     const style = shadowRoot.ownerDocument.createElement('style');
+@@ -43,24 +43,18 @@ export class WebViewImpl {
+     this.attributes = setupWebViewAttributes(this);
+     this.viewInstanceId = getNextId();
+     shadowRoot.appendChild(this.internalElement);
+-
+-    // Provide access to contentWindow.
+-    Object.defineProperty(this.webviewNode, 'contentWindow', {
+-      get: () => {
+-        return this.internalElement.contentWindow;
+-      },
+-      enumerable: true
+-    });
+   }
+ 
++  // The guest is composited by a Surface Embed plugin. The plugin is only
++  // instantiated once the element has a |type|, which we set after the browser
++  // has created the guest and handed back its content id.
+   createInternalElement() {
+-    const iframeElement = document.createElement('iframe');
+-    iframeElement.style.flex = '1 1 auto';
+-    iframeElement.style.width = '100%';
+-    iframeElement.style.border = '0';
+-    // used by RendererClientBase::IsWebViewFrame
+-    this.hooks.setIsWebView(iframeElement);
+-    return iframeElement;
++    const embedElement = document.createElement('embed');
++    embedElement.style.flex = '1 1 auto';
++    embedElement.style.width = '100%';
++    embedElement.style.border = '0';
++    embedElement.tabIndex = 0;
++    return embedElement;
+   }
+ 
+   // Resets some state upon reattaching <webview> element to the DOM.
+@@ -78,8 +72,8 @@ export class WebViewImpl {
+     this.beforeFirstNavigation = true;
+     (this.attributes.get(WEB_VIEW_ATTRIBUTES.PARTITION) as PartitionAttribute).validPartitionId = true;
+ 
+-    // Since attachment swaps a local frame for a remote frame, we need our
+-    // internal iframe element to be local again before we can reattach.
++    // A Surface Embed plugin cannot be re-pointed at a different guest, so
++    // start over with a fresh element for the next attach.
+     const newFrame = this.createInternalElement();
+     const oldFrame = this.internalElement;
+     this.internalElement = newFrame;
+@@ -106,9 +100,9 @@ export class WebViewImpl {
+   createGuest() {
+     this.internalInstanceId = getNextId();
+     this.hooks.guestViewInternal
+-      .createGuest(this.internalElement, this.internalInstanceId, this.buildParams())
+-      .then((guestInstanceId) => {
+-        this.attachGuestInstance(guestInstanceId);
++      .createGuest(this.internalInstanceId, this.buildParams())
++      .then(({ guestInstanceId, contentId }) => {
++        this.attachGuestInstance(guestInstanceId, contentId);
+       });
+   }
+ 
+@@ -121,6 +115,19 @@ export class WebViewImpl {
+       this.onLoadCommit(props);
+     } else if (eventName === '-focus-change') {
+       this.onFocusChange();
++    } else if (eventName === 'enter-html-full-screen') {
++      // Mirror element fullscreen into the embedder document, as Blink did for
++      // the cross-process <iframe> this element used to wrap.
++      if (!this.internalElement.matches(':fullscreen')) {
++        this.internalElement
++          .requestFullscreen()
++          .catch((e) => console.warn('webview: mirroring guest fullscreen failed', e));
++      }
++    } else if (eventName === 'leave-html-full-screen') {
++      const doc = this.webviewNode.ownerDocument;
++      if (doc.fullscreenElement === this.webviewNode || this.internalElement.matches(':fullscreen')) {
++        doc.exitFullscreen().catch(() => {});
++      }
+     }
+   }
+ 
+@@ -157,7 +164,7 @@ export class WebViewImpl {
+     return params;
+   }
+ 
+-  attachGuestInstance(guestInstanceId: number) {
++  attachGuestInstance(guestInstanceId: number, contentId: string) {
+     if (guestInstanceId === -1) {
+       this.dispatchEvent('destroyed');
+       return;
+@@ -171,13 +178,19 @@ export class WebViewImpl {
+     }
+ 
+     this.guestInstanceId = guestInstanceId;
++    // Setting |type| instantiates the Surface Embed plugin, which reads
++    // data-content-id and asks the browser to attach the guest.
++    this.internalElement.setAttribute('data-content-id', contentId);
++    this.internalElement.setAttribute('type', 'application/x-chromium-surface-embed');
+   }
+ }
+ 
+ export const setupMethods = (WebViewElement: typeof ElectronInternal.WebViewElement, hooks: WebViewImplHooks) => {
+-  // Focusing the webview should move page focus to the underlying iframe.
+-  WebViewElement.prototype.focus = function () {
+-    this.contentWindow.focus();
++  // Focusing the webview moves page focus to the plugin element, which in turn
++  // focuses the guest.
++  WebViewElement.prototype.focus = function (this: ElectronInternal.WebViewElement) {
++    const internal = (this.shadowRoot?.querySelector('embed') ?? null) as HTMLElement | null;
++    if (internal) internal.focus();
+   };
+ 
+   // Forward proto.foo* method calls to WebViewImpl.foo*.
+diff --git a/lib/renderer/web-view/web-view-init.ts b/lib/renderer/web-view/web-view-init.ts
+index 5cc707cba1a91..75af5c5bdc134 100644
+--- a/lib/renderer/web-view/web-view-init.ts
++++ b/lib/renderer/web-view/web-view-init.ts
+@@ -16,8 +16,7 @@ export function webViewInit(webviewTag: boolean, isWebView: boolean) {
+         require('@electron/internal/renderer/web-view/web-view-element') as typeof webViewElementModule;
+       setupWebView({
+         guestViewInternal,
+-        allowGuestViewElementDefinition: webFrame.allowGuestViewElementDefinition,
+-        setIsWebView: (iframe) => v8Util.setHiddenValue(iframe, 'isWebView', true)
++        allowGuestViewElementDefinition: webFrame.allowGuestViewElementDefinition
+       });
+     }
+   }
+diff --git a/patches/chromium/.patches b/patches/chromium/.patches
+index f3b04d0abf78e..d767a59466443 100644
+--- a/patches/chromium/.patches
++++ b/patches/chromium/.patches
+@@ -148,3 +148,4 @@ gin_copy_ascii_one-byte_strings_out_directly_in.patch
+ gin_take_the_callback_by_const_reference_in.patch
+ gin_mark_invoker_as_stack_allocated_and_drop_raw_ptr_for_its.patch
+ cherry-pick-0728ae248ac5.patch
++tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
+diff --git a/patches/chromium/tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch b/patches/chromium/tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
+new file mode 100644
+index 0000000000000..8837ed670f93e
+--- /dev/null
++++ b/patches/chromium/tolerate_a_stale_content_id_in_surfaceembedhost_attachconnector.patch
+@@ -0,0 +1,27 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Sam Attard <sattard@anthropic.com>
++Date: Thu, 24 Sep 2026 19:47:18 +0000
++Subject: Tolerate a stale content id in SurfaceEmbedHost::AttachConnector
++
++The child WebContents may have been destroyed while the renderer was
++asynchronously creating the embed element. Upstream main already returns
++early here instead of CHECK-failing; this carries that behaviour until the
++next Chromium roll picks it up.
++
++diff --git a/components/surface_embed/browser/surface_embed_host.cc b/components/surface_embed/browser/surface_embed_host.cc
++index dbf87981d223eedc31e77e5294f1fb289b042472..271f176c38da4c84e509b1325f0fcb1f64fe2fc3 100644
++--- a/components/surface_embed/browser/surface_embed_host.cc
+++++ b/components/surface_embed/browser/surface_embed_host.cc
++@@ -120,7 +120,11 @@ void SurfaceEmbedHost::AttachConnector(const base::UnguessableToken& content_id,
++   CHECK(!content_id.is_empty());
++   guest_contents::GuestContentsHandle* guest_handle =
++       guest_contents::GuestContentsHandle::FromID(content_id);
++-  CHECK(guest_handle);
+++  if (!guest_handle) {
+++    // The child may have been destroyed while the renderer was asynchronously
+++    // creating the embed element. (Backport of the upstream main behaviour.)
+++    return;
+++  }
++ 
++   content::WebContents* web_contents_to_attach = guest_handle->web_contents();
++   CHECK(web_contents_to_attach);
+diff --git a/shell/browser/api/electron_api_web_contents.cc b/shell/browser/api/electron_api_web_contents.cc
+index d0eb2617738a5..be31cc28fd0ec 100644
+--- a/shell/browser/api/electron_api_web_contents.cc
++++ b/shell/browser/api/electron_api_web_contents.cc
+@@ -45,6 +45,7 @@
+ #include "chrome/browser/ui/views/eye_dropper/eye_dropper.h"
+ #include "chrome/common/pref_names.h"
+ #include "components/embedder_support/user_agent_utils.h"
++#include "components/guest_contents/browser/guest_contents_handle.h"
+ #include "components/input/input_constants.h"
+ #include "components/input/input_router.h"
+ #include "components/input/native_web_keyboard_event.h"
+@@ -143,7 +144,6 @@
+ #include "shell/browser/web_contents_permission_helper.h"
+ #include "shell/browser/web_contents_preferences.h"
+ #include "shell/browser/web_contents_zoom_controller.h"
+-#include "shell/browser/web_view_guest_delegate.h"
+ #include "shell/browser/web_view_manager.h"
+ #include "shell/common/api/api.mojom.h"
+ #include "shell/common/api/electron_api_native_image.h"
+@@ -1446,6 +1446,12 @@ class WebContents::NativeLifecycle final
+     if (auto* contents = contents_.Get())
+       contents->DidFinishNavigation(navigation);
+   }
++  void SurfaceEmbedChildWebContentsAttached(
++      content::WebContents* inner_web_contents,
++      content::RenderFrameHost* embedder_render_frame_host) override {
++    if (auto* guest = WebContents::From(inner_web_contents))
++      guest->OnAttachedToEmbedder();
++  }
+   void WebContentsDestroyed() override {
+     DisposeWebFrames();
+     DetachCallbacks();
+@@ -1602,10 +1608,6 @@ class WebContents::NativeLifecycle final
+         host->GetWidget()->RemoveInputEventObserver(this);
+     }
+     background_throttling_registration_.RunAndReset();
+-    // Stop observing the embedder's zoom controller before destroying the
+-    // guest.
+-    if (guest_delegate_)
+-      guest_delegate_->WillDestroy();
+   }
+ 
+   void DisposeNative() {
+@@ -1632,7 +1634,6 @@ class WebContents::NativeLifecycle final
+     owner_window_ = nullptr;
+     Observe(nullptr);
+     fullscreen_frame_ = nullptr;
+-    guest_delegate_.reset();
+     exclusive_access_manager_.reset();
+ #if BUILDFLAG(ENABLE_ELECTRON_EXTENSIONS)
+     script_executor_.reset();
+@@ -1643,7 +1644,6 @@ class WebContents::NativeLifecycle final
+   cppgc::WeakPersistent<WebContents> contents_;
+   LoadURLPromises load_url_promises_;
+   std::unique_ptr<InspectableWebContents> inspectable_web_contents_;
+-  std::unique_ptr<WebViewGuestDelegate> guest_delegate_;
+   std::unique_ptr<FrameSubscriber> frame_subscriber_;
+   std::unique_ptr<ExclusiveAccessManager> exclusive_access_manager_ =
+       std::make_unique<ExclusiveAccessManager>(this);
+@@ -1809,29 +1809,26 @@ WebContents::WebContents(v8::Isolate* isolate,
+ 
+   std::unique_ptr<content::WebContents> web_contents;
+   if (is_guest()) {
+-    scoped_refptr<content::SiteInstance> site_instance =
+-        content::SiteInstance::CreateForURL(browser_context,
+-                                            GURL("chrome-guest://fake-host"));
+-    content::WebContents::CreateParams params{browser_context, site_instance};
+-    native_lifecycle_->guest_delegate_ =
+-        std::make_unique<WebViewGuestDelegate>(embedder->web_contents(), this);
+-    params.guest_delegate = native_lifecycle_->guest_delegate_.get();
++    // A <webview> guest is an ordinary top-level WebContents owned by this
++    // object. The embedder renderer composites it through a Surface Embed
++    // plugin; see lib/renderer/web-view and SurfaceEmbedHost.
++    content::WebContents::CreateParams params{browser_context};
+     params.enable_wake_locks = !disable_wake_locks;
+-
+-    if (embedder->IsOffScreen()) {
+-      auto* view = new OffScreenWebContentsView(
+-          false, offscreen_use_shared_texture_,
+-          offscreen_shared_texture_pixel_format_,
+-          offscreen_device_scale_factor_,
+-          base::BindRepeating(&WebContents::OnPaint, WeakRef()));
+-      params.view = view;
+-      params.delegate_view = view;
+-
+-      web_contents = content::WebContents::Create(params);
+-      view->SetWebContents(web_contents.get());
+-    } else {
+-      web_contents = content::WebContents::Create(params);
+-    }
++    web_contents = content::WebContents::Create(params);
++    guest_contents::GuestContentsHandle::CreateForWebContents(
++        web_contents.get());
++
++    // Start from the embedder's renderer preferences (caret browsing, caret
++    // blink interval, selection colours, ...), as BrowserPluginGuest did for
++    // inner-WebContents guests, but keep the guest's own UA override and do
++    // not let drops navigate the guest.
++    blink::RendererPreferences* guest_prefs =
++        web_contents->GetMutableRendererPrefs();
++    blink::UserAgentOverride ua_override = guest_prefs->user_agent_override;
++    if (embedder)
++      *guest_prefs = *embedder->web_contents()->GetMutableRendererPrefs();
++    guest_prefs->user_agent_override = std::move(ua_override);
++    guest_prefs->can_accept_load_drops = false;
+   } else if (IsOffScreen()) {
+     // webPreferences does not have a transparent option, so if the window needs
+     // to be transparent, that will be set at electron_api_browser_window.cc#L57
+@@ -2672,6 +2669,11 @@ void WebContents::OnEnterFullscreenModeForTab(
+ 
+   auto* source = content::WebContents::FromRenderFrameHost(requesting_frame);
+   if (IsFullscreenForTabOrPending(source)) {
++    // An embedder whose <webview> guest went fullscreen is already in HTML
++    // fullscreen (see UpdateHtmlApiFullscreen) when its own plugin element
++    // requests fullscreen to mirror the guest; it has no fullscreen frame yet.
++    if (!native_lifecycle_->fullscreen_frame_)
++      native_lifecycle_->fullscreen_frame_ = requesting_frame;
+     DCHECK_EQ(native_lifecycle_->fullscreen_frame_, source->GetFocusedFrame());
+     return;
+   }
+@@ -2682,6 +2684,15 @@ void WebContents::OnEnterFullscreenModeForTab(
+       ->EnterFullscreenModeForTab(requesting_frame,
+                                   FullscreenTabParams{options.display_id});
+ 
++  // A <webview> guest has no frame in the embedder document, so Blink cannot
++  // propagate element fullscreen across the boundary itself. Give the embedder
++  // activation so the <webview> element can requestFullscreen() on its plugin
++  // element when it receives 'enter-html-full-screen'.
++  if (is_guest() && embedder_ && embedder_->web_contents()) {
++    embedder_->web_contents()->GetPrimaryMainFrame()->NotifyUserActivation(
++        blink::mojom::UserActivationNotificationType::kInteraction);
++  }
++
+   SetHtmlApiFullscreen(true);
+ 
+   if (native_fullscreen_) {
+@@ -5328,26 +5339,17 @@ void WebContents::OnCursorChanged(const ui::Cursor& cursor) {
+   }
+ }
+ 
+-void WebContents::AttachToIframe(content::WebContents* embedder_web_contents,
+-                                 std::string embedder_frame_token) {
+-  auto token = base::Token::FromString(embedder_frame_token);
+-  if (!token)
+-    return;
+-  auto unguessable_token =
+-      base::UnguessableToken::Deserialize(token->high(), token->low());
+-  if (!unguessable_token)
+-    return;
+-  auto frame_token = blink::LocalFrameToken(unguessable_token.value());
+-
+-  if (!native_lifecycle_->guest_delegate_)
+-    return;
++std::string WebContents::GetSurfaceEmbedToken() {
++  auto* handle =
++      guest_contents::GuestContentsHandle::FromWebContents(web_contents());
++  return handle ? handle->id().ToString() : std::string();
++}
+ 
+-  // For guest view based on OOPIF, the WebContents is released by the embedder
+-  // frame.
+-  native_lifecycle_->externally_owned_ = true;
++void WebContents::OnAttachedToEmbedder() {
++  // Keep the guest alive while it is embedded; guest-view-manager destroys it
++  // explicitly when the <webview> element goes away.
+   keep_alive_ = this;
+-  native_lifecycle_->guest_delegate_->AttachToIframe(embedder_web_contents,
+-                                                     frame_token);
++  Emit("did-attach");
+ }
+ 
+ bool WebContents::IsOffScreen() const {
+@@ -6424,8 +6426,7 @@ void WebContents::FillObjectTemplate(v8::Isolate* isolate,
+       .SetMethod("beginFrameSubscription", &WebContents::BeginFrameSubscription)
+       .SetMethod("endFrameSubscription", &WebContents::EndFrameSubscription)
+       .SetMethod("startDrag", &WebContents::StartDrag)
+-      .SetMethod("attachToIframe", &WebContents::AttachToIframe)
+-      .SetMethod("detachFromOuterFrame", &WebContents::DetachFromOuterFrame)
++      .SetMethod("_getSurfaceEmbedToken", &WebContents::GetSurfaceEmbedToken)
+       .SetMethod("isOffscreen", &WebContents::IsOffScreen)
+       .SetMethod("startPainting", &WebContents::StartPainting)
+       .SetMethod("stopPainting", &WebContents::StopPainting)
+diff --git a/shell/browser/api/electron_api_web_contents.h b/shell/browser/api/electron_api_web_contents.h
+index 8910906d78d3d..ce4d32cb9abc9 100644
+--- a/shell/browser/api/electron_api_web_contents.h
++++ b/shell/browser/api/electron_api_web_contents.h
+@@ -109,7 +109,6 @@ class DraggableRegionDebugger;
+ class ElectronBrowserContext;
+ class InspectableWebContents;
+ class WebContentsZoomController;
+-class WebViewGuestDelegate;
+ class NativeWindow;
+ class OffScreenRenderWidgetHostView;
+ class OffScreenWebContentsView;
+@@ -341,9 +340,8 @@ class WebContents final : public gin::Wrappable<WebContents>,
+ 
+   // Methods for creating <webview>.
+   [[nodiscard]] bool is_guest() const { return type_ == Type::kWebView; }
+-  void AttachToIframe(content::WebContents* embedder_web_contents,
+-                      std::string embedder_frame_token);
+-  void DetachFromOuterFrame();
++  std::string GetSurfaceEmbedToken();
++  void OnAttachedToEmbedder();
+ 
+   // Methods for offscreen rendering
+   bool IsOffScreen() const;
+diff --git a/shell/browser/api/electron_api_web_contents_impl.cc b/shell/browser/api/electron_api_web_contents_impl.cc
+index 57452a5ff7185..efab027894358 100644
+--- a/shell/browser/api/electron_api_web_contents_impl.cc
++++ b/shell/browser/api/electron_api_web_contents_impl.cc
+@@ -4,8 +4,6 @@
+ 
+ #include "shell/browser/api/electron_api_web_contents.h"
+ 
+-#include "content/browser/renderer_host/frame_tree.h"        // nogncheck
+-#include "content/browser/renderer_host/frame_tree_node.h"   // nogncheck
+ #include "content/browser/web_contents/web_contents_impl.h"  // nogncheck
+ #include "shell/browser/osr/osr_render_widget_host_view.h"
+ #include "shell/browser/osr/osr_web_contents_view.h"
+@@ -16,18 +14,6 @@
+ 
+ namespace electron::api {
+ 
+-void WebContents::DetachFromOuterFrame() {
+-  // See detach_webview_frame.patch on how to detach.
+-  content::FrameTreeNodeId frame_tree_node_id =
+-      static_cast<content::WebContentsImpl*>(web_contents())
+-          ->GetOuterDelegateFrameTreeNodeId();
+-  if (!frame_tree_node_id) {
+-    auto* node = content::FrameTreeNode::GloballyFindByID(frame_tree_node_id);
+-    DCHECK(node->parent());
+-    node->frame_tree().RemoveFrame(node);
+-  }
+-}
+-
+ OffScreenWebContentsView* WebContents::GetOffScreenWebContentsView() const {
+   if (IsOffScreen()) {
+     const auto* impl =
+diff --git a/shell/browser/electron_browser_client.cc b/shell/browser/electron_browser_client.cc
+index 4a975ff3d9560..4cbaa08a5b268 100644
+--- a/shell/browser/electron_browser_client.cc
++++ b/shell/browser/electron_browser_client.cc
+@@ -34,6 +34,8 @@
+ #include "components/embedder_support/user_agent_utils.h"
+ #include "components/net_log/chrome_net_log.h"
+ #include "components/network_hints/common/network_hints.mojom.h"
++#include "components/surface_embed/browser/surface_embed_host.h"
++#include "components/surface_embed/common/surface_embed.mojom.h"
+ #include "content/browser/keyboard_lock/keyboard_lock_service_impl.h"  // nogncheck
+ #include "content/browser/web_contents/web_contents_impl.h"  // nogncheck
+ #include "content/public/browser/browser_thread.h"
+@@ -1735,6 +1737,25 @@ void ElectronBrowserClient::
+     }
+   }
+ 
++  // <webview> embeds its guest through Surface Embed. Only frames that were
++  // granted the webviewTag preference may bind the host interface.
++  associated_registry.AddInterface<surface_embed::mojom::SurfaceEmbedHost>(
++      base::BindRepeating(
++          [](content::RenderFrameHost* render_frame_host,
++             mojo::PendingAssociatedReceiver<
++                 surface_embed::mojom::SurfaceEmbedHost> receiver) {
++            auto* web_contents =
++                content::WebContents::FromRenderFrameHost(render_frame_host);
++            auto* prefs = web_contents
++                              ? WebContentsPreferences::From(web_contents)
++                              : nullptr;
++            if (!prefs || !prefs->IsWebviewTagEnabled())
++              return;
++            surface_embed::SurfaceEmbedHost::Create(render_frame_host,
++                                                    std::move(receiver));
++          },
++          &render_frame_host));
++
+   associated_registry.AddInterface<mojom::ElectronWebContentsUtility>(
+       base::BindRepeating(
+           [](content::RenderFrameHost* render_frame_host,
+@@ -2041,8 +2062,11 @@ void ElectronBrowserClient::GetAdditionalMappedFilesForChildProcess(
+ 
+ bool ElectronBrowserClient::IsFullscreenAllowedForUnfocusedWebContents(
+     content::WebContents* unfocused_web_contents) {
+-  return static_cast<content::WebContentsImpl*>(unfocused_web_contents)
+-      ->IsGuest();
++  // <webview> guests are embedded through Surface Embed; the embedder page may
++  // hold focus while script in the guest requests fullscreen.
++  auto* api_web_contents = api::WebContents::From(unfocused_web_contents);
++  return (api_web_contents && api_web_contents->is_guest()) ||
++         unfocused_web_contents->GetSurfaceEmbedConnector() != nullptr;
+ }
+ 
+ std::unique_ptr<content::LoginDelegate>
+diff --git a/shell/browser/feature_list.cc b/shell/browser/feature_list.cc
+index a95de0666afbd..25f52552144e5 100644
+--- a/shell/browser/feature_list.cc
++++ b/shell/browser/feature_list.cc
+@@ -13,6 +13,7 @@
+ #include "base/feature_list.h"
+ #include "base/metrics/field_trial.h"
+ #include "components/spellcheck/common/spellcheck_features.h"
++#include "components/surface_embed/common/features.h"
+ #include "content/public/common/content_features.h"
+ #include "electron/buildflags/buildflags.h"
+ #include "media/base/media_switches.h"
+@@ -98,6 +99,11 @@ void InitializeFeatureList() {
+       std::string(",") + features::kGlobalShortcutsPortalPreferredTrigger.name;
+ #endif
+ 
++  // <webview> is implemented on top of Surface Embed, which is disabled by
++  // default before Chromium 156.
++  enable_features +=
++      std::string(",") + surface_embed::features::kSurfaceEmbed.name;
++
+   std::string platform_specific_enable_features =
+       EnablePlatformSpecificFeatures();
+   if (platform_specific_enable_features.size() > 0) {
+diff --git a/shell/browser/web_contents_preferences.h b/shell/browser/web_contents_preferences.h
+index ee1392769f7f2..69f0218ac053c 100644
+--- a/shell/browser/web_contents_preferences.h
++++ b/shell/browser/web_contents_preferences.h
+@@ -98,6 +98,7 @@ class WebContentsPreferences
+   const base::Value* last_preference() const { return &last_web_preferences_; }
+ 
+   bool IsOffscreen() const { return renderer_.offscreen; }
++  bool IsWebviewTagEnabled() const { return webview_tag_; }
+   std::optional<SkColor> GetBackgroundColor() const {
+     return background_color_;
+   }
+diff --git a/shell/browser/web_view_guest_delegate.cc b/shell/browser/web_view_guest_delegate.cc
+deleted file mode 100644
+index e2d0ef7656643..0000000000000
+--- a/shell/browser/web_view_guest_delegate.cc
++++ /dev/null
+@@ -1,148 +0,0 @@
+-// Copyright (c) 2015 GitHub, Inc.
+-// Use of this source code is governed by the MIT license that can be
+-// found in the LICENSE file.
+-
+-#include "shell/browser/web_view_guest_delegate.h"
+-
+-#include <memory>
+-
+-#include "content/browser/web_contents/web_contents_impl.h"  // nogncheck
+-#include "content/browser/web_contents/web_contents_view.h"  // nogncheck
+-#include "content/public/browser/navigation_handle.h"
+-#include "content/public/browser/render_frame_host.h"
+-#include "content/public/browser/render_process_host.h"
+-#include "content/public/browser/render_view_host.h"
+-#include "content/public/browser/render_widget_host.h"
+-#include "content/public/browser/render_widget_host_view.h"
+-#include "shell/browser/api/electron_api_web_contents.h"
+-#include "third_party/blink/public/common/page/page_zoom.h"
+-
+-namespace electron {
+-
+-WebViewGuestDelegate::WebViewGuestDelegate(content::WebContents* embedder,
+-                                           api::WebContents* api_web_contents)
+-    : embedder_web_contents_(embedder ? embedder->GetWeakPtr() : nullptr),
+-      api_web_contents_(api_web_contents) {}
+-
+-WebViewGuestDelegate::~WebViewGuestDelegate() {
+-  ResetZoomController();
+-}
+-
+-void WebViewGuestDelegate::AttachToIframe(
+-    content::WebContents* embedder_web_contents,
+-    blink::LocalFrameToken& embedder_frame_token) {
+-  embedder_web_contents_ = embedder_web_contents->GetWeakPtr();
+-
+-  int embedder_process_id = embedder_web_contents->GetPrimaryMainFrame()
+-                                ->GetProcess()
+-                                ->GetDeprecatedID();
+-  auto* embedder_frame = content::RenderFrameHost::FromFrameToken(
+-      content::GlobalRenderFrameHostToken(embedder_process_id,
+-                                          embedder_frame_token));
+-  DCHECK_EQ(embedder_web_contents_.get(),
+-            content::WebContents::FromRenderFrameHost(embedder_frame));
+-
+-  content::WebContents* guest_web_contents = api_web_contents_->web_contents();
+-
+-  // Attach this inner WebContents |guest_web_contents| to the outer
+-  // WebContents |embedder_web_contents|. The outer WebContents's
+-  // frame |embedder_frame| hosts the inner WebContents.
+-  embedder_web_contents->AttachInnerWebContents(
+-      base::WrapUnique<content::WebContents>(guest_web_contents),
+-      embedder_frame,
+-      /*is_full_page=*/false);
+-
+-  ResetZoomController();
+-
+-  content::WebContents* owner = embedder_web_contents_.get();
+-  if (!owner)
+-    return;
+-  embedder_zoom_controller_ = WebContentsZoomController::FromWebContents(owner);
+-  if (!embedder_zoom_controller_)
+-    return;
+-  embedder_zoom_controller_->AddObserver(this);
+-  auto* zoom_controller = api_web_contents_->GetZoomController();
+-  zoom_controller->SetEmbedderZoomController(embedder_zoom_controller_);
+-
+-  api_web_contents_->Emit("did-attach");
+-}
+-
+-void WebViewGuestDelegate::WillDestroy() {
+-  ResetZoomController();
+-  embedder_web_contents_.reset();
+-}
+-
+-content::WebContents* WebViewGuestDelegate::GetOwnerWebContents() {
+-  return embedder_web_contents_.get();
+-}
+-
+-void WebViewGuestDelegate::OnZoomChanged(
+-    const WebContentsZoomController::ZoomChangedEventData& data) {
+-  if (!api_web_contents_ || api_web_contents_->IsDestroyed())
+-    return;
+-  if (data.web_contents == GetOwnerWebContents()) {
+-    auto* zoom_controller = api_web_contents_->GetZoomController();
+-    if (data.temporary) {
+-      zoom_controller->SetTemporaryZoomLevel(data.new_zoom_level);
+-    } else {
+-      if (blink::ZoomValuesEqual(data.new_zoom_level,
+-                                 zoom_controller->GetZoomLevel()))
+-        return;
+-      zoom_controller->SetZoomLevel(data.new_zoom_level);
+-    }
+-    // Change the default zoom factor to match the embedders' new zoom level.
+-    double zoom_factor = blink::ZoomLevelToZoomFactor(data.new_zoom_level);
+-    zoom_controller->SetDefaultZoomFactor(zoom_factor);
+-  }
+-}
+-
+-void WebViewGuestDelegate::OnZoomControllerDestroyed(
+-    WebContentsZoomController* zoom_controller) {
+-  ResetZoomController();
+-}
+-
+-void WebViewGuestDelegate::ResetZoomController() {
+-  if (embedder_zoom_controller_) {
+-    embedder_zoom_controller_->RemoveObserver(this);
+-    embedder_zoom_controller_ = nullptr;
+-  }
+-}
+-
+-std::unique_ptr<content::WebContents>
+-WebViewGuestDelegate::CreateNewGuestWindow(
+-    const content::WebContents::CreateParams& create_params) {
+-  content::WebContents* embedder = embedder_web_contents_.get();
+-  if (!embedder)
+-    return nullptr;
+-
+-  // Code below mirrors what content::WebContentsImpl::CreateNewWindow
+-  // does for non-guest sources
+-  content::WebContents::CreateParams guest_params(create_params);
+-  guest_params.context = embedder->GetNativeView();
+-  std::unique_ptr<content::WebContents> guest_contents =
+-      content::WebContents::Create(guest_params);
+-  if (!create_params.opener_suppressed) {
+-    auto* guest_contents_impl =
+-        static_cast<content::WebContentsImpl*>(guest_contents.release());
+-    auto* new_guest_view = guest_contents_impl->GetView();
+-
+-    content::RenderWidgetHostView* widget_view = nullptr;
+-    if (new_guest_view) {
+-      widget_view = new_guest_view->CreateViewForWidget(
+-          guest_contents_impl->GetRenderViewHost()->GetWidget());
+-    }
+-
+-    if (widget_view && !create_params.initially_hidden)
+-      guest_contents_impl->WasShown();
+-    return base::WrapUnique(
+-        static_cast<content::WebContentsImpl*>(guest_contents_impl));
+-  }
+-  return guest_contents;
+-}
+-
+-base::WeakPtr<content::BrowserPluginGuestDelegate>
+-WebViewGuestDelegate::GetGuestDelegateWeakPtr() {
+-  return weak_ptr_factory_.GetWeakPtr();
+-}
+-
+-}  // namespace electron
+diff --git a/shell/browser/web_view_guest_delegate.h b/shell/browser/web_view_guest_delegate.h
+deleted file mode 100644
+index be7f2da170c44..0000000000000
+--- a/shell/browser/web_view_guest_delegate.h
++++ /dev/null
+@@ -1,71 +0,0 @@
+-// Copyright (c) 2015 GitHub, Inc.
+-// Use of this source code is governed by the MIT license that can be
+-// found in the LICENSE file.
+-
+-#ifndef ELECTRON_SHELL_BROWSER_WEB_VIEW_GUEST_DELEGATE_H_
+-#define ELECTRON_SHELL_BROWSER_WEB_VIEW_GUEST_DELEGATE_H_
+-
+-#include <memory>
+-
+-#include "base/memory/raw_ptr.h"
+-#include "base/memory/weak_ptr.h"
+-#include "content/public/browser/browser_plugin_guest_delegate.h"
+-#include "shell/browser/web_contents_zoom_controller.h"
+-#include "shell/browser/web_contents_zoom_observer.h"
+-#include "third_party/blink/public/common/tokens/tokens.h"
+-#include "v8/include/cppgc/persistent.h"
+-
+-namespace electron {
+-
+-namespace api {
+-class WebContents;
+-}
+-
+-class WebViewGuestDelegate : public content::BrowserPluginGuestDelegate,
+-                             private WebContentsZoomObserver {
+- public:
+-  WebViewGuestDelegate(content::WebContents* embedder,
+-                       api::WebContents* api_web_contents);
+-  ~WebViewGuestDelegate() override;
+-
+-  // disable copy
+-  WebViewGuestDelegate(const WebViewGuestDelegate&) = delete;
+-  WebViewGuestDelegate& operator=(const WebViewGuestDelegate&) = delete;
+-
+-  // Attach to the iframe.
+-  void AttachToIframe(content::WebContents* embedder_web_contents,
+-                      blink::LocalFrameToken& embedder_frame_token);
+-  void WillDestroy();
+-
+- protected:
+-  // content::BrowserPluginGuestDelegate:
+-  content::WebContents* GetOwnerWebContents() final;
+-  std::unique_ptr<content::WebContents> CreateNewGuestWindow(
+-      const content::WebContents::CreateParams& create_params) final;
+-  base::WeakPtr<content::BrowserPluginGuestDelegate> GetGuestDelegateWeakPtr()
+-      final;
+-
+-  // WebContentsZoomObserver:
+-  void OnZoomControllerDestroyed(
+-      WebContentsZoomController* zoom_controller) override;
+-  void OnZoomChanged(
+-      const WebContentsZoomController::ZoomChangedEventData& data) override;
+-
+- private:
+-  void ResetZoomController();
+-
+-  // The WebContents that attaches this guest view.
+-  base::WeakPtr<content::WebContents> embedder_web_contents_;
+-
+-  // The zoom controller of the embedder that is used
+-  // to subscribe for zoom changes.
+-  raw_ptr<WebContentsZoomController> embedder_zoom_controller_ = nullptr;
+-
+-  cppgc::WeakPersistent<api::WebContents> api_web_contents_;
+-
+-  base::WeakPtrFactory<WebViewGuestDelegate> weak_ptr_factory_{this};
+-};
+-
+-}  // namespace electron
+-
+-#endif  // ELECTRON_SHELL_BROWSER_WEB_VIEW_GUEST_DELEGATE_H_
+diff --git a/shell/renderer/renderer_client_base.cc b/shell/renderer/renderer_client_base.cc
+index 26d9d5894a04a..e41a570ba8449 100644
+--- a/shell/renderer/renderer_client_base.cc
++++ b/shell/renderer/renderer_client_base.cc
+@@ -13,6 +13,7 @@
+ #include "base/functional/callback_helpers.h"
+ #include "base/strings/string_split.h"
+ #include "components/network_hints/renderer/web_prescient_networking_impl.h"
++#include "components/surface_embed/renderer/create_plugin.h"
+ #include "content/common/buildflags.h"
+ #include "content/public/common/content_constants.h"
+ #include "content/public/common/content_switches.h"
+@@ -426,6 +427,12 @@ bool RendererClientBase::OverrideCreatePlugin(
+   }
+ #endif  // BUILDFLAG(ENABLE_PDF_VIEWER)
+ 
++  // <webview> hosts its guest in a Surface Embed plugin.
++  if (render_frame->GetBlinkPreferences().webview_tag &&
++      surface_embed::MaybeCreatePlugin(render_frame, params, plugin)) {
++    return true;
++  }
++
+   if (params.mime_type.Utf8() == content::kBrowserPluginMimeType ||
+       render_frame->GetBlinkPreferences().enable_plugins)
+     return false;
+diff --git a/typings/internal-electron.d.ts b/typings/internal-electron.d.ts
+index 7fe4f8aac6f60..fc61419a0e869 100644
+--- a/typings/internal-electron.d.ts
++++ b/typings/internal-electron.d.ts
+@@ -117,8 +117,7 @@ declare namespace Electron {
+     _clearHistory(): void;
+     destroy(): void;
+     // <webview>
+-    attachToIframe(embedderWebContents: Electron.WebContents, embedderFrameToken: string): void;
+-    detachFromOuterFrame(): void;
++    _getSurfaceEmbedToken(): string;
+     setEmbedder(embedder: Electron.WebContents): void;
+     viewInstanceId: number;
+     _setOwnerWindow(w: BaseWindow | null): void;

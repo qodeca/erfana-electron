@@ -1,0 +1,6 @@
+error: patch failed: components/surface_embed/browser/surface_embed_host.cc:199
+error: components/surface_embed/browser/surface_embed_host.cc: patch does not apply
+error: patch failed: content/browser/surface_embed/surface_embed_connector_impl.h:80
+error: content/browser/surface_embed/surface_embed_connector_impl.h: patch does not apply
+error: patch failed: content/public/browser/surface_embed_connector.h:100
+error: content/public/browser/surface_embed_connector.h: patch does not apply
