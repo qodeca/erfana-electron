@@ -7,3 +7,5 @@
 *.key
 minisign*.sec
 *.password
+# Build roots (default <repo>/.local/build) and other local work
+/.local/

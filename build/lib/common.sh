@@ -16,7 +16,7 @@ usage() {
 Usage: $(basename "$0") --ref <electron ref> --rev <n> [options]
   --ref <ref>        Electron tag, branch or commit to build on (e.g. v46.0.0-beta.5)
   --rev <n>          Erfana revision; the release tag is v<electron-version>-erfana.<n>
-  --root <dir>       Build root (default \$ERFANA_BUILD_ROOT or \$HOME/erfana-electron-root)
+  --root <dir>       Build root (default \$ERFANA_BUILD_ROOT or <this repo>/.local/build)
   --version <x.y.z>  Electron version text (default: nearest upstream v* tag of --ref)
   --from <step>      Start at this step; steps: ${STEPS[*]}
   --only <step>      Run one step only
@@ -30,7 +30,7 @@ EOF
 }
 
 REF=""; REV=""; FROM=""; ONLY=""; SKIP_TESTS=0; NO_UPLOAD=0; VERSION=""
-ROOT="${ERFANA_BUILD_ROOT:-$HOME/erfana-electron-root}"
+ROOT="${ERFANA_BUILD_ROOT:-$REPO/.local/build}"   # .local/ is git-ignored
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in

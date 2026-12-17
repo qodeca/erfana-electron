@@ -1,0 +1,58 @@
+# sha256 of the GitHub Release assets of qodeca/erfana-electron, as <release tag>/<asset name>.
+# Check after: gh release download <tag> -R qodeca/erfana-electron -D <tag>; then shasum -a 256 -c on the matching lines.
+
+## release pr54314-ci-builds-2026-12-17
+84a8ec5a20fc3209f69e00497b897b2ae43866a36df10696a90a527de924d1a4  pr54314-ci-builds-2026-12-17/darwin_arm64__chromedriver.zip
+df5f0ebafc3a8cdced54a0c420a40f599d2a9cbf7f8bcc13d42d457de58a37db  pr54314-ci-builds-2026-12-17/darwin_arm64__dist.zip
+1c0a457a44f0c7c18b9cf2d663b61065dc73220518b3862e980104436f6962e8  pr54314-ci-builds-2026-12-17/darwin_arm64__electron_ninja_log
+f4698947ff78809d95a33bab2732e4a6081a86788f27c6dc11fdfd974f950dff  pr54314-ci-builds-2026-12-17/darwin_arm64__mksnapshot.zip
+6f96a97b160b422faab27f3e00b1339acca4e50abfd23b4989bf23fbe5c869d2  pr54314-ci-builds-2026-12-17/darwin_arm64__node_headers.tar.gz
+ed455ef584aaec47ac40d901735cee217166ded6b1e15278d5fe6fb0cd2edb35  pr54314-ci-builds-2026-12-17/darwin_arm64__siso-report-4035955354.tgz
+012a8b7d71b08d503cca64eba0af2aeff8d9384924f568d669dc2c3b54326e12  pr54314-ci-builds-2026-12-17/darwin_arm64__xcache.zip
+29e0692b62993ffb4a1e4d6b6ac0ff082d51e792eaa940646f3275a01786479e  pr54314-ci-builds-2026-12-17/darwin_x64__chromedriver.zip
+060bf3279992a3b57dc340b2c91b42b8501fbcc40d1797f76e2747a9aa94a335  pr54314-ci-builds-2026-12-17/darwin_x64__dist.zip
+2a0cdd53070491b961b0e4fd12143ac00b33ea9fe7a196f29936a4eb93c8cba2  pr54314-ci-builds-2026-12-17/darwin_x64__electron_ninja_log
+d4bbb1410f013e89722ce4e70657f462af6361328b8528314ffe76282cd70424  pr54314-ci-builds-2026-12-17/darwin_x64__mksnapshot.zip
+5ccd22b63a09608a593d06bc29960b3808d3d98bacf5f02675cad8ac2944d15d  pr54314-ci-builds-2026-12-17/darwin_x64__node_headers.tar.gz
+7c2b956546e4bd689d395ca3e306da3ce0b3f59a44945f64904bfb1bcac511f6  pr54314-ci-builds-2026-12-17/darwin_x64__siso-report-1511796078.tgz
+95dd6ce75ec48dd806fe386d78f1a5fb73aa6471cd420f1ab219388120dd607c  pr54314-ci-builds-2026-12-17/darwin_x64__xcache.zip
+26ce057267e7a7ef077b15090c7726195c1d9dbf7156452eca992880f39b92e7  pr54314-ci-builds-2026-12-17/linux_arm64__chromedriver.zip
+ec544e095828f2df749b9a17bc83d5f0625ed1c21afdeffa49317993d90fab03  pr54314-ci-builds-2026-12-17/linux_arm64__cross-arch-snapshots__snapshot_blob.bin
+0ce3eb5e61dd4f6311eabad27775ebe3fd2bcca0729c828f12162ea2f608234e  pr54314-ci-builds-2026-12-17/linux_arm64__cross-arch-snapshots__v8_context_snapshot.bin
+ed421969512f70a9e2590b4bd6c75770ad6a3ffd6f23e073f30e5cdeb14ff87c  pr54314-ci-builds-2026-12-17/linux_arm64__dist.zip
+35c089da6147417b7dfba829821ab8a8336c39112dda576f440f6cba0d96ed9d  pr54314-ci-builds-2026-12-17/linux_arm64__electron_ninja_log
+6d665de5e64df536f738ee57bc155453b7d5e5bd5667fe19fc45c2ff654955ea  pr54314-ci-builds-2026-12-17/linux_arm64__mksnapshot.zip
+849f8cbc6e1372a074ca8227e0453095240f0c767348d13bf68e0af01fb1394e  pr54314-ci-builds-2026-12-17/linux_arm64__node_headers.tar.gz
+f4f8c0de0f55d570fbbdbd8aee5b95fdcfb0ee216fe3cdb13b4b4e145d9217a3  pr54314-ci-builds-2026-12-17/linux_arm64__siso-report-1234126341.tgz
+c67b010f7ed2c6664ad9c540a3e248b9b8163e3a620823b10bc166583a1c3798  pr54314-ci-builds-2026-12-17/linux_arm64__xcache.zip
+ef7db89379a4a5021b7459822f7a4a4aa023c3feb1b1a1e42b029c827cf44e52  pr54314-ci-builds-2026-12-17/linux_x64__chromedriver.zip
+bb63ab8992bd3f41f28416429dbae1dc19ce53c31a5a04ebb24cd87cd001f93d  pr54314-ci-builds-2026-12-17/linux_x64__dist.zip
+fdd1fa2553cd9daafed05e0e2aeb3447768fd63dfd941336e342d2cbf0bca6b8  pr54314-ci-builds-2026-12-17/linux_x64__electron_ninja_log
+493ef8ec057c1e3ba42d727ab8f4dac065e8051767069e0119fb5901645ab774  pr54314-ci-builds-2026-12-17/linux_x64__mksnapshot.zip
+c3b8fce5516e908b5eb97c5d4718e613c6e609dd13db466b550b7b0942a64bd7  pr54314-ci-builds-2026-12-17/linux_x64__node_headers.tar.gz
+44ae0ab8dc4e22aa66552b1ca28528fe712ba93951ed94e29d52d979fede39fb  pr54314-ci-builds-2026-12-17/linux_x64__siso-report-2200516315.tgz
+8cea160fe90153e4320a2a661c1cf59e5a2df8ebaca11a9f11c9db6f3d83b7b8  pr54314-ci-builds-2026-12-17/linux_x64__xcache.zip
+a24e0a97d477e80523cfd442354a4da0a6ca49f793708366f69a2eb177f49416  pr54314-ci-builds-2026-12-17/win_arm64__chromedriver.zip
+fc3f543efb0ffc35acdb3aae592226d2bbd54b6e5ac4037fc3f992b3acd1a326  pr54314-ci-builds-2026-12-17/win_arm64__dist.zip
+816e540c99ab3d0a7acd08edf673f07c17cd13bca143156ac64360625c0239dd  pr54314-ci-builds-2026-12-17/win_arm64__electron_ninja_log
+1a65ee728726382843cb56623f14d07002935e24edcb6fb3ad37ef4b61c8fc0b  pr54314-ci-builds-2026-12-17/win_arm64__mksnapshot.zip
+0ac10c68ffbfe829d3b4e588b3dc2bb6e3bca442b1f541a9364ba7044857fb3d  pr54314-ci-builds-2026-12-17/win_arm64__node_headers.tar.gz
+568733640de6247c0297658983e764c8ecbd6f868941171c1ca7a6224e223924  pr54314-ci-builds-2026-12-17/win_arm64__siso-report-113867804.tgz
+8e3828213ee8d7c423cb8fb3386a83059ccbff09a7346953d053ef78e412277e  pr54314-ci-builds-2026-12-17/win_arm64__xcache.zip
+bc53ca364a9a5d22ea1f6a7a68d5300e6ae8ae396e9188a53470460286f6c659  pr54314-ci-builds-2026-12-17/win_x64__chromedriver.zip
+6f84c5e51501b01bbcd8069e8a09ac44130746f8b42e924b6c7dd5611664c984  pr54314-ci-builds-2026-12-17/win_x64__dist.zip
+798cae26fdc36f9812de693f955aad7bb4cd36cc8d6a7a6d50f3e9a552d49355  pr54314-ci-builds-2026-12-17/win_x64__electron_ninja_log
+88974925c8258715bbb04b0c9ff59b1a1104db78220b3d4fa7d91824ab981d05  pr54314-ci-builds-2026-12-17/win_x64__mksnapshot.zip
+881688866d5b571bdb69df360ddfe22f407c0a3b7b35e54665b93748f65773f6  pr54314-ci-builds-2026-12-17/win_x64__node_headers.tar.gz
+041fd6f1af518a9335f6211db8e3fe0bbd7f3e06321d465805130b50fa1335fd  pr54314-ci-builds-2026-12-17/win_x64__siso-report-757341583.tgz
+55e64f28a7654f8e73f15e61ded471c1915ea8f670a19ada1bac05357ed8d426  pr54314-ci-builds-2026-12-17/win_x64__xcache.zip
+
+## release pr54314-source-2026-12-17
+3826cdf6c5b4aeeedbcad38bbb21426b8f76bb2c8a2140df502013ea7d4a942a  pr54314-source-2026-12-17/chromium-155.0.8046.0.tar.xz.hashes
+5a205f541d5169cfda1fad6a824be9ffda5cb0f22078261dfba9d7e75d1f7fe7  pr54314-source-2026-12-17/chromium-155.0.8046.0.tar.xz.part-aa
+e68b43f4b284298ffb96e79fe7e4479ed9a474b2f91a12713117a5664ef8377e  pr54314-source-2026-12-17/chromium-155.0.8046.0.tar.xz.part-ab
+25bbf7178829ede1ab69446d53f5ceb460903ab8027bcbe254c0bf6c2e21bf5e  pr54314-source-2026-12-17/chromium-155.0.8046.0.tar.xz.part-ac
+f410428039e2c922a14058df067a4482691c9304a5c01a75847f9f3f2d3307f6  pr54314-source-2026-12-17/node-SHASUMS256.txt
+a6f54defb6fd7c84f41dba13d61e78e9b4e0961712cf61f29715c05f5ced94fc  pr54314-source-2026-12-17/node-v24.21.0.tar.xz
+7cb6abd33e142a8c8047183df80a8048c9f86bc5cf8aaa432755ef6f18bb86a0  pr54314-source-2026-12-17/pr54314.patch
+# rejoined: d8689f66f486058df14d1f6253e2f9ba4dae8889374f54c6ff69b545ae6146c0  chromium-155.0.8046.0.tar.xz

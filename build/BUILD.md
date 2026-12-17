@@ -43,9 +43,9 @@ v8_snapshot_toolchain = "//electron/build/toolchain/mac:clang_arm64_snapshot"
 
 ## 2. Where the build lives
 
-- **Root**: `--root <dir>` / `-Root`, or env `ERFANA_BUILD_ROOT`. Defaults: `$HOME/erfana-electron-root` (macOS, Linux), `%USERPROFILE%\erfana-electron-build` (Windows). On Windows use a short folder that is **not** the drive root (the script refuses `C:\`).
+- **Root**: default `<this repo>/.local/build` on every OS (`.local/` is git-ignored, so the build never shows up in `git status`). Override with `--root <dir>` / `-Root`, or env `ERFANA_BUILD_ROOT`. The Windows script refuses a drive root such as `C:\`. Keep the clone path short on Windows (Chromium paths are long).
 - **Never under a folder that has a `node_modules` ancestor** (for example inside a JavaScript project). Chromium's TypeScript build steps (`tools/typescript/ts_library.py`) walk up the folder tree, find that `node_modules/@types` and fail with "Undeclared dependencies to definition files". The scripts refuse such a root and refuse to run from such a folder.
-- This repository can be cloned anywhere (it is small); the script finds its `series/` and `tools/` from its own location.
+- So clone this repository to a folder with no `node_modules` in any parent, and never put a `node_modules` in the repository itself (outside `.local/`). The script finds its `series/` and `tools/` from its own location.
 - Disk: **250 GB free** for the first build (the script stops below 200 GB): ~16–30 GB git cache, ~35 GB source, 100+ GB output. Keep the root between builds – the output folder is the cache, and the next build is much faster.
 - Time (first build): sync about 1–2 h; a release build is 6–10 h on an M1 Max (estimate – timings are recorded in each report). Memory: 32 GB works, 64 GB recommended.
 
@@ -73,8 +73,8 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | Need | Version / command |
 |---|---|
 | Windows | 10 or 11 x64, build drive formatted **NTFS** |
-| Visual Studio 2026 **or Build Tools 2026** (**admin**, licence; the owner chose Build Tools 2026) | Version 18.x, toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds it with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools |
-| Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.2270** (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
+| Visual Studio **Community 2026** (or another 2026 edition) **or Build Tools 2026** (**admin**, licence – Community allowed by the owner) | Version 18.x (e.g. 18.13), toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds any edition with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools; set `vs2026_install` yourself to pick one when several are installed |
+| Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.x** (e.g. .2270 or .2957) (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
 | Git for Windows | Current; provides the `bash.exe` the script uses for `tools/port.sh`. Git for Windows defaults to `core.autocrlf=true`, which corrupts patch files: clone this repo with `git clone -c core.autocrlf=false -c core.longpaths=true …`. The script sets `core.autocrlf=false` and `core.longpaths=true` on this repo and on the Electron checkout, and `core.autocrlf=false`, `core.filemode=false`, `core.longpaths=true` globally (build-tools requires them). `.gitattributes` keeps patches and scripts LF |
 | Python | 3.12 from python.org, on `PATH` as `python` |
 | Node.js | 22.18 or newer |
@@ -120,8 +120,8 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 ## 6. Run it
 
 ```bash
-git clone https://github.com/qodeca/erfana-electron.git ~/src/erfana-electron     # not under a node_modules folder
-cd ~/src/erfana-electron
+git clone https://github.com/qodeca/erfana-electron.git <clone folder>     # no node_modules in any parent
+cd <clone folder>
 export ERFANA_MINISIGN_KEY=~/.minisign/erfana-electron.key
 build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linux.sh
 ```
@@ -130,7 +130,7 @@ build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linu
 git clone -c core.autocrlf=false -c core.longpaths=true https://github.com/qodeca/erfana-electron.git <clone folder>
 cd <clone folder>
 $env:ERFANA_MINISIGN_KEY = "$HOME\.minisign\erfana-electron.key"
-pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1 -Root <build folder>
+pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1                  # builds in <clone folder>\.local\build
 ```
 
 Useful options: `--no-upload` (build and test only), `--from build` (resume after a fix), `--only publish` (re-publish an existing build), `--skip-tests`. A long build should run detached (`nohup … &`, `tmux`, or a scheduled task) so a closed terminal does not stop it.

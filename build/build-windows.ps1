@@ -6,8 +6,8 @@
 param(
   [Parameter(Mandatory = $true)][string]$Ref,
   [Parameter(Mandatory = $true)][ValidatePattern('^\d+$')][string]$Rev,
-  # A short folder, not the drive root, with no node_modules in it or any parent.
-  [string]$Root = $(if ($env:ERFANA_BUILD_ROOT) { $env:ERFANA_BUILD_ROOT } else { Join-Path $env:USERPROFILE 'erfana-electron-build' }),
+  # Default <repo>\.local\build (git-ignored). Never the drive root; no node_modules in any parent.
+  [string]$Root = $(if ($env:ERFANA_BUILD_ROOT) { $env:ERFANA_BUILD_ROOT } else { Join-Path $PSScriptRoot '..\.local\build' }),
   [string]$Version = '',
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$From = '',
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$Only = '',
@@ -42,7 +42,10 @@ $env:GIT_CACHE_PATH = Join-Path $Root 'git-cache'
 # depot_tools finds the installed Visual Studio / Build Tools 2026 through vs2026_install (every step needs it).
 $VsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $VsInfo = $null
-if (Test-Path $VsWhere) {
+if ($env:vs2026_install -and (Test-Path "$env:vs2026_install\VC\Tools\MSVC")) {
+  $VsInfo = & $VsWhere -path $env:vs2026_install -format json | ConvertFrom-Json | Select-Object -First 1   # explicit choice wins
+} elseif (Test-Path $VsWhere) {
+  # Any edition: Community/Professional/Enterprise 2026 or Build Tools 2026
   $VsInfo = & $VsWhere -products * -version '[18.0,19.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.ATLMFC -format json | ConvertFrom-Json | Select-Object -First 1
   if ($VsInfo) { $env:vs2026_install = $VsInfo.installationPath }
 }
@@ -84,13 +87,13 @@ function Step-Preflight {
   if ((Get-Volume -DriveLetter $drive.Name).FileSystem -ne 'NTFS') { Die "the build drive must be NTFS" }
   $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
   if (-not (Test-Path $vswhere)) { Die 'Visual Studio is not installed (BUILD.md § Windows)' }
-  if ((Split-Path $Root -Parent) -eq $null -or $Root -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use a short folder such as <home>\erfana-electron-build' }
+  if ((Split-Path $Root -Parent) -eq $null -or $Root -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use the default <repo>\.local\build or another folder' }
   # Visual Studio 2026 (18.x) or Build Tools 2026, toolset v145 (Chromium 160 build/vs_toolchain.py)
   $vsInfo = $VsInfo
-  if (-not $vsInfo) { Die 'Visual Studio 2026 / Build Tools 2026 (18.x) with the C++ x64 build tools and "C++ ATL/MFC" is required (BUILD.md § Windows)' }
+  if (-not $vsInfo) { Die 'Visual Studio 2026 (Community or other edition) or Build Tools 2026, 18.x, with "Desktop development with C++" and "C++ ATL/MFC" is required (BUILD.md § Windows); set vs2026_install=<install path> to pick one' }
   $vs = $vsInfo.installationVersion
   $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\Include\10.0.28000.0"
-  if (-not (Test-Path $sdk)) { Die 'Windows 11 SDK 10.0.28000 (10.0.28000.2270) is missing (Visual Studio Installer > Individual components)' }
+  if (-not (Test-Path $sdk)) { Die 'Windows 11 SDK 10.0.28000.x is missing (Visual Studio Installer > Individual components)' }
   $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
   if (-not (Test-Path $cdb)) { Die 'SDK "Debugging Tools for Windows" missing (Apps > Windows Software Development Kit > Modify)' }
   $dbgVer = [version](Get-Item $cdb).VersionInfo.ProductVersion

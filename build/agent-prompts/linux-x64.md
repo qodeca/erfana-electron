@@ -21,7 +21,7 @@ You are building one platform (linux-x64) of Erfana's own Electron: stock Electr
 - Stop only processes you started (by PID); never `pkill -f`.
 
 ## 1. Get the instructions
-Clone `https://github.com/qodeca/erfana-electron` to `~/src/erfana-electron` (a folder with **no `node_modules` in it or any parent folder**). Read `build/BUILD.md` fully – it is the runbook; this prompt only adds the reporting rules. Note the commit you are on (`git rev-parse HEAD`).
+Clone `https://github.com/qodeca/erfana-electron` to the folder the owner gives you (default `~/src/erfana-electron`) (a folder with **no `node_modules` in it or any parent folder**). Read `build/BUILD.md` fully – it is the runbook; this prompt only adds the reporting rules. Note the commit you are on (`git rev-parse HEAD`).
 
 ## 2. Prerequisites
 Check each item of BUILD.md § 3 "Linux x64" and record the versions you find. Specifically:
@@ -31,7 +31,7 @@ Check each item of BUILD.md § 3 "Linux x64" and record the versions you find. S
 Missing user-level tools: install them. Anything marked **admin** in BUILD.md: ask the owner, wait, then re-check.
 
 ## 3. Build root and disk
-Pick a build root on a local SSD with at least 250 GB free and no `node_modules` ancestor: default `$HOME/erfana-electron-root`; check with `df -h $HOME`. Pass it with `--root <dir>`. Record the free space and the machine (CPU model, cores, RAM).
+The build root is `<clone>/.local/build` (the scripts' default; `.local/` is git-ignored), so the clone must sit on a local SSD with at least 250 GB free and no `node_modules` in any parent; check with `df -h .`. Do not pass `--root <dir>` unless the owner gives another folder. Record the free space and the machine (CPU model, cores, RAM).
 
 ## 4. Signing key
 Check that `ERFANA_MINISIGN_KEY` points at an existing file (test with `test -f "$ERFANA_MINISIGN_KEY" && echo present` – never read the file). If it is not set or missing, stop and report BLOCKED with this question for the owner: "Please put the Electron-build minisign secret key on this machine (from 1Password) and tell me its path; if no key exists yet, create it on the main Mac with `minisign -G -p build/minisign.pub -s ~/.minisign/erfana-electron.key`, commit `build/minisign.pub`, and share the secret key file privately." If the key is password-protected, the owner must also give a password file path for `ERFANA_MINISIGN_PASSWORD_FILE`.
@@ -42,8 +42,9 @@ Run the script detached so it survives your session, with output to a file in th
 ```
 cd ~/src/erfana-electron
 export ERFANA_MINISIGN_KEY=<path>        # given by the owner
-nohup build/build-linux.sh --ref "$REF" --rev "$REV" --root <root> > <root>/run-$REV.out 2>&1 &
-echo $! > <root>/run-$REV.pid
+mkdir -p .local
+nohup build/build-linux.sh --ref "$REF" --rev "$REV" > .local/run-$REV.out 2>&1 &
+echo $! > .local/run-$REV.pid
 ```
 If the build stops for missing system libraries after the sync, ask the owner to run `install-build-deps.sh` (above), then resume with `--from build`.
 It runs preflight → tools → checkout → init → sync → build → package → test → publish (BUILD.md § 1), stops at the first failure, and writes `<root>/logs/<run>/main.log`, one log per step, `timings.txt` and `REPORT-draft.md`. A first build takes many hours; check progress every 30–60 minutes by reading the tail of `main.log` and the current step log – do not start a second copy. After a fix, resume with `--from <step>` – never wipe the root.
