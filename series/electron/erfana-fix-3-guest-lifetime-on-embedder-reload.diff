@@ -112,7 +112,7 @@ index b8d1fb8..08232b4 100644
 +      // The new page has no <webview>, so nothing re-uses the old element slot.
 +      await w.loadURL('about:blank');
 +      await guestDestroyed;
-+      expect(guest.isDestroyed()).to.be.true();
++      expect(guest.isDestroyed()).toBe(true);
 +    });
 +
 +    it('destroys the old guest when the embedder reloads', async () => {
@@ -122,9 +122,9 @@ index b8d1fb8..08232b4 100644
 +      w.webContents.reload();
 +      await guestDestroyed;
 +      const [, newGuest] = await didAttachAgain;
-+      expect(newGuest.id).to.not.equal(guest.id);
-+      expect(guest.isDestroyed()).to.be.true();
-+      expect(newGuest.isDestroyed()).to.be.false();
++      expect(newGuest.id).not.toBe(guest.id);
++      expect(guest.isDestroyed()).toBe(true);
++      expect(newGuest.isDestroyed()).toBe(false);
 +    });
 +  });
 +

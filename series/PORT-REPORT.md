@@ -189,3 +189,40 @@ Port checks after the change:
 | `origin/46-x-y` (`3234b44733`, Chromium 160.0.8195.20) | **PASS** – all 4 Chromium patches apply (fix 4: 7 hunks at shifted lines, fix 5: 2) |
 | `origin/main` (`5859457913`, Chromium 162.0.8220.0) | **FAIL, Electron side only** – new upstream commit #56291 ("detach guest WebContents on dispose", merged 2026-12-17) conflicts with PR #54314's refactor in `shell/browser/api/electron_api_web_contents_impl.cc`. Needs a person (and then a rule in `tools/port.sh`). All 4 Chromium patches still apply (fix 4: 10 hunks shifted, fix 5: 7) |
 | `680d2661dc` (the main commit `erfana/main` sits on) | PASS |
+
+## Update 2026-12-17 night – upstream #56291 reconciled; port-check green on both targets
+
+**What broke.** Electron main gained [#56291](https://github.com/electron/electron/pull/56291) ("detach guest WebContents on dispose", merge `5859457913`). It fixes a crash in the *old* `<webview>` model: a guest that calls `window.close()` was only released, not destroyed, because its embedder's frame tree owned it. The fix adds `WebContents::RemoveFromOuterFrame()`, calls it at the end of `Dispose()` for externally-owned guests, fixes the inverted check in `DetachFromOuterFrame()`, and adds two specs. PR #54314 deletes `DetachFromOuterFrame()`, so `electron_api_web_contents_impl.cc` conflicted, and the rest of #56291 merged cleanly but would have left a call to a function the port no longer compiles against.
+
+**Resolution – both intents hold.** Under Surface Embed the guest is a top-level WebContents owned by `api::WebContents`; it never has an outer frame and is never `externally_owned_`. `Dispose()` → `DisposeNative()` → `inspectable_web_contents_.reset()` already deletes it, and there is no `BrowserPluginGuest` delegate left to go stale. So #56291's goal (a closed guest is really gone) is met by ownership, and its outer-frame code has nothing to act on.
+
+| Where | Resolution |
+|---|---|
+| `electron_api_web_contents_impl.cc` (the conflict) | Take the PR side: `RemoveFromOuterFrame` and `DetachFromOuterFrame` deleted, frame-tree includes gone |
+| `electron_api_web_contents.cc`, `Dispose()` | Drop #56291's `attached_guest` capture and the `RemoveFromOuterFrame` call (merged cleanly, would not link) |
+| `electron_api_web_contents.h` | Drop the `RemoveFromOuterFrame` declaration |
+| `spec/webview.spec.ts` | Keep #56291's `removes the guest frame when the guest calls window.close` (still states the intent and should pass: guest destroyed, embedder has no guest frame). Drop its `detachFromOuterFrame` test – that API is gone |
+
+Scripted in `tools/resolve_56291.py`, called from `tools/port.sh` inside the PR pick (no-op on targets without #56291, such as 46 today; fails loudly if the code stops looking as expected). The sanity check now also fails on any leftover `RemoveFromOuterFrame`. The resolution is recorded in commit 1's message on `erfana/main`.
+
+**Fix 3 is not redundant.** #56291 handles a guest that closes *itself*. Fix 3 handles the embedder's *document* being replaced (reload, navigation, renderer crash) while the guest is still running – a case #56291 does not touch and that only exists because the PR moved guest ownership to the browser. Kept on both branches.
+
+**Fix 3 test corrected.** Its spec used chai syntax (`.to.be.true()`, `.to.not.equal()`); `spec/webview.spec.ts` on both 46 and main uses vitest (`.toBe()`), so the two tests would have thrown. Changed to `.toBe(true)`, `.not.toBe(guest.id)`, `.toBe(false)` in `series/electron/erfana-fix-3-guest-lifetime-on-embedder-reload.diff`.
+
+**Branches rebuilt** (local, not pushed, author and committer Qodeca; old tips kept as `erfana-port/backup/main-9d9b4d9c1a` and `erfana-port/backup/46-x-y-b2910ee27b`):
+
+| Branch | Base | New tip | Change vs old tip |
+|---|---|---|---|
+| `erfana/main` | `origin/main` `6a4fc0ade2` | `c1f7b19cb1` | Rebased onto newer main; commit 1 carries the #56291 resolution; commit 3 the spec fix; commits 2, 4–7 identical |
+| `erfana/46-x-y` | `bab941f47f` (unchanged, = `v46.0.0-beta.5`) | `6eb8cf778f` | Only `spec/webview.spec.ts` (4 lines) and commit 1's message |
+
+The tag `v46.0.0-beta.5-erfana.1` was not moved.
+
+**Port checks:**
+
+| Ref | Chromium | Result |
+|---|---|---|
+| `origin/main` (`6a4fc0ade2`) | 162.0.8220.0 | **PASS** – #56291 resolved by script; all 4 Chromium patches apply (fix 4: 10 hunks shifted, fix 5: 7) |
+| `origin/46-x-y` (`3234b44733`) | 160.0.8195.20 | **PASS** – #56291 absent; all 4 Chromium patches apply |
+
+Still applied on paper only – **not compiled**. If #56291 is backported to 46-x-y, the same resolver handles it.

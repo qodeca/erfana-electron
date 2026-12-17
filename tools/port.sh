@@ -43,9 +43,20 @@ pick() { # pick <commit> <step-name> <extra message>
       shell/browser/api/electron_api_web_contents.cc)
         python3 "$here/tools/resolve_wc.py" "$wt/$f" >/dev/null || die "$step" "resolver failed for $f"
         g add "$f"; resolved="$resolved web_contents.cc(known conflicts)";;
+      shell/browser/api/electron_api_web_contents_impl.cc)
+        # electron/electron#56291 rewrote DetachFromOuterFrame, the PR deletes
+        # it; resolve_56291.py also drops the rest of #56291's outer-frame code.
+        grep -q RemoveFromOuterFrame "$wt/$f" || die "$step" "unexpected conflict in $f (not the known #56291 one)";;
       *) die "$step" "unexpected conflict in $f (resolve by hand, then teach tools/port.sh)";;
     esac
   done
+  if [ "$step" = pr54314-refactor ]; then
+    r56291="$(python3 "$here/tools/resolve_56291.py" "$wt" 2>&1)" || die "$step" "resolve_56291 failed: $r56291"
+    if [ "$r56291" != absent ]; then
+      g add shell/browser/api/electron_api_web_contents_impl.cc shell/browser/api/electron_api_web_contents.cc shell/browser/api/electron_api_web_contents.h spec/webview.spec.ts
+      resolved="$resolved #56291(outer-frame code dropped)"
+    fi
+  fi
   g diff --cached --quiet && { echo "STEP|$step|SKIPPED|nothing to apply (already upstream?)"; g cherry-pick --abort 2>/dev/null; g reset -q --merge 2>/dev/null; return 0; }
   { g log -1 --format=%B "$c"; echo; echo "(cherry picked from commit $(g rev-parse "$c"), electron/electron#54314)"; [ -n "$note" ] && { echo; echo "$note"; }; } > "$wt/.git-port-msg" 2>/dev/null || true
   local gd; gd="$(g rev-parse --git-dir)"; case "$gd" in /*) ;; *) gd="$wt/$gd";; esac
@@ -62,14 +73,19 @@ pick "$PR_MAIN" "pr54314-refactor" "Erfana port notes:
 - electron_api_web_contents.cc: kept the target's newer code (for example
   DidReceiveFindReply and the SetMethod<&...> binding style) and applied the
   PR's change on top (SurfaceEmbedChildWebContentsAttached; _getSurfaceEmbedToken
-  replaces attachToIframe/detachFromOuterFrame)."
+  replaces attachToIframe/detachFromOuterFrame).
+- Where the target carries electron/electron#56291 (detach guest WebContents
+  on dispose): its RemoveFromOuterFrame helper, the Dispose() call to it, the
+  DetachFromOuterFrame fix and the detachFromOuterFrame spec are dropped. A
+  Surface Embed guest has no outer frame and is owned by api::WebContents, so
+  Dispose() already deletes it; the window.close() regression spec is kept."
 pick "$PR_GNFMT" "pr54314-gn-format" ""
 
 # --- sanity checks a line-based merge cannot give -----------------------------
 cd "$wt" || exit 1
 grep -rIl '^<<<<<<< \|^>>>>>>> ' BUILD.gn filenames.gni lib shell typings patches/chromium/.patches 2>/dev/null | head -3 | grep -q . && die sanity "conflict markers left in the tree"
 while IFS= read -r n; do case "$n" in ''|'#'*) continue;; esac; [ -f "patches/chromium/$n" ] || die sanity ".patches lists $n but the file is missing"; done < patches/chromium/.patches
-left="$(grep -rnE 'WebViewGuestDelegate|guest_delegate_|web_view_guest_delegate|::AttachToIframe|::DetachFromOuterFrame|attachToIframe|detachFromOuterFrame' BUILD.gn filenames.gni lib shell typings 2>/dev/null | head -5)"
+left="$(grep -rnE 'WebViewGuestDelegate|guest_delegate_|web_view_guest_delegate|::AttachToIframe|::DetachFromOuterFrame|RemoveFromOuterFrame|attachToIframe|detachFromOuterFrame' BUILD.gn filenames.gni lib shell typings 2>/dev/null | head -5)"
 [ -z "$left" ] || die sanity "code still refers to what the PR removed: $(echo "$left" | tr '\n' ';')"
 for need in 'SurfaceEmbedChildWebContentsAttached@shell/browser/api/electron_api_web_contents.cc' '_getSurfaceEmbedToken@shell/browser/api/electron_api_web_contents.cc' '_getSurfaceEmbedToken@typings/internal-electron.d.ts' 'surface_embed::SurfaceEmbedHost::Create@shell/browser/electron_browser_client.cc' 'surface_embed::MaybeCreatePlugin@shell/renderer/renderer_client_base.cc' '//components/surface_embed/browser@BUILD.gn' 'application/x-chromium-surface-embed@lib/renderer/web-view/web-view-impl.ts'; do
   grep -qF -- "${need%%@*}" "${need#*@}" || die sanity "expected ${need%%@*} in ${need#*@}"
