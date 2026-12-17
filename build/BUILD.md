@@ -4,11 +4,11 @@ How to build Erfana's own Electron (stock Electron + the patch series in [`serie
 
 | Machine | Script | Release files it adds |
 |---|---|---|
-| macOS arm64 | `build/build-macos.sh` | `electron-v<ver>-darwin-arm64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-darwin-arm64.json` |
-| Windows x64 | `build/build-windows.ps1` | `electron-v<ver>-win32-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-win32-x64.json` |
-| Linux x64 | `build/build-linux.sh` | `electron-v<ver>-linux-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-linux-x64.json` |
+| macOS arm64 | `build/build-macos.sh` | `electron-v<ver>-darwin-arm64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-darwin-arm64.json`, `SHASUMS256-macos-arm64.txt` + `.minisig` |
+| Windows x64 | `build/build-windows.ps1` | `electron-v<ver>-win32-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-win32-x64.json`, `SHASUMS256-windows-x64.txt` + `.minisig` |
+| Linux x64 | `build/build-linux.sh` | `electron-v<ver>-linux-x64.zip`, `chromedriver-…`, `mksnapshot-…`, `BUILD-INFO-linux-x64.json`, `SHASUMS256-linux-x64.txt` + `.minisig` |
 
-Every machine also adds its lines to the shared `SHASUMS256.txt` and re-signs it (`SHASUMS256.txt.minisig`). The first machine to finish uploads `node-v<ver>-headers.tar.gz` (the same on every platform).
+Every machine writes its **own** checksum file `SHASUMS256-<platform>.txt` and signs it with **its own** minisign key (`SHASUMS256-<platform>.txt.minisig`); it never touches another platform's files. `<platform>` here is the key name – `macos-arm64`, `windows-x64`, `linux-x64` – not the Electron file-name platform (`darwin-arm64`, `win32-x64`, `linux-x64`). The first machine to finish uploads `node-v<ver>-headers.tar.gz` (built the same way on every platform) and lists it in its own checksum file.
 
 **Names.** Release tag: `v<electron-version>-erfana.<n>`, e.g. `v46.0.0-beta.5-erfana.1`. `<n>` starts at 1 and goes up whenever our series changes on the same Electron version. File names follow stock Electron, so electron-builder's `electronDist` (pattern `electron-v${version}-${platformName}-${arch}.zip`) takes them as they are. The version text inside the binary stays upstream's (`override_electron_version`), so `process.versions.electron` equals stock and native-module headers match.
 
@@ -18,7 +18,7 @@ The scripts run these steps in order; each can be re-run (`--from <step>`, `--on
 
 | Step | What |
 |---|---|
-| `preflight` | Refuses to run under a folder with a `node_modules` ancestor; checks tools, versions, free disk, `gh auth`, the signing key, and that this repo has no local changes in `series/`, `tools/`, `build/lib/` |
+| `preflight` | Refuses to run under a folder with a `node_modules` ancestor; checks tools, versions, free disk, `gh auth`, this machine's signing key and its `build/keys/<platform>.pub`, and that this repo has no local changes in `series/`, `tools/`, `build/lib/` |
 | `tools` | Installs [`electron/build-tools`](https://github.com/electron/build-tools) (the `e` command) at a pinned commit into `<root>/build-tools`, auto-update off |
 | `checkout` | Clones `electron/electron` into `<root>/electron/src/electron`, checks out `--ref` as branch `erfana-build`, and applies our series with [`tools/port.sh`](../tools/port.sh): PR #54314's commits (pinned in `series/electron/pr54314.bundle`), Erfana fix 3, and our Chromium patches appended to `patches/chromium/.patches` |
 | `init` | `e init erfana-release -i release -o Release --remote-build none --use-https`, then writes the gn args (below) into the build-tools config |
@@ -26,7 +26,7 @@ The scripts run these steps in order; each can be re-run (`--from <step>`, `--on
 | `build` | `e build --target electron:release_build electron:electron_chromedriver_zip` (Electron's release CI target: `dist.zip`, `mksnapshot.zip`, `node_headers.tar.gz`, symbols); adds `mksnapshot_args` + `gen/v8/embedded.S` to `mksnapshot.zip` as Electron's CI does; checks `dist.zip` and `chromedriver.zip` against Electron's `script/zip_manifests/*.manifest` |
 | `package` | Copies the files under stock names to `<root>/release/<tag>/` and writes `BUILD-INFO-<platform>.json` (refs, commits, Chromium version, gn args, toolchain) |
 | `test` | The test gates in section 5 |
-| `publish` | Creates the GitHub pre-release if missing, uploads this platform's files, merges its lines into `SHASUMS256.txt`, signs it with minisign, uploads both, then verifies (API size, sha256 of a fresh download, signature against `build/minisign.pub`) |
+| `publish` | Creates the GitHub pre-release if missing, writes `SHASUMS256-<platform>.txt` for this platform's files, signs it with this machine's key and checks the signature against `build/keys/<platform>.pub` before anything is uploaded, uploads the files and the signed checksum file, then verifies (API size, sha256 of a fresh download, signature of the re-downloaded checksum file) |
 
 **gn args** (same release settings as stock Electron):
 
@@ -94,18 +94,31 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | Node.js | 22.18 or newer |
 | gh, minisign | `sudo apt-get install -y gh minisign` (or GitHub's apt repo for a current `gh`); `gh auth login` |
 
-## 4. Signing key
+## 4. Signing keys
 
-`SHASUMS256.txt` is signed with a minisign key used **only** for Electron builds (not Erfana's update key).
+Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that belongs to **that build machine only** and is used only for Electron builds (not Erfana's update key). There is one key pair per platform; no secret key ever moves between machines or enters git.
 
-- The secret key is **never** committed, printed, pasted into a chat or a log. The scripts read it from the path in `ERFANA_MINISIGN_KEY`. If the key has a password, put the password in a file and set `ERFANA_MINISIGN_PASSWORD_FILE` (fed on stdin; chmod 600 / owner-only ACL).
-- The public key is committed as `build/minisign.pub`; the scripts verify the uploaded signature with it.
-- If no key exists yet, the owner creates it once (on the main Mac):
+| Platform | Public key (in git) | Secret key (on that machine only, default path) |
+|---|---|---|
+| macOS arm64 | `build/keys/macos-arm64.pub` | `<repo>/.local/keys/erfana-electron-macos-arm64.key` |
+| Windows x64 | `build/keys/windows-x64.pub` | `<repo>\.local\keys\erfana-electron-windows-x64.key` |
+| Linux x64 | `build/keys/linux-x64.pub` | `<repo>/.local/keys/erfana-electron-linux-x64.key` |
+
+- The scripts read the secret key from `ERFANA_MINISIGN_KEY`, or the default path above when it is not set. `.local/` and `*.key` are git-ignored.
+- The secret key is **never** committed, printed, `cat`-ed, copied to another machine, pasted into a chat or a log. The owner keeps a backup copy in 1Password; restoring it onto the same machine is the only time it moves.
+- Keys are created without a password (`-W`). If an older key has one, put the password in a file and set `ERFANA_MINISIGN_PASSWORD_FILE` (fed on stdin; chmod 600 / owner-only ACL).
+- **First build on a machine** (no `build/keys/<platform>.pub` on `main` yet): the build agent creates the pair in the clone, never showing the secret key:
+  ```bash
+  mkdir -p .local/keys && chmod 700 .local/keys
+  minisign -G -W -p build/keys/<platform>.pub -s .local/keys/erfana-electron-<platform>.key
+  chmod 600 .local/keys/erfana-electron-<platform>.key
   ```
-  mkdir -p ~/.minisign && chmod 700 ~/.minisign
-  minisign -G -p build/minisign.pub -s ~/.minisign/erfana-electron.key
+  ```powershell
+  New-Item -ItemType Directory -Force .local\keys | Out-Null
+  minisign -G -W -p build\keys\windows-x64.pub -s .local\keys\erfana-electron-windows-x64.key
   ```
-  then commits `build/minisign.pub` and copies the secret key file to the other build machines over a private channel (1Password), never through git.
+  The agent commits only the `.pub` on its `reports/<platform>-<tag>` branch (never `main`) and reports the secret key's path so the owner can store it in 1Password. The coordinator merges the new `.pub` into `main` ([COORDINATOR.md](COORDINATOR.md) § 2). Until then the file stays untracked in that clone, which the scripts accept.
+- A lost or leaked key is replaced the same way: a new pair on that machine, the new `.pub` through a reports branch, and the next `REV` signed with it.
 
 ## 5. Test gates
 
@@ -122,14 +135,14 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 ```bash
 git clone https://github.com/qodeca/erfana-electron.git <clone folder>     # no node_modules in any parent
 cd <clone folder>
-export ERFANA_MINISIGN_KEY=~/.minisign/erfana-electron.key
+# ERFANA_MINISIGN_KEY defaults to .local/keys/erfana-electron-<platform>.key; set it only if the key is elsewhere
 build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linux.sh
 ```
 
 ```powershell
 git clone -c core.autocrlf=false -c core.longpaths=true https://github.com/qodeca/erfana-electron.git <clone folder>
 cd <clone folder>
-$env:ERFANA_MINISIGN_KEY = "$HOME\.minisign\erfana-electron.key"
+# $env:ERFANA_MINISIGN_KEY defaults to .local\keys\erfana-electron-windows-x64.key; set it only if the key is elsewhere
 pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1                  # builds in <clone folder>\.local\build
 ```
 
@@ -139,7 +152,7 @@ Useful options: `--no-upload` (build and test only), `--from build` (resume afte
 
 - The release is created as a **pre-release**, tagged at the commit of this repository the build used – so that commit must be pushed first (the script checks).
 - A machine uploads only its own platform's files (`--clobber` replaces only its own earlier upload of the same name). It never deletes assets and never replaces another platform's file; `node-v<ver>-headers.tar.gz` is uploaded only if missing.
-- `SHASUMS256.txt` (format `<sha256> *<file>`, as Electron's) is shared: each machine downloads it, replaces only its own lines, re-signs, uploads, and checks its lines survived (retries if two machines finish at the same moment).
+- Each machine uploads only `SHASUMS256-<platform>.txt` and its `.minisig` for its own files (format `<sha256> *<file>`, as Electron's `SHASUMS256.txt`). There is no shared, merged checksum file, so machines finishing at the same moment cannot overwrite each other. A re-publish from the same machine replaces only its own checksum file.
 - Clearing the pre-release flag is the owner's call after Erfana's own gates pass ([COORDINATOR.md](COORDINATOR.md)).
 
 ## 7. When something fails
@@ -152,3 +165,5 @@ Useful options: `--no-upload` (build and test only), `--from build` (resume afte
 | Windows: sync fails on a missing file | Defender quarantined it | Exclude the root, re-run `--from sync` |
 | Link killed / out of memory | Too many parallel links | Re-run `--from build`; add `-j <cores/2>` in `step_build` only if it repeats |
 | `minisign signing failed` | Encrypted key without a password file | Set `ERFANA_MINISIGN_PASSWORD_FILE` |
+| `the signature does not verify against build/keys/<platform>.pub` | `ERFANA_MINISIGN_KEY` points at another machine's or an old key | Point it at this machine's key; never copy a key from another machine |
+| `missing public key build/keys/<platform>.pub` | First build on this machine | Create the pair as in § 4 |

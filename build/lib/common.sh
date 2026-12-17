@@ -23,7 +23,8 @@ Usage: $(basename "$0") --ref <electron ref> --rev <n> [options]
   --skip-tests       Skip the test step (the report says so)
   --no-upload        Stop after package/test; do not sign or upload
 Env:
-  ERFANA_MINISIGN_KEY            path to the minisign SECRET key (required for publish)
+  ERFANA_MINISIGN_KEY            path to THIS machine's minisign SECRET key
+                                 (default <repo>/.local/keys/erfana-electron-<platform>.key)
   ERFANA_MINISIGN_PASSWORD_FILE  optional file holding the key password (fed on stdin)
   ALLOW_TEST_FAILURES=1          publish even if the spec subset fails (report lists it)
 EOF
@@ -57,6 +58,10 @@ parse_args() {
   OUT_NAME=Release
   OUT="$SRC/out/$OUT_NAME"
   STATE="$ROOT/state"; mkdir -p "$STATE"
+  # Each build machine signs with its own key; the secret key never leaves the machine.
+  MINISIGN_KEY="${ERFANA_MINISIGN_KEY:-$REPO/.local/keys/erfana-electron-$KEYPLAT.key}"
+  MINISIGN_PUB="$REPO/build/keys/$KEYPLAT.pub"
+  SUMS="SHASUMS256-$KEYPLAT.txt"
 }
 
 # ---- logging ---------------------------------------------------------------
@@ -99,7 +104,8 @@ step_preflight() {
     command -v gh >/dev/null || die "missing tool: gh"
     command -v minisign >/dev/null || die "missing tool: minisign"
     gh auth status >/dev/null 2>&1 || die "gh is not logged in (run: gh auth login)"
-    [ -n "${ERFANA_MINISIGN_KEY:-}" ] && [ -f "$ERFANA_MINISIGN_KEY" ] || die "ERFANA_MINISIGN_KEY is not set or not a file (see BUILD.md § Signing key)"
+    [ -f "$MINISIGN_KEY" ] || die "no minisign secret key at $MINISIGN_KEY (set ERFANA_MINISIGN_KEY; see BUILD.md § 4 Signing keys)"
+    [ -f "$MINISIGN_PUB" ] || die "missing public key build/keys/$KEYPLAT.pub (BUILD.md § 4 Signing keys)"
   fi
   [ -z "$(git -C "$REPO" status --porcelain -- series tools build/lib)" ] || die "this repository has local changes under series/, tools/ or build/lib – commit or discard them first"
   platform_preflight
@@ -259,50 +265,44 @@ step_publish() {
   git -C "$REPO" branch -r --contains "$head" | grep -q . || die "series commit $head is not on GitHub; the release tag must point at a pushed commit"
   if ! gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1; then
     gh release create "$tag" -R "$GH_REPO" --prerelease --target "$head" --title "Electron $ver – Erfana build $REV" \
-      --notes "Electron $ver with Erfana's patch series (series/ at $head). Built by build/ scripts; one platform per machine. Verify with SHASUMS256.txt and SHASUMS256.txt.minisig (build/minisign.pub)." \
+      --notes "Electron $ver with Erfana's patch series (series/ at $head). Built by build/ scripts; one platform per machine. Each platform has its own SHASUMS256-<platform>.txt and .minisig, signed by that machine's key; verify with build/keys/<platform>.pub." \
       >>"$LOGDIR/publish.log" 2>&1 || gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1 || die "gh release create $tag"
   fi
   local existing; existing="$(gh release view "$tag" -R "$GH_REPO" --json assets -q '.assets[].name')"
-  local mine=(); local f
+  local tmp="$ROOT/state/publish-$tag"; rm -rf "$tmp"; mkdir -p "$tmp"
+  local mine=(); local f; local keep_headers=""
   for f in "$st"/*; do
     local n; n="$(basename "$f")"
     if [ "$n" = "node-v$ver-headers.tar.gz" ] && echo "$existing" | grep -qxF "$n"; then
-      log "headers already uploaded by another platform – not replaced"; continue
+      log "headers already on the release – not replaced"
+      # If an earlier run of THIS platform uploaded them, keep listing them in our checksum file.
+      if echo "$existing" | grep -qxF "$SUMS"; then
+        gh release download "$tag" -R "$GH_REPO" -p "$SUMS" -D "$tmp/prev" >/dev/null 2>&1 \
+          && keep_headers="$(grep -F " *$n" "$tmp/prev/$SUMS" || true)"
+      fi
+      continue
     fi
     mine+=("$f")
   done
+  # This platform's own checksum file, signed with this machine's key. Other platforms' files are never touched.
+  { [ -n "$keep_headers" ] && echo "$keep_headers"
+    for f in "${mine[@]}"; do echo "$(sha256 "$f") *$(basename "$f")"; done; } | sort -k2 > "$tmp/$SUMS"
+  if [ -n "${ERFANA_MINISIGN_PASSWORD_FILE:-}" ]; then
+    minisign -S -s "$MINISIGN_KEY" -m "$tmp/$SUMS" -x "$tmp/$SUMS.minisig" -t "erfana-electron $tag $KEYPLAT" < "$ERFANA_MINISIGN_PASSWORD_FILE" >/dev/null 2>>"$LOGDIR/publish.log"
+  else
+    minisign -S -s "$MINISIGN_KEY" -m "$tmp/$SUMS" -x "$tmp/$SUMS.minisig" -t "erfana-electron $tag $KEYPLAT" < /dev/null >/dev/null 2>>"$LOGDIR/publish.log"
+  fi || die "minisign signing failed (key needs a password? set ERFANA_MINISIGN_PASSWORD_FILE)"
+  minisign -V -p "$MINISIGN_PUB" -m "$tmp/$SUMS" -x "$tmp/$SUMS.minisig" >>"$LOGDIR/publish.log" 2>&1 \
+    || die "the signature does not verify against build/keys/$KEYPLAT.pub – the secret key at $MINISIGN_KEY does not belong to that public key"
   run_logged publish gh release upload "$tag" -R "$GH_REPO" --clobber "${mine[@]}" || die "upload"
-  # SHASUMS256.txt is shared by all platforms: merge our lines into the current file, re-sign.
-  local tmp="$ROOT/state/publish-$tag"; rm -rf "$tmp"; mkdir -p "$tmp"
-  local attempt
-  for attempt in 1 2 3; do
-    rm -f "$tmp/SHASUMS256.txt" "$tmp/SHASUMS256.txt.minisig"
-    gh release download "$tag" -R "$GH_REPO" -p SHASUMS256.txt -D "$tmp" >/dev/null 2>&1 || : > "$tmp/SHASUMS256.txt"
-    local names=""; for f in "${mine[@]}"; do names="$names|$(basename "$f")"; done
-    { grep -vE "\*(${names#|})\$" "$tmp/SHASUMS256.txt" | sed '/^$/d'
-      for f in "${mine[@]}"; do echo "$(sha256 "$f") *$(basename "$f")"; done; } | sort -k2 > "$tmp/new"
-    mv "$tmp/new" "$tmp/SHASUMS256.txt"
-    if [ -n "${ERFANA_MINISIGN_PASSWORD_FILE:-}" ]; then
-      minisign -S -s "$ERFANA_MINISIGN_KEY" -m "$tmp/SHASUMS256.txt" -x "$tmp/SHASUMS256.txt.minisig" -t "erfana-electron $tag" < "$ERFANA_MINISIGN_PASSWORD_FILE" >/dev/null 2>>"$LOGDIR/publish.log"
-    else
-      minisign -S -s "$ERFANA_MINISIGN_KEY" -m "$tmp/SHASUMS256.txt" -x "$tmp/SHASUMS256.txt.minisig" -t "erfana-electron $tag" < /dev/null >/dev/null 2>>"$LOGDIR/publish.log"
-    fi || die "minisign signing failed (key needs a password? set ERFANA_MINISIGN_PASSWORD_FILE)"
-    run_logged publish gh release upload "$tag" -R "$GH_REPO" --clobber "$tmp/SHASUMS256.txt" "$tmp/SHASUMS256.txt.minisig" || die "upload SHASUMS256.txt"
-    sleep 5
-    rm -rf "$tmp/check"; mkdir -p "$tmp/check"
-    gh release download "$tag" -R "$GH_REPO" -p 'SHASUMS256.txt*' -D "$tmp/check" >/dev/null 2>&1 || die "re-download SHASUMS256.txt"
-    local ok=1; for f in "${mine[@]}"; do grep -qxF "$(sha256 "$f") *$(basename "$f")" "$tmp/check/SHASUMS256.txt" || ok=0; done
-    [ $ok = 1 ] && break
-    log "SHASUMS256.txt was changed by another machine at the same time – merging again ($attempt)"
-  done
-  [ $ok = 1 ] || die "could not get our lines into SHASUMS256.txt"
+  run_logged publish gh release upload "$tag" -R "$GH_REPO" --clobber "$tmp/$SUMS" "$tmp/$SUMS.minisig" || die "upload $SUMS"
   verify_upload "$tag" "$tmp" "${mine[@]}"
 }
 
 verify_upload() { # sizes from the API, sha256 of a fresh download, signature
   local tag="$1" tmp="$2"; shift 2
   local f n; local sums="$STATE/published-$tag.txt"; : > "$sums"
-  rm -rf "$tmp/dl"; mkdir -p "$tmp/dl"
+  rm -rf "$tmp/dl" "$tmp/check"; mkdir -p "$tmp/dl" "$tmp/check"
   for f in "$@"; do
     n="$(basename "$f")"
     local api; api="$(gh release view "$tag" -R "$GH_REPO" --json assets -q ".assets[] | select(.name==\"$n\") | .size")"
@@ -311,11 +311,10 @@ verify_upload() { # sizes from the API, sha256 of a fresh download, signature
     [ "$a" = "$b" ] && [ "$api" = "$(fsize "$f")" ] || die "upload check failed for $n (sha $a vs $b, size $(fsize "$f") vs $api)"
     echo "$a  $(fsize "$f")  $n" >> "$sums"; rm -f "$tmp/dl/$n"
   done
-  local pub="$REPO/build/minisign.pub"
-  if [ -f "$pub" ]; then
-    minisign -V -p "$pub" -m "$tmp/check/SHASUMS256.txt" -x "$tmp/check/SHASUMS256.txt.minisig" >>"$LOGDIR/publish.log" 2>&1 || die "signature does not verify against build/minisign.pub"
-    echo "signature: verified with build/minisign.pub" >> "$sums"
-  else echo "signature: NOT verified – build/minisign.pub is missing" >> "$sums"; fi
+  gh release download "$tag" -R "$GH_REPO" -p "$SUMS" -p "$SUMS.minisig" -D "$tmp/check" >/dev/null 2>&1 || die "re-download $SUMS"
+  cmp -s "$tmp/$SUMS" "$tmp/check/$SUMS" || die "$SUMS on the release differs from the one just uploaded"
+  minisign -V -p "$MINISIGN_PUB" -m "$tmp/check/$SUMS" -x "$tmp/check/$SUMS.minisig" >>"$LOGDIR/publish.log" 2>&1 || die "signature of $SUMS does not verify against build/keys/$KEYPLAT.pub"
+  echo "signature: $SUMS verified with build/keys/$KEYPLAT.pub" >> "$sums"
   log "publish OK: https://github.com/$GH_REPO/releases/tag/$tag"; cat "$sums" | tee -a "$LOGDIR/main.log" >/dev/null
 }
 

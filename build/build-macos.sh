@@ -1,8 +1,9 @@
 #!/bin/bash
-# Build Erfana's Electron for macOS arm64, test it, sign SHASUMS256.txt and upload.
+# Build Erfana's Electron for macOS arm64, test it, sign its own SHASUMS256-<platform>.txt and upload.
 #   build/build-macos.sh --ref v46.0.0-beta.5 --rev 1        (see --help, BUILD.md)
 source "$(dirname "$0")/lib/common.sh"
 PLAT=darwin; ARCH=arm64; ZIP_OS=mac
+KEYPLAT=macos-arm64     # names build/keys/<KEYPLAT>.pub, the default key path and SHASUMS256-<KEYPLAT>.txt
 ELECTRON_BIN="Electron.app/Contents/MacOS/Electron"
 TEST_WRAPPER=""
 platform_preflight() {

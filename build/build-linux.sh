@@ -1,8 +1,9 @@
 #!/bin/bash
-# Build Erfana's Electron for Linux x64, test it, sign SHASUMS256.txt and upload.
+# Build Erfana's Electron for Linux x64, test it, sign its own SHASUMS256-<platform>.txt and upload.
 #   build/build-linux.sh --ref v46.0.0-beta.5 --rev 1        (see --help, BUILD.md)
 source "$(dirname "$0")/lib/common.sh"
 PLAT=linux; ARCH=x64; ZIP_OS=linux
+KEYPLAT=linux-x64       # names build/keys/<KEYPLAT>.pub, the default key path and SHASUMS256-<KEYPLAT>.txt
 ELECTRON_BIN="electron"
 TEST_WRAPPER="xvfb-run -a"
 platform_preflight() {

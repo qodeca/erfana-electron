@@ -1,4 +1,4 @@
-# Build Erfana's Electron for Windows x64, test it, sign SHASUMS256.txt and upload.
+# Build Erfana's Electron for Windows x64, test it, sign its own SHASUMS256-<platform>.txt and upload.
 #   pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1        (see BUILD.md)
 # Same steps as build/lib/common.sh (macOS/Linux); keep the two in step.
 # Needs PowerShell 7 (pwsh): Windows PowerShell 5.1 turns native stderr into errors.
@@ -25,6 +25,7 @@ $GhRepo = 'qodeca/erfana-electron'
 $Steps = 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish'
 $MinFreeGB = 200
 $Plat = 'win32'; $Arch = 'x64'; $ZipOs = 'win'
+$KeyPlat = 'windows-x64'   # names build\keys\<KeyPlat>.pub, the default key path and SHASUMS256-<KeyPlat>.txt
 
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 $Root = (Resolve-Path $Root).Path
@@ -35,6 +36,10 @@ $BT = Join-Path $Root 'build-tools'
 $OutName = 'Release'
 $Out = Join-Path $Src "out\$OutName"
 $State = Join-Path $Root 'state'; New-Item -ItemType Directory -Force -Path $State | Out-Null
+# Each build machine signs with its own key; the secret key never leaves the machine.
+$MinisignKey = if ($env:ERFANA_MINISIGN_KEY) { $env:ERFANA_MINISIGN_KEY } else { Join-Path $Repo ".local\keys\erfana-electron-$KeyPlat.key" }
+$MinisignPub = Join-Path $Repo "build\keys\$KeyPlat.pub"
+$Sums = "SHASUMS256-$KeyPlat.txt"
 $LogDir = Join-Path $Root ("logs\{0}-{1}-erfana.{2}" -f (Get-Date -Format 'yyyyMMdd-HHmmss'), ($Ref -replace '[\\/]', '_'), $Rev)
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'
@@ -106,7 +111,8 @@ function Step-Preflight {
   if (-not $NoUpload) {
     foreach ($t in 'gh', 'minisign') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Die "missing tool: $t" } }
     & gh auth status *> $null; if ($LASTEXITCODE -ne 0) { Die 'gh is not logged in (run: gh auth login)' }
-    if (-not $env:ERFANA_MINISIGN_KEY -or -not (Test-Path $env:ERFANA_MINISIGN_KEY)) { Die 'ERFANA_MINISIGN_KEY is not set or not a file (see BUILD.md § Signing key)' }
+    if (-not (Test-Path -PathType Leaf $MinisignKey)) { Die "no minisign secret key at $MinisignKey (set ERFANA_MINISIGN_KEY; see BUILD.md § 4 Signing keys)" }
+    if (-not (Test-Path -PathType Leaf $MinisignPub)) { Die "missing public key build\keys\$KeyPlat.pub (BUILD.md § 4 Signing keys)" }
   }
   $dirty = & git -C $Repo status --porcelain -- series tools build/lib
   if ($dirty) { Die 'this repository has local changes under series/, tools/ or build/lib – commit or discard them first' }
@@ -241,10 +247,12 @@ function Step-Test {
 }
 
 function Sign-Sums([string]$dir) {
-  $argv = @('-S', '-s', $env:ERFANA_MINISIGN_KEY, '-m', "$dir\SHASUMS256.txt", '-x', "$dir\SHASUMS256.txt.minisig", '-t', "erfana-electron $(Tag-Name)")
+  $argv = @('-S', '-s', $MinisignKey, '-m', "$dir\$Sums", '-x', "$dir\$Sums.minisig", '-t', "erfana-electron $(Tag-Name) $KeyPlat")
   if ($env:ERFANA_MINISIGN_PASSWORD_FILE) { Get-Content -Raw $env:ERFANA_MINISIGN_PASSWORD_FILE | & minisign @argv *> $null }
   else { '' | & minisign @argv *> $null }
   if ($LASTEXITCODE -ne 0) { Die 'minisign signing failed (key needs a password? set ERFANA_MINISIGN_PASSWORD_FILE)' }
+  & minisign -V -p $MinisignPub -m "$dir\$Sums" -x "$dir\$Sums.minisig" *>> "$LogDir\publish.log"
+  if ($LASTEXITCODE -ne 0) { Die "the signature does not verify against build\keys\$KeyPlat.pub – the secret key at $MinisignKey does not belong to that public key" }
 }
 
 function Step-Publish {
@@ -254,35 +262,31 @@ function Step-Publish {
   if (-not (& git -C $Repo branch -r --contains $head)) { Die "series commit $head is not on GitHub; the release tag must point at a pushed commit" }
   & gh release view $tag -R $GhRepo *> $null
   if ($LASTEXITCODE -ne 0) {
-    & gh release create $tag -R $GhRepo --prerelease --target $head --title "Electron $ver – Erfana build $Rev" --notes "Electron $ver with Erfana's patch series (series/ at $head). Built by build/ scripts; one platform per machine. Verify with SHASUMS256.txt and SHASUMS256.txt.minisig (build/minisign.pub)." *>> "$LogDir\publish.log"
+    & gh release create $tag -R $GhRepo --prerelease --target $head --title "Electron $ver – Erfana build $Rev" --notes "Electron $ver with Erfana's patch series (series/ at $head). Built by build/ scripts; one platform per machine. Each platform has its own SHASUMS256-<platform>.txt and .minisig, signed by that machine's key; verify with build/keys/<platform>.pub." *>> "$LogDir\publish.log"
     & gh release view $tag -R $GhRepo *> $null; if ($LASTEXITCODE -ne 0) { Die "gh release create $tag" }
   }
   $existing = @(& gh release view $tag -R $GhRepo --json assets -q '.assets[].name')
-  $mine = @(Get-ChildItem $st -File | Where-Object { -not ($_.Name -eq "node-v$ver-headers.tar.gz" -and $existing -contains $_.Name) } | ForEach-Object { $_.FullName })
-  if (-not (Run 'publish' 'gh' (@('release', 'upload', $tag, '-R', $GhRepo, '--clobber') + $mine))) { Die 'upload' }
   $tmp = "$State\publish-$tag"
-  $ok = $false
-  for ($attempt = 1; $attempt -le 3 -and -not $ok; $attempt++) {
-    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }; New-Item -ItemType Directory -Force -Path "$tmp\check" | Out-Null
-    & gh release download $tag -R $GhRepo -p SHASUMS256.txt -D $tmp *> $null
-    $lines = @(); if (Test-Path "$tmp\SHASUMS256.txt") { $lines = @(Get-Content "$tmp\SHASUMS256.txt" | Where-Object { $_ }) }
-    $names = $mine | ForEach-Object { Split-Path $_ -Leaf }
-    $lines = @($lines | Where-Object { $names -notcontains ($_ -replace '^[0-9a-f]+ \*', '') })
-    $lines += $mine | ForEach-Object { "$(Sha256 $_) *$(Split-Path $_ -Leaf)" }
-    $lines = $lines | Sort-Object { $_ -replace '^[0-9a-f]+ \*', '' }
-    [IO.File]::WriteAllText("$tmp\SHASUMS256.txt", (($lines -join "`n") + "`n"))
-    Sign-Sums $tmp
-    if (-not (Run 'publish' 'gh' @('release', 'upload', $tag, '-R', $GhRepo, '--clobber', "$tmp\SHASUMS256.txt", "$tmp\SHASUMS256.txt.minisig"))) { Die 'upload SHASUMS256.txt' }
-    Start-Sleep 5
-    & gh release download $tag -R $GhRepo -p 'SHASUMS256.txt*' -D "$tmp\check" *> $null
-    $remote = Get-Content "$tmp\check\SHASUMS256.txt"
-    $ok = -not ($mine | Where-Object { $remote -notcontains "$(Sha256 $_) *$(Split-Path $_ -Leaf)" })
-    if (-not $ok) { Log "SHASUMS256.txt was changed by another machine at the same time – merging again ($attempt)" }
+  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }; New-Item -ItemType Directory -Force -Path "$tmp\check", "$tmp\prev", "$tmp\dl" | Out-Null
+  $headers = "node-v$ver-headers.tar.gz"
+  $mine = @(Get-ChildItem $st -File | Where-Object { -not ($_.Name -eq $headers -and $existing -contains $_.Name) } | ForEach-Object { $_.FullName })
+  # This platform's own checksum file, signed with this machine's key. Other platforms' files are never touched.
+  $lines = @($mine | ForEach-Object { "$(Sha256 $_) *$(Split-Path $_ -Leaf)" })
+  if ((Test-Path "$st\$headers") -and $existing -contains $headers) {
+    Log 'headers already on the release – not replaced'
+    # If an earlier run of THIS platform uploaded them, keep listing them in our checksum file.
+    if ($existing -contains $Sums) {
+      & gh release download $tag -R $GhRepo -p $Sums -D "$tmp\prev" *> $null
+      if (Test-Path "$tmp\prev\$Sums") { $lines += @(Get-Content "$tmp\prev\$Sums" | Where-Object { $_.EndsWith(" *$headers") }) }
+    }
   }
-  if (-not $ok) { Die 'could not get our lines into SHASUMS256.txt' }
+  $lines = $lines | Sort-Object { $_ -replace '^[0-9a-f]+ \*', '' }
+  [IO.File]::WriteAllText("$tmp\$Sums", (($lines -join "`n") + "`n"))
+  Sign-Sums $tmp
+  if (-not (Run 'publish' 'gh' (@('release', 'upload', $tag, '-R', $GhRepo, '--clobber') + $mine))) { Die 'upload' }
+  if (-not (Run 'publish' 'gh' @('release', 'upload', $tag, '-R', $GhRepo, '--clobber', "$tmp\$Sums", "$tmp\$Sums.minisig"))) { Die "upload $Sums" }
   # Verify: API size, sha256 of a fresh download, signature
   $sums = "$State\published-$tag.txt"; Set-Content $sums ''
-  New-Item -ItemType Directory -Force -Path "$tmp\dl" | Out-Null
   foreach ($f in $mine) {
     $n = Split-Path $f -Leaf
     $api = (& gh release view $tag -R $GhRepo --json assets -q ".assets[] | select(.name==`"$n`") | .size")
@@ -291,12 +295,11 @@ function Step-Publish {
     if ($a -ne $b -or "$api" -ne "$size") { Die "upload check failed for $n (sha $a vs $b, size $size vs $api)" }
     Add-Content $sums "$a  $size  $n"; Remove-Item "$tmp\dl\$n"
   }
-  $pub = "$Repo\build\minisign.pub"
-  if (Test-Path $pub) {
-    & minisign -V -p $pub -m "$tmp\check\SHASUMS256.txt" -x "$tmp\check\SHASUMS256.txt.minisig" *>> "$LogDir\publish.log"
-    if ($LASTEXITCODE -ne 0) { Die 'signature does not verify against build/minisign.pub' }
-    Add-Content $sums 'signature: verified with build/minisign.pub'
-  } else { Add-Content $sums 'signature: NOT verified – build/minisign.pub is missing' }
+  & gh release download $tag -R $GhRepo -p $Sums -p "$Sums.minisig" -D "$tmp\check" *> $null
+  if (-not (Test-Path "$tmp\check\$Sums") -or (Sha256 "$tmp\$Sums") -ne (Sha256 "$tmp\check\$Sums")) { Die "$Sums on the release differs from the one just uploaded" }
+  & minisign -V -p $MinisignPub -m "$tmp\check\$Sums" -x "$tmp\check\$Sums.minisig" *>> "$LogDir\publish.log"
+  if ($LASTEXITCODE -ne 0) { Die "signature of $Sums does not verify against build\keys\$KeyPlat.pub" }
+  Add-Content $sums "signature: $Sums verified with build/keys/$KeyPlat.pub"
   Log "publish OK: https://github.com/$GhRepo/releases/tag/$tag"
 }
 
