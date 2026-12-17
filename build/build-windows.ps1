@@ -55,6 +55,24 @@ if ($env:vs2026_install -and (Test-Path "$env:vs2026_install\VC\Tools\MSVC")) {
   if ($VsInfo) { $env:vs2026_install = $VsInfo.installationPath }
 }
 
+# build-tools (pinned) requires branch.autosetuprebase=always in the *global* git config and recommends
+# core.fscache/core.preloadindex. Rather than change the user's real global config, every step runs with
+# GIT_CONFIG_GLOBAL pointing at <root>\gitconfig-build: it includes the user's own global config (identity
+# and credential helpers keep working) and adds the build's settings. The user's ~\.gitconfig is never written.
+$BuildGitConfig = Join-Path $Root 'gitconfig-build'
+if ($env:GIT_CONFIG_GLOBAL -and $env:GIT_CONFIG_GLOBAL -ne $BuildGitConfig) { $env:ERFANA_USER_GIT_CONFIG_GLOBAL = $env:GIT_CONFIG_GLOBAL }
+function Write-BuildGitConfig {
+  Set-Content -Path $BuildGitConfig -Value '' -NoNewline
+  $xdg = if ($env:XDG_CONFIG_HOME) { Join-Path $env:XDG_CONFIG_HOME 'git\config' } else { Join-Path $HOME '.config\git\config' }
+  foreach ($src in @($env:ERFANA_USER_GIT_CONFIG_GLOBAL, $xdg, (Join-Path $HOME '.gitconfig'))) {
+    if ($src -and (Test-Path -PathType Leaf $src) -and $src -ne $BuildGitConfig) { & git config --file $BuildGitConfig --add include.path ($src -replace '\\', '/') }
+  }
+  foreach ($kv in @(@('core.autocrlf', 'false'), @('core.filemode', 'false'), @('core.longpaths', 'true'),
+                    @('branch.autosetuprebase', 'always'), @('core.fscache', 'true'), @('core.preloadindex', 'true'))) {
+    & git config --file $BuildGitConfig $kv[0] $kv[1]
+  }
+}
+
 function Log([string]$m) { $l = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Write-Host $l; Add-Content -Path "$LogDir\main.log" -Value $l }
 function Die([string]$m) { Log "FAILED: $m"; Log "Logs: $LogDir"; Write-Report; exit 1 }
 # Run a native command, full output to <name>.log; on failure show the tail. Returns $true/$false.
@@ -103,10 +121,10 @@ function Step-Preflight {
   if (-not (Test-Path $cdb)) { Die 'SDK "Debugging Tools for Windows" missing (Apps > Windows Software Development Kit > Modify)' }
   $dbgVer = [version](Get-Item $cdb).VersionInfo.ProductVersion
   if ($dbgVer -lt [version]'10.0.26100.3323') { Die "Debugging Tools $dbgVer is too old; need 10.0.26100.3323 or newer" }
-  # build-tools requires these globally; also set per repo below (Git for Windows defaults to autocrlf=true).
-  foreach ($kv in @(@('core.autocrlf', 'false'), @('core.filemode', 'false'), @('core.longpaths', 'true'))) {
-    $cur = (& git config --global $kv[0]); if ($cur -ne $kv[1]) { & git config --global $kv[0] $kv[1]; Log "set git config --global $($kv[0]) $($kv[1])" }
-  }
+  # build-tools requires these in the global git config; the script never writes the user's real one (see Write-BuildGitConfig).
+  Write-BuildGitConfig
+  if ((& git config --global branch.autosetuprebase) -ne 'always') { Die "build git config $env:GIT_CONFIG_GLOBAL is not in effect" }
+  Log "build-only git config $env:GIT_CONFIG_GLOBAL"
   & git -C $Repo config core.autocrlf false; & git -C $Repo config core.longpaths true
   if (-not $NoUpload) {
     foreach ($t in 'gh', 'minisign') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Die "missing tool: $t" } }
@@ -315,6 +333,9 @@ function Write-Report {
 }
 
 Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root logs=$LogDir"
+# Every step, including --From/--Only runs that skip preflight, uses the build-only git config.
+if (-not (Test-Path -PathType Leaf $BuildGitConfig)) { Write-BuildGitConfig }
+$env:GIT_CONFIG_GLOBAL = $BuildGitConfig
 $started = $false
 foreach ($s in $Steps) {
   if ($Only) { if ($s -ne $Only) { continue } }

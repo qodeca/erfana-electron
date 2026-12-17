@@ -32,6 +32,7 @@ Missing user-level tools: install them. Anything marked **admin** in BUILD.md: a
 
 ## 3. Build root and disk
 The build root is `<clone>/.local/build` (the scripts' default; `.local/` is git-ignored), so the clone must sit on a local SSD with at least 250 GB free and no `node_modules` in any parent; check with `df -h .`. Do not pass `--root <dir>` unless the owner gives another folder. Record the free space and the machine (CPU model, cores, RAM).
+The script does **not** change the global git config: every step runs with `GIT_CONFIG_GLOBAL=<root>/gitconfig-build`, a build-only file that includes your own global config and adds what build-tools needs (`branch.autosetuprebase=always` and others – BUILD.md § 3 Git config). Never run `git config --global` yourself to satisfy build-tools; if you run `git` or `e` by hand in the build root, export `GIT_CONFIG_GLOBAL` to that file first.
 
 ## 4. Signing key (this machine's own)
 This machine signs its own `SHASUMS256-linux-x64.txt` with its **own** minisign key; no key is ever copied from or to another machine (BUILD.md § 4). Run these from the clone folder, after `git pull`:

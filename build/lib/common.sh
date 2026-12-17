@@ -89,6 +89,33 @@ has_node_modules_ancestor() { # true if <dir> or any parent holds node_modules/
 
 e() { node "$BT/src/e" "$@"; }
 
+# ---- build-only git config -------------------------------------------------
+# build-tools (pinned) requires branch.autosetuprebase=always in the *global* git
+# config. Rather than change the user's real global config, every step runs with
+# GIT_CONFIG_GLOBAL pointing at <root>/gitconfig-build: it includes the user's own
+# global config (so identity and credential helpers still work) and adds the
+# settings the build needs. The user's ~/.gitconfig is never written.
+write_build_gitconfig() {
+  local f="$ROOT/gitconfig-build" src
+  : > "$f" || die "cannot write $f"
+  # Sources git would read as "global" for this user, in git's own order.
+  for src in "${ERFANA_USER_GIT_CONFIG_GLOBAL:-}" "${XDG_CONFIG_HOME:-$HOME/.config}/git/config" "$HOME/.gitconfig"; do
+    [ -n "$src" ] && [ -f "$src" ] && [ "$src" != "$f" ] && git config --file "$f" --add include.path "$src"
+  done
+  git config --file "$f" core.autocrlf false
+  git config --file "$f" core.filemode false
+  git config --file "$f" core.longpaths true
+  git config --file "$f" branch.autosetuprebase always
+}
+use_build_gitconfig() { # called by main before any step, so --from/--only runs get it too
+  # Remember a GIT_CONFIG_GLOBAL the user set themselves, so it is included, not replaced.
+  if [ -n "${GIT_CONFIG_GLOBAL:-}" ] && [ "$GIT_CONFIG_GLOBAL" != "$ROOT/gitconfig-build" ]; then
+    export ERFANA_USER_GIT_CONFIG_GLOBAL="$GIT_CONFIG_GLOBAL"
+  fi
+  [ -f "$ROOT/gitconfig-build" ] || write_build_gitconfig
+  export GIT_CONFIG_GLOBAL="$ROOT/gitconfig-build"
+}
+
 # ---- steps -----------------------------------------------------------------
 step_preflight() {
   for dir in "$ROOT" "$PWD"; do
@@ -108,7 +135,10 @@ step_preflight() {
     [ -f "$MINISIGN_PUB" ] || die "missing public key build/keys/$KEYPLAT.pub (BUILD.md § 4 Signing keys)"
   fi
   [ -z "$(git -C "$REPO" status --porcelain -- series tools build/lib)" ] || die "this repository has local changes under series/, tools/ or build/lib – commit or discard them first"
+  write_build_gitconfig
+  [ "$(git config --global branch.autosetuprebase)" = always ] || die "build git config $GIT_CONFIG_GLOBAL is not in effect"
   platform_preflight
+  log "preflight OK: build-only git config $GIT_CONFIG_GLOBAL"
   log "preflight OK: node $nv, ${free} GB free, root $ROOT"
 }
 
@@ -337,6 +367,7 @@ main() {
   mkdir -p "$LOGDIR"; ln -sfn "$LOGDIR" "$ROOT/logs/latest"
   log "erfana-electron build: $PLAT-$ARCH ref=$REF rev=$REV root=$ROOT logs=$LOGDIR"
   trap write_report EXIT
+  use_build_gitconfig
   local started=0 s
   for s in "${STEPS[@]}"; do
     if [ -n "$ONLY" ]; then [ "$s" = "$ONLY" ] || continue

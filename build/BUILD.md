@@ -18,7 +18,7 @@ The scripts run these steps in order; each can be re-run (`--from <step>`, `--on
 
 | Step | What |
 |---|---|
-| `preflight` | Refuses to run under a folder with a `node_modules` ancestor; checks tools, versions, free disk, `gh auth`, this machine's signing key and its `build/keys/<platform>.pub`, and that this repo has no local changes in `series/`, `tools/`, `build/lib/` |
+| `preflight` | Refuses to run under a folder with a `node_modules` ancestor; checks tools, versions, free disk, `gh auth`, this machine's signing key and its `build/keys/<platform>.pub`, and that this repo has no local changes in `series/`, `tools/`, `build/lib/`; writes the build-only git config `<root>/gitconfig-build` (see § 3 Git config) |
 | `tools` | Installs [`electron/build-tools`](https://github.com/electron/build-tools) (the `e` command) at a pinned commit into `<root>/build-tools`, auto-update off |
 | `checkout` | Clones `electron/electron` into `<root>/electron/src/electron`, checks out `--ref` as branch `erfana-build`, and applies our series with [`tools/port.sh`](../tools/port.sh): PR #54314's commits (pinned in `series/electron/pr54314.bundle`), Erfana fix 3, and our Chromium patches appended to `patches/chromium/.patches` |
 | `init` | `e init erfana-release -i release -o Release --remote-build none --use-https`, then writes the gn args (below) into the build-tools config |
@@ -53,6 +53,9 @@ v8_snapshot_toolchain = "//electron/build/toolchain/mac:clang_arm64_snapshot"
 
 Versions are what Electron 46 / Chromium 160.0.8195.20 require. Items marked **admin** need an administrator or a licence: an agent asks the owner first.
 
+### Git config (all platforms)
+The pinned build-tools requires `branch.autosetuprebase=always` in the **global** git config (and recommends `core.fscache` / `core.preloadindex` on Windows). The scripts never write your real global config (`~/.gitconfig`). Instead, preflight writes `<root>/gitconfig-build` – an `[include]` of your own global config (so your identity and credential helpers keep working) followed by `core.autocrlf=false`, `core.filemode=false`, `core.longpaths=true`, `branch.autosetuprebase=always`, and on Windows `core.fscache=true`, `core.preloadindex=true` – and every step runs with `GIT_CONFIG_GLOBAL` pointing at it (also on `--from` / `--only` runs, which create the file if it is missing). If you run `git` or `e` by hand inside the build root, export `GIT_CONFIG_GLOBAL=<root>/gitconfig-build` first. A `git config --global` write found in an older run of these scripts can be undone by hand; current scripts make none.
+
 ### macOS arm64
 
 | Need | Version / command |
@@ -75,7 +78,7 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | Windows | 10 or 11 x64, build drive formatted **NTFS** |
 | Visual Studio **Community 2026** (or another 2026 edition) **or Build Tools 2026** (**admin**, licence – Community allowed by the owner) | Version 18.x (e.g. 18.13), toolset **v145**, with "Desktop development with C++" (MSVC x64/x86 build tools) and "C++ ATL/MFC for latest build tools" (Chromium 160 `build/vs_toolchain.py`). Electron's own page still says VS 2019/2022 – out of date for this line. The script finds any edition with `vswhere -products *` and sets `vs2026_install=<install path>` for depot_tools; set `vs2026_install` yourself to pick one when several are installed |
 | Windows SDK (**admin**) | Windows 11 SDK **10.0.28000.x** (e.g. .2270 or .2957) (VS Installer > Individual components), plus "Debugging Tools for Windows" **10.0.26100.3323 or newer** (Settings > Apps > Windows Software Development Kit > Modify) |
-| Git for Windows | Current; provides the `bash.exe` the script uses for `tools/port.sh`. Git for Windows defaults to `core.autocrlf=true`, which corrupts patch files: clone this repo with `git clone -c core.autocrlf=false -c core.longpaths=true …`. The script sets `core.autocrlf=false` and `core.longpaths=true` on this repo and on the Electron checkout, and `core.autocrlf=false`, `core.filemode=false`, `core.longpaths=true` globally (build-tools requires them). `.gitattributes` keeps patches and scripts LF |
+| Git for Windows | Current; provides the `bash.exe` the script uses for `tools/port.sh`. Git for Windows defaults to `core.autocrlf=true`, which corrupts patch files: clone this repo with `git clone -c core.autocrlf=false -c core.longpaths=true …`. The script sets `core.autocrlf=false` and `core.longpaths=true` on this repo and on the Electron checkout, and adds `core.fscache=true` and `core.preloadindex=true` (Windows only) to the build-only git config (§ 3 Git config); your global git config is not changed. `.gitattributes` keeps patches and scripts LF |
 | Python | 3.12 from python.org, on `PATH` as `python` |
 | Node.js | 22.18 or newer |
 | PowerShell 7 | `winget install Microsoft.PowerShell` |
