@@ -43,7 +43,7 @@ v8_snapshot_toolchain = "//electron/build/toolchain/mac:clang_arm64_snapshot"
 
 ## 2. Where the build lives
 
-- **Root**: default `<this repo>/.local/build` on every OS (`.local/` is git-ignored, so the build never shows up in `git status`). Override with `--root <dir>` / `-Root`, or env `ERFANA_BUILD_ROOT`. The Windows script refuses a drive root such as `C:\`. Keep the clone path short on Windows (Chromium paths are long).
+- **Root**: default `<this repo>/.local/build` on every OS (`.local/` is git-ignored, so the build never shows up in `git status`). Override with `--root <dir>` / `-Root`, or env `ERFANA_BUILD_ROOT`. The Windows script refuses a drive root such as `C:\`. On Windows, pass `-SubstDrive B` so the build runs from a short drive letter (§ 3 Windows, long paths).
 - **Never under a folder that has a `node_modules` ancestor** (for example inside a JavaScript project). Chromium's TypeScript build steps (`tools/typescript/ts_library.py`) walk up the folder tree, find that `node_modules/@types` and fail with "Undeclared dependencies to definition files". The scripts refuse such a root and refuse to run from such a folder.
 - So clone this repository to a folder with no `node_modules` in any parent, and never put a `node_modules` in the repository itself (outside `.local/`). The script finds its `series/` and `tools/` from its own location.
 - Disk: **250 GB free** for the first build (the script stops below 200 GB): ~16–30 GB git cache, ~35 GB source, 100+ GB output. Keep the root between builds – the output folder is the cache, and the next build is much faster.
@@ -87,6 +87,8 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | gh, minisign | `winget install GitHub.cli jedisct1.minisign`; `gh auth login` |
 | Windows Security (**admin**) | Exclude the build root from real-time scanning, or Defender deletes a source file and breaks the sync (Electron's Windows doc) |
 | Env | Default: the script clears `ELECTRON_DEPOT_TOOLS_WIN_TOOLCHAIN` and `DEPOT_TOOLS_WIN_TOOLCHAIN` so build-tools picks the packaged toolchain. With `-UseLocalVs`: it sets both to `0` and sets `vs2026_install` |
+
+**Long paths – use `-SubstDrive B`.** Chromium's generated files sit deep: one Blink header alone is about 195 characters below `src\` (`out\Release\gen\third_party\blink\renderer\bindings\modules\v8\v8_union_cssimagevalue_htmlcanvaselement_…_videoframe.h`). Some build tools call the old ANSI Windows file APIs (for example `GetFullPathNameA`), which stay limited to 260 characters **even with `LongPathsEnabled`** and `core.longpaths`; a Windows build under `<clone>\.local\build\electron\src\` (86 characters) failed there with error 206 (file name too long). `-SubstDrive <letter>` maps the root to a drive letter with `subst B: <root>` (or reuses that mapping if it already points at the root; another mapping of the letter stops the script), then runs every step from `B:\` with the working folder on `B:` – the files stay where they are. Preflight stops when `<root>\electron\src\` is longer than 40 characters and no `-SubstDrive` is given. `BUILD-INFO-win32-x64.json` records `build_root` (the real folder) and `subst_drive`. A `subst` mapping belongs to the logon session and **ends at logoff**, so the build session must stay logged in for the whole build (G1 needs a logged-in desktop anyway); after a logoff, re-run with the same `-SubstDrive` and `-From <step>`. If the build-tools config `build-tools\configs\evm.erfana-release.json` already exists with another root (for example a build started without `-SubstDrive`), the `init` step backs it up (`….json.bak-<time>`), changes only its `root` field and does not run `e init` again, so the existing checkout is reused.
 
 ### Linux x64
 
@@ -149,7 +151,7 @@ build/build-macos.sh --ref v46.0.0-beta.5 --rev 1          # or build/build-linu
 git clone -c core.autocrlf=false -c core.longpaths=true https://github.com/qodeca/erfana-electron.git <clone folder>
 cd <clone folder>
 # $env:ERFANA_MINISIGN_KEY defaults to .local\keys\erfana-electron-windows-x64.key; set it only if the key is elsewhere
-pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1                  # builds in <clone folder>\.local\build
+pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1 -SubstDrive B    # builds in <clone folder>\.local\build, run from B:\ (§ 3 long paths)
 ```
 
 Useful options: `--no-upload` (build and test only), `--from build` (resume after a fix), `--only publish` (re-publish an existing build), `--skip-tests`. A long build should run detached (`nohup … &`, `tmux`, or a scheduled task) so a closed terminal does not stop it.
@@ -169,6 +171,7 @@ Useful options: `--no-upload` (build and test only), `--from build` (resume afte
 | `sync` fails applying a patch in `patches/chromium` | One of our Chromium patches no longer fits this Chromium | Run `tools/port-check.sh <ref>` to see which; refresh it per UPDATE.md |
 | TypeScript step fails with "Undeclared dependencies to definition files" | A `node_modules` above the root | Move the root |
 | Windows: sync fails on a missing file | Defender quarantined it | Exclude the root, re-run `--from sync` |
+| Windows: compile fails with error 206 or "file name too long" (`GetFullPathNameA`) | A path passed 260 characters; an ANSI tool ignores `LongPathsEnabled` | Re-run with `-SubstDrive B -From init` (§ 3 Windows, long paths); keep the session logged in |
 | Link killed / out of memory | Too many parallel links | Re-run `--from build`; add `-j <cores/2>` in `step_build` only if it repeats |
 | `minisign signing failed` | Encrypted key without a password file | Set `ERFANA_MINISIGN_PASSWORD_FILE` |
 | `the signature does not verify against build/keys/<platform>.pub` | `ERFANA_MINISIGN_KEY` points at another machine's or an old key | Point it at this machine's key; never copy a key from another machine |

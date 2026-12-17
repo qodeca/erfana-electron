@@ -34,7 +34,7 @@ Check each item of BUILD.md § 3 "Windows x64" and record the versions you find.
 Missing user-level tools: install them. Anything marked **admin** in BUILD.md: ask the owner, wait, then re-check.
 
 ## 3. Build root and disk
-The build root is `<clone>/.local/build` (the scripts' default; `.local/` is git-ignored), so the clone must sit on a local SSD with at least 250 GB free and no `node_modules` in any parent (not the drive root); check with `Get-PSDrive C`. Do not pass `-Root <dir>` unless the owner gives another folder. Record the free space and the machine (CPU model, cores, RAM).
+The build root is `<clone>/.local/build` (the scripts' default; `.local/` is git-ignored), so the clone must sit on a local SSD with at least 250 GB free and no `node_modules` in any parent (not the drive root); check with `Get-PSDrive C`. Do not pass `-Root <dir>` unless the owner gives another folder. Always pass **`-SubstDrive B`** (another free letter if `B:` is taken): the script maps the root to `B:` with `subst` and builds from `B:\`, because Chromium's generated paths pass the 260-character limit that some build tools keep even with `LongPathsEnabled` (BUILD.md § 3 Windows, long paths). The mapping ends at logoff, so keep the build session logged in; after a logoff, re-run with the same `-SubstDrive` and `-From <step>`. Record the free space and the machine (CPU model, cores, RAM).
 
 ## 4. Signing key (this machine's own)
 This machine signs its own `SHASUMS256-windows-x64.txt` with its **own** minisign key; no key is ever copied from or to another machine (BUILD.md § 4). Run these from the clone folder, after `git pull`:
@@ -56,11 +56,11 @@ Run the script detached so it survives your session, with output to a file in th
 cd <clone folder>
 # $env:ERFANA_MINISIGN_KEY = '<path>'   # only if the key is not at the default .local\keys path
 New-Item -ItemType Directory -Force .local | Out-Null
-$p = Start-Process pwsh -ArgumentList '-NoProfile','-File','build\build-windows.ps1','-Ref',$REF,'-Rev',$REV -RedirectStandardOutput '.local\run.out' -RedirectStandardError '.local\run.err' -PassThru
+$p = Start-Process pwsh -ArgumentList '-NoProfile','-File','build\build-windows.ps1','-Ref',$REF,'-Rev',$REV,'-SubstDrive','B' -RedirectStandardOutput '.local\run.out' -RedirectStandardError '.local\run.err' -PassThru
 $p.Id | Set-Content '.local\run.pid'
 ```
 (If `Start-Process` is not allowed in your session, run the same `pwsh -File …` command in the background with your shell tool.)
-It runs preflight → tools → checkout → init → sync → build → package → test → publish (BUILD.md § 1), stops at the first failure, and writes `<root>/logs/<run>/main.log`, one log per step, `timings.txt` and `REPORT-draft.md`. A first build takes many hours; check progress every 30–60 minutes by reading the tail of `main.log` and the current step log – do not start a second copy. After a fix, resume with `-From <step>` – never wipe the root.
+It runs preflight → tools → checkout → init → sync → build → package → test → publish (BUILD.md § 1), stops at the first failure, and writes `<root>/logs/<run>/main.log`, one log per step, `timings.txt` and `REPORT-draft.md`. A first build takes many hours; check progress every 30–60 minutes by reading the tail of `main.log` and the current step log – do not start a second copy. After a fix, resume with `-From <step>` (keep `-SubstDrive B`) – never wipe the root.
 - Test gates (BUILD.md § 5) run inside the script. If G1 (spec subset) fails, do not set `ALLOW_TEST_FAILURES` yourself: report status FAILED-TESTS with the failing test names; the coordinator decides.
 - The publish step uploads only this platform's files plus `SHASUMS256-windows-x64.txt` and its `.minisig` (signed with this machine's key, checked against `build/keys/windows-x64.pub`), never another platform's files, and verifies sizes, the sha256 of a fresh re-download and the signature. Never upload or delete anything by hand.
 - Windows G1 needs a logged-in desktop session; stop the machine from sleeping during the build (`powercfg /change standby-timeout-ac 0` needs the owner's OK).
