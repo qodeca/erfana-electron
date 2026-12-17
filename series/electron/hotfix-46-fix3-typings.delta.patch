@@ -1,0 +1,28 @@
+diff --git a/lib/browser/guest-view-manager.ts b/lib/browser/guest-view-manager.ts
+index 2f8718712c61dd4b7b884e88d5b4cd1ed94df0a2..ac4ffde5943ba87589b6f0655735ed8ba9fdf569 100644
+--- a/lib/browser/guest-view-manager.ts
++++ b/lib/browser/guest-view-manager.ts
+@@ -268,7 +268,7 @@ const watchEmbedder = function (embedder: Electron.WebContents) {
+   watchedEmbedders.add(embedder);
+ 
+   embedder.on(
+-    '-frame-document-replaced' as any,
++    '-frame-document-replaced',
+     (_event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => {
+       destroyGuestsOfReplacedDocument(embedder, frameTreeNodeId, isMainFrame);
+     }
+diff --git a/typings/internal-electron.d.ts b/typings/internal-electron.d.ts
+index 3e1d753bdbb47adca84afa61780551b68bfda99e..5684d4b6fbbb8118da488362c94658c0cadcbf00 100644
+--- a/typings/internal-electron.d.ts
++++ b/typings/internal-electron.d.ts
+@@ -238,6 +238,10 @@ declare namespace Electron {
+     on(event: '-cancel-dialogs', listener: () => void): this;
+     on(event: 'ready-to-show', listener: () => void): this;
+     on(event: '-before-unload-fired', listener: (event: Electron.Event, proceed: boolean) => void): this;
++    on(
++      event: '-frame-document-replaced',
++      listener: (event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => void
++    ): this;
+ 
+     once(event: 'destroyed', listener: (event: Electron.Event) => void): this;
+   }

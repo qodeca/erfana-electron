@@ -1,5 +1,5 @@
 diff --git a/lib/browser/guest-view-manager.ts b/lib/browser/guest-view-manager.ts
-index b61364c..2f87187 100644
+index b61364c..ac4ffde 100644
 --- a/lib/browser/guest-view-manager.ts
 +++ b/lib/browser/guest-view-manager.ts
 @@ -229,6 +229,35 @@ const detachGuest = function (embedder: Electron.WebContents, guestInstanceId: n
@@ -43,7 +43,7 @@ index b61364c..2f87187 100644
    watchedEmbedders.add(embedder);
  
 +  embedder.on(
-+    '-frame-document-replaced' as any,
++    '-frame-document-replaced',
 +    (_event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => {
 +      destroyGuestsOfReplacedDocument(embedder, frameTreeNodeId, isMainFrame);
 +    }
@@ -131,3 +131,18 @@ index b8d1fb8..08232b4 100644
    describe('did-attach event', () => {
      afterEach(closeAllWindows);
      it('is emitted when a webview has been attached', async () => {
+diff --git a/typings/internal-electron.d.ts b/typings/internal-electron.d.ts
+index 3e1d753..5684d4b 100644
+--- a/typings/internal-electron.d.ts
++++ b/typings/internal-electron.d.ts
+@@ -238,6 +238,10 @@ declare namespace Electron {
+     on(event: '-cancel-dialogs', listener: () => void): this;
+     on(event: 'ready-to-show', listener: () => void): this;
+     on(event: '-before-unload-fired', listener: (event: Electron.Event, proceed: boolean) => void): this;
++    on(
++      event: '-frame-document-replaced',
++      listener: (event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => void
++    ): this;
+ 
+     once(event: 'destroyed', listener: (event: Electron.Event) => void): this;
+   }

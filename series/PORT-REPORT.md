@@ -226,3 +226,20 @@ The tag `v46.0.0-beta.5-erfana.1` was not moved.
 | `origin/46-x-y` (`3234b44733`) | 160.0.8195.20 | **PASS** – #56291 absent; all 4 Chromium patches apply |
 
 Still applied on paper only – **not compiled**. If #56291 is backported to 46-x-y, the same resolver handles it.
+
+## Update 2026-12-17 late night – fix 3 typings (first release builds failed the lib typecheck)
+
+**What broke.** All three release builds stopped at `//electron:electron_lib_typecheck`: `lib/browser/guest-view-manager.ts:272:5 - error TS2769: No overload matches this call.` Fix 3 listens for the internal `-frame-document-replaced` event, but the port had lost the typings line the spike carried, so `'-frame-document-replaced' as any` was checked against the last `on()` overload (`-before-unload-fired`, 2 arguments). Nothing in `port-check.sh` type-checks `lib/`, so the canary could not see it.
+
+**Fix.** Fix 3 now declares the event in `typings/internal-electron.d.ts` (`on(event: '-frame-document-replaced', listener: (event: Electron.Event, frameTreeNodeId: number, isMainFrame: boolean) => void): this;`) and drops the `as any`. Changed in `series/electron/erfana-fix-3-guest-lifetime-on-embedder-reload.diff` and in commit 3 on both branches. No other series commit adds an `as any` or an untyped internal event (the PR's `did-attach` cast is upstream code that type-checks).
+
+**Proof.** `node build/bundle/typecheck.mjs --project tsconfig.electron.json` (what the ninja target runs), with typescript 7.0.2, @types/node 26.6.5, `electron.d.ts` from `electron@46.0.0-beta.5` and Node v26.15.0 `lib/` as `../third_party/electron_node`: old `erfana/46-x-y` fails with exactly the TS2769 above; new `erfana/46-x-y` and new `erfana/main` exit 0. `port-check.sh origin/46-x-y` (`f540ec4137`) and `origin/main` (`2f684b58dc`) pass; `tools/port.sh` on `v46.0.0-beta.5` gives tree `b3e9e47e8e`, identical to the new branch.
+
+**Hot fix for builds in progress.** `series/electron/hotfix-46-fix3-typings.delta.patch` takes a patched 46 tree from the old fix 3 (tree `6cfe1716bc`) to the new one (tree `b3e9e47e8e`); it touches only the two files above.
+
+| Branch | New tip | Old tip (kept as) |
+|---|---|---|
+| `erfana/46-x-y` | `dbc85ab09c` | `erfana-port/backup/46-x-y-6eb8cf778f` |
+| `erfana/main` | `88650d0fc1` | `erfana-port/backup/main-c1f7b19cb1` |
+
+The tag `v46.0.0-beta.5-erfana.1` still points at the old tip and was not moved.
