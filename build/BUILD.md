@@ -112,7 +112,26 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | Node.js | 22.18 or newer |
 | gh, minisign | `sudo apt-get install -y gh minisign` (or GitHub's apt repo for a current `gh`); `gh auth login` |
 
-**Fedora** (not Chromium's documented distro, but it builds): for G1 also install `sudo dnf install -y python3-dbusmock dbus-x11 xorg-x11-server-Xvfb dejavu-sans-fonts` (**admin**) – the spec run needs a D-Bus mock, `dbus-launch`, Xvfb (`xvfb-run`) and the DejaVu Sans font.
+### Linux x64 on Fedora
+
+Proven on Fedora 45 Workstation (v46.0.0-beta.5-erfana.1). Chromium documents Ubuntu, but the build does not depend on the host distro: it links against Chromium's own Debian sysroot (`use_sysroot = true`, installed by the sync), so the binary needs nothing newer than `GLIBC_2.25` (check: `objdump -T out/Release/electron | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1`). Do **not** set `use_sysroot = false`.
+
+| Need | Version / command |
+|---|---|
+| `install-build-deps.sh` | Does **not** work on Fedora (it uses `apt`/`dpkg` and refuses other distros). Use the `dnf` line below instead |
+| Build and test packages (**admin**) | `sudo dnf install -y alsa-lib-devel atk-devel bison bluez-libs-devel brlapi-devel bzip2-devel cairo-devel cups-devel dbus-devel dbus-glib-devel dejavu-sans-fonts expat-devel fontconfig-devel freetype-devel glib2-devel glibc.i686 gperf gtk3-devel libcap-devel libffi-devel libgcc.i686 libjpeg-turbo-devel libnotify-devel libstdc++.i686 libX11-devel libxkbcommon-x11-devel libXrandr-devel libXScrnSaver-devel libXtst-devel mesa-libgbm-devel minisign ncurses-compat-libs nspr-devel nss-devel pam-devel pango-devel pciutils-devel pulseaudio-libs-devel python3-dbusmock xorg-x11-server-Xvfb zlib-ng-compat.i686` – from Chromium's `docs/linux/build_instructions.md` § Fedora, minus its web-test server packages (`httpd`, `mod_ssl`, `php`), Java, `python-psutil` and `wdiff`, plus Electron's needs (`libnotify-devel`, `libXrandr-devel`, `mesa-libgbm-devel`), `python3-dbusmock` (G1's `script/dbus_mock.py`; pulls `dbus-x11`) and `minisign`. Already on Fedora Workstation: git, curl, zip, unzip, xz, gcc-c++, pkgconf |
+| `vm.max_map_count` | Fedora's default is already 1048576 – nothing to do |
+| Node.js, gh | Node 22.18+ (nvm is fine); `gh` from the Fedora repo, `gh auth login` |
+| Memory | 32 GB: build with `ERFANA_BUILD_JOBS=14` (no out-of-memory with 20 threads, 31 GiB RAM) |
+
+**Known G1 results on a Fedora desktop** (with the clean-Xvfb wrapper and `CI=1` from § 5; everything else passes):
+
+| Spec | Why it fails on Fedora | Proof |
+|---|---|---|
+| `chromium.spec.ts` font fallback ("… Arial on Windows and Linux") | The spec expects `DejaVu Sans`. Fedora's fontconfig maps Chromium's default sans font to `Liberation Sans` (metric alias for Arial), even with `dejavu-sans-fonts` installed | Passes with a fontconfig that sees only `/usr/share/fonts/dejavu-sans-fonts` (`FONTCONFIG_FILE`) – host fonts, not our build |
+| `chromium.spec.ts` navigator.usb "supports device.forget()" | Runs its checks only when the host has a real USB device (a desktop's built-in Bluetooth counts); Electron CI has none, so the branch never runs there | The spec's own `if (haveDevices)` guard |
+
+Both are accepted host failures for a release (`ALLOW_TEST_FAILURES=1` after checking the list holds only these two). Do the check with `--from test --no-upload`, then `--only publish`, so another failure can never reach publish.
 
 ## 4. Signing keys
 
@@ -150,7 +169,7 @@ Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that b
 | G3 | Surface Embed probe | Manual, macOS: `surface-embed-pr54314/fixes/retest/run.sh` against the built `Electron.app` (see its header) | Report it; no automatic gate yet |
 | G4–G6 | Erfana's own e2e and packaging smoke against this build | Erfana's CI, after the release exists | Not part of this runbook |
 
-**How G1 runs, and why.** The spec run gets `CI=1` on all three platforms, so Electron's own CI skip rules apply (for example specs guarded by `hasCapturableScreen()`); without it a spec can run on a host it was never meant for and fail for reasons unrelated to our build. On Linux the run is wrapped in `env -u WAYLAND_DISPLAY -u DISPLAY xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"`: unsetting both display variables keeps Electron off the live desktop (a run from a GNOME Wayland session inherited `WAYLAND_DISPLAY` and drew on the real desktop instead of Xvfb), and the screen matches Electron CI (`pipeline-segment-electron-test.yml`) – Fedora's `xvfb-run` otherwise starts a 640x480x24 screen. The G1 summary parser has a self-test: `bash build/tests/run.sh` (it also checks the PowerShell copy when `pwsh` is installed).
+**How G1 runs, and why.** The spec run gets `CI=1` on all three platforms, so Electron's own CI skip rules apply (for example specs guarded by `hasCapturableScreen()`); without it a spec can run on a host it was never meant for and fail for reasons unrelated to our build. On Linux the run is wrapped in `env -u WAYLAND_DISPLAY -u DISPLAY XDG_SESSION_TYPE=x11 ELECTRON_OZONE_PLATFORM_HINT=x11 xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"`: this keeps Electron off the live desktop (a run from a GNOME Wayland session drew on the real desktop instead of Xvfb; unsetting `WAYLAND_DISPLAY` alone is not enough, because with `XDG_SESSION_TYPE=wayland` Chromium still finds the default `wayland-0` socket – check that `test.log` has no `--ozone-platform=wayland` line), and the screen matches Electron CI (`pipeline-segment-electron-test.yml`) – Fedora's `xvfb-run` otherwise starts a 640x480x24 screen. The G1 summary parser has a self-test: `bash build/tests/run.sh` (it also checks the PowerShell copy when `pwsh` is installed).
 
 **Known host-dependent G1 failures** – explained, not caused by our series:
 
@@ -158,7 +177,7 @@ Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that b
 |---|---|---|
 | `spec/api-web-contents-view.spec.ts`, `spec/cpp-heap.spec.ts` (not in the subset) | Always | Still call the removed `attachToIframe` (from the PR) |
 | `chromium.spec.ts` `navigator.usb > supports device.forget()` | Only when the host has a real USB device | The assert runs only if devices exist; CI machines have none |
-| `chromium.spec.ts` `font fallback` | Linux hosts without DejaVu Sans | Install the font (Fedora: `dejavu-sans-fonts`; Ubuntu: `fonts-dejavu-core`) |
+| `chromium.spec.ts` `font fallback` | Linux hosts whose fontconfig does not resolve Chromium's default sans font to DejaVu Sans – e.g. Ubuntu without `fonts-dejavu-core`, and Fedora even with `dejavu-sans-fonts` (it maps to `Liberation Sans`) | Host fonts: on Fedora it passes only with a DejaVu-only fontconfig (§ 3 Linux x64 on Fedora) |
 
 ## 6. Run it
 
