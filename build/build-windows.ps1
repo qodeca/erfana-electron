@@ -335,6 +335,8 @@ function Step-Package {
   Copy-Item "$Out\chromedriver.zip" "$st\chromedriver-v$ver-$Plat-$Arch.zip"
   Copy-Item "$Out\mksnapshot.zip" "$st\mksnapshot-v$ver-$Plat-$Arch.zip"
   Copy-Item "$Out\gen\node_headers.tar.gz" "$st\node-v$ver-headers.tar.gz"
+  # Stock Electron publishes electron.lib as node.lib for Windows native modules (upload-node-headers.py).
+  Copy-Item "$Out\electron.lib" "$st\node-v$ver-win-$Arch.lib"
   $m = Select-String -Path "$EDir\DEPS" -Pattern "'chromium_version':" -Context 0, 1 | Select-Object -First 1
   $chromium = ($m.Context.PostContext[0] -replace "[ ',]", '')
   Set-Content -Path "$State\chromium-version" -Value $chromium -NoNewline
@@ -380,6 +382,9 @@ function Step-Test {
   Add-Content $res 'G0 patches apply + zip manifests: PASS'
   if ($SkipTests) { Add-Content $res 'G1 spec subset: SKIPPED (-SkipTests)' }
   else {
+    # Native spec fixtures link against node.lib; Electron's CI copies electron.lib there (script/actions/move-artifacts.sh).
+    New-Item -ItemType Directory -Force "$Out\gen\node_headers\Release" | Out-Null
+    Copy-Item "$Out\electron.lib" "$Out\gen\node_headers\Release\node.lib" -Force
     if (-not (Run 'test' 'node' @('script/yarn.js', 'install', '--immutable') $EDir)) { Die 'yarn install in electron/' }
     $env:ELECTRON_OUT_DIR = $OutName
     $files = 'spec/webview.spec.ts', 'spec/api-web-contents.spec.ts', 'spec/api-debugger.spec.ts', 'spec/chromium.spec.ts', 'spec/api-session.spec.ts'
