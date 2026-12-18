@@ -243,3 +243,41 @@ Still applied on paper only – **not compiled**. If #56291 is backported to 46-
 | `erfana/main` | `88650d0fc1` | `erfana-port/backup/main-c1f7b19cb1` |
 
 The tag `v46.0.0-beta.5-erfana.1` still points at the old tip and was not moved.
+
+## Update 2026-12-18 – fix 6: the `<webview>` element goes fullscreen with its guest
+
+**What broke.** On the macOS release build of `v46.0.0-beta.5` + series `2e6a74a`, `spec/webview.spec.ts:664` (`requestFullscreen from webview › should make parent frame element fullscreen too (macOS)`) failed: `isIframeFullscreen()` was false after the guest's `requestFullscreen()` resolved. Upstream at the same base passes.
+
+**Root cause (measured, not timing).** A probe polled the embedder for 4 s after the guest went fullscreen: the plugin element *never* became fullscreen and the embedder document never fired `fullscreenchange`. PR #54314 mirrors guest fullscreen in JavaScript: the `<webview>` element calls `requestFullscreen()` on its plugin element when it receives `enter-html-full-screen`. The browser emits that event *after* it has already granted the embedder fullscreen (`UpdateHtmlApiFullscreen` → `embedder->SetHtmlApiFullscreen` → visual properties). Blink applies a grant only to a request that is pending when the grant arrives (`FullscreenController::DidEnterFullscreen` returns early otherwise), and the browser sends nothing more for the late request because the embedder is already fullscreen on its side (`OnEnterFullscreenModeForTab` returns early, the grant count does not move). The mirror request stayed pending forever. Upstream does not have the problem because content sends `WillEnterFullscreen()` to the outer frame *before* the grant.
+
+**Fix 6** (`series/electron/erfana-fix-6-webview-fullscreen-mirror.diff`, Electron files only, 3 files, +18 −4):
+
+| File | Change |
+|---|---|
+| `shell/browser/api/electron_api_web_contents.cc` | `UpdateHtmlApiFullscreen`: a guest emits the internal `-will-enter-html-full-screen` before the embedder is granted fullscreen |
+| `lib/browser/web-view-events.ts` | forward that internal event to the `<webview>` element (same route as `-focus-change`) |
+| `lib/renderer/web-view/web-view-impl.ts` | make the mirror `requestFullscreen()` on `-will-enter-html-full-screen` instead of `enter-html-full-screen` |
+
+Public events and their order are unchanged. `tools/port.sh` applies fix 6 right after fix 3 (`STEP|erfana-fix-6-webview-fullscreen`).
+
+**Proof – built and run** (macOS arm64 release build, `out/Release`, in-place delta + incremental build, screen held awake):
+
+| Run | Before | After |
+|---|---|---|
+| `spec/webview.spec.ts` (whole file) | 1 failed, 125 passed | 0 failed, 126 passed |
+| `requestFullscreen from webview` group, 6 repeats | – | 5/5 passed every time |
+| `spec/api-browser-window.spec.ts`, fullscreen tests | 1 failed, 32 passed | 1 failed, 32 passed (same test) |
+| Probe: element fullscreen after the guest's promise | never (4 s) | first check (about 55 ms) |
+
+The one `api-browser-window` failure is `windowStatePersistence › multi-monitor tests › should restore fullscreen state on correct display`; it fails the same way without fix 6 and does not involve `<webview>`. `spec/api-web-contents.spec.ts` has no fullscreen tests.
+
+**Port checks and typecheck.** `port-check.sh origin/46-x-y` (`f540ec4137`) and `origin/main` (`a433d84d42`) pass. `node build/bundle/typecheck.mjs --project tsconfig.electron.json` exits 0 on both rebuilt branches (the in-tree `electron_lib_typecheck` ninja step passed too).
+
+**Hot fix for builds in progress.** `series/electron/hotfix-46-webview-fullscreen.delta.patch` takes a patched 46 tree from `b3e9e47e8ef424383d977357ccff33da0f5d6b14` to `d78af046de9c171558a0d9cdf2202bdc044b06fa` (`git apply` in `src/electron`, then an incremental build; it touches only the three files above).
+
+| Branch | Base | New tip | Tree | Old tip (kept as) |
+|---|---|---|---|---|
+| `erfana/46-x-y` | `bab941f47f` | `a7248f7215` | `d78af046de` | `erfana-port/backup/46-x-y-dbc85ab09c` |
+| `erfana/main` | `6a4fc0ade2` | `01848fa6b0` | `6f701680a9` | `erfana-port/backup/main-88650d0fc1` |
+
+Not verified: Linux and Windows runs of the fullscreen specs (the non-macOS variant of the test waits for the embedder's `fullscreenchange`, which the same fix produces – inferred, not run).

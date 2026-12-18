@@ -1,0 +1,64 @@
+diff --git a/lib/browser/web-view-events.ts b/lib/browser/web-view-events.ts
+index a1eaf668b4396914350b07ae93999891cde660b6..661725daa065d46a5dc6015406a8388365214a4b 100644
+--- a/lib/browser/web-view-events.ts
++++ b/lib/browser/web-view-events.ts
+@@ -27,6 +27,7 @@ export const webViewEvents: Record<string, readonly string[]> = {
+   ],
+   'did-navigate-in-page': ['url', 'isMainFrame', 'frameProcessId', 'frameRoutingId'],
+   '-focus-change': ['focus'],
++  '-will-enter-html-full-screen': [],
+   close: [],
+   'render-process-gone': ['details'],
+   destroyed: [],
+diff --git a/lib/renderer/web-view/web-view-impl.ts b/lib/renderer/web-view/web-view-impl.ts
+index c9f17053e05b8bf48fa9a7c0ad9905509de4216a..fb8fa41936c28bac39523cdf4e3cc5cd26094730 100644
+--- a/lib/renderer/web-view/web-view-impl.ts
++++ b/lib/renderer/web-view/web-view-impl.ts
+@@ -115,9 +115,12 @@ export class WebViewImpl {
+       this.onLoadCommit(props);
+     } else if (eventName === '-focus-change') {
+       this.onFocusChange();
+-    } else if (eventName === 'enter-html-full-screen') {
++    } else if (eventName === '-will-enter-html-full-screen') {
+       // Mirror element fullscreen into the embedder document, as Blink did for
+-      // the cross-process <iframe> this element used to wrap.
++      // the cross-process <iframe> this element used to wrap. The request has
++      // to be pending before the browser grants this document fullscreen, so
++      // it is made on this internal event, which the browser sends first, and
++      // not on 'enter-html-full-screen', which comes after the grant.
+       if (!this.internalElement.matches(':fullscreen')) {
+         this.internalElement
+           .requestFullscreen()
+diff --git a/shell/browser/api/electron_api_web_contents.cc b/shell/browser/api/electron_api_web_contents.cc
+index e21acd09f76257202ab448fc002e7c6f2505b4d7..526f99779c90eb9a1d89d4c615e31ae239a1a80d 100644
+--- a/shell/browser/api/electron_api_web_contents.cc
++++ b/shell/browser/api/electron_api_web_contents.cc
+@@ -2725,7 +2725,7 @@ void WebContents::OnEnterFullscreenModeForTab(
+   // A <webview> guest has no frame in the embedder document, so Blink cannot
+   // propagate element fullscreen across the boundary itself. Give the embedder
+   // activation so the <webview> element can requestFullscreen() on its plugin
+-  // element when it receives 'enter-html-full-screen'.
++  // element when it receives '-will-enter-html-full-screen'.
+   if (is_guest() && embedder_ && embedder_->web_contents()) {
+     embedder_->web_contents()->GetPrimaryMainFrame()->NotifyUserActivation(
+         blink::mojom::UserActivationNotificationType::kInteraction);
+@@ -6614,8 +6614,18 @@ void WebContents::UpdateHtmlApiFullscreen(bool fullscreen) {
+ 
+   // The embedder WebContents is separated from the frame tree of webview, so
+   // we must manually sync their fullscreen states.
+-  if (auto* embedder = this->embedder())
++  if (auto* embedder = this->embedder()) {
++    // Blink only makes an element fullscreen when the grant (a visual
++    // properties update) finds a request pending in the renderer; a request
++    // made after the grant waits forever, as the browser has nothing left to
++    // send. So ask the embedder's <webview> element to request fullscreen for
++    // its plugin element before the embedder is granted fullscreen below - the
++    // counterpart of the WillEnterFullscreen() message content sends to the
++    // outer frame of an inner WebContents.
++    if (fullscreen)
++      Emit("-will-enter-html-full-screen");
+     embedder->SetHtmlApiFullscreen(fullscreen);
++  }
+ 
+   if (fullscreen) {
+     Emit("enter-html-full-screen");

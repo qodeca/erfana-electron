@@ -112,6 +112,29 @@ else
   die erfana-fix-3-guest-lifetime "does not apply: $(grep -m3 -E 'error|conflict' "$here/scratch/fix3.err" | tr '\n' ';')"
 fi
 
+# --- Erfana fix 6 (Electron side) --------------------------------------------
+fix6="$here/series/electron/erfana-fix-6-webview-fullscreen-mirror.diff"
+if g apply --3way --index "$fix6" >/dev/null 2>"$here/scratch/fix6.err"; then
+  g commit -q --no-verify -m "fix: make the <webview> element fullscreen when its guest goes fullscreen
+
+The <webview> element mirrors guest fullscreen by calling requestFullscreen()
+on its plugin element. It did so on 'enter-html-full-screen', which the
+browser emits after it has already granted the embedder fullscreen. Blink
+only applies a grant to a request that is pending when the grant arrives, so
+the late request never completed and the element never became fullscreen
+(spec: 'should make parent frame element fullscreen too').
+
+Emit an internal '-will-enter-html-full-screen' event on the guest before
+the embedder is granted fullscreen and make the mirror request there - the
+counterpart of the WillEnterFullscreen() message content sends to the outer
+frame of an inner WebContents.
+
+Erfana fix 6 on top of electron/electron#54314." || die fix6 "commit failed"
+  echo "STEP|erfana-fix-6-webview-fullscreen|OK|applied"
+else
+  die erfana-fix-6-webview-fullscreen "does not apply: $(grep -m3 -E 'error|conflict' "$here/scratch/fix6.err" | tr '\n' ';')"
+fi
+
 # --- Chromium patches into patches/chromium ----------------------------------
 [ -n "$(tail -c1 patches/chromium/.patches)" ] && echo >> patches/chromium/.patches
 while IFS='|' read -r name subject; do
