@@ -279,10 +279,10 @@ g1_summary() {
   fi
   local dur='[[:space:]]+[0-9]+(\.[0-9]+)?m?s$'
   G1_NAMES="$(printf '%s\n' "$clean" | grep -E '^[[:space:]]*FAIL[[:space:]]' \
-    | sed -E "s/^[[:space:]]*FAIL[[:space:]]+(\|[^|]*\|[[:space:]]+)?//; s/$dur//" | awk 'NF && !seen[$0]++')"
+    | sed -E "s/^[[:space:]]*FAIL[[:space:]]+(\|[^|]*\|[[:space:]]+)?//; s/$dur//; s/ \(retry x[0-9]+\)//" | awk 'NF && !seen[$0]++')"
   if [ -z "$G1_NAMES" ]; then
     G1_NAMES="$(printf '%s\n' "$clean" | grep -E '^[[:space:]]*×[[:space:]]' \
-      | sed -E "s/^[[:space:]]*×[[:space:]]+//; s/$dur//" | awk 'NF && !seen[$0]++')"
+      | sed -E "s/^[[:space:]]*×[[:space:]]+//; s/$dur//; s/ \(retry x[0-9]+\)//" | awk 'NF && !seen[$0]++')"
   fi
 }
 

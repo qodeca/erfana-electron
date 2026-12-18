@@ -364,8 +364,8 @@ function G1-Summary([string[]]$lines) {
     $passed = if ($sum -match '(\d+) passed') { $Matches[1] } else { '0' }
   }
   $dur = '\s+\d+(\.\d+)?m?s$'
-  $names = @($clean | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { ($_ -replace '^\s*FAIL\s+(\|[^|]*\|\s+)?', '') -replace $dur, '' })
-  if ($names.Count -eq 0) { $names = @($clean | Where-Object { $_ -match "^\s*\u00d7\s" } | ForEach-Object { ($_ -replace "^\s*\u00d7\s+", '') -replace $dur, '' }) }
+  $names = @($clean | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { ($_ -replace '^\s*FAIL\s+(\|[^|]*\|\s+)?', '') -replace $dur, '' -replace ' \(retry x\d+\)', '' } | Select-Object -Unique)
+  if ($names.Count -eq 0) { $names = @($clean | Where-Object { $_ -match "^\s*\u00d7\s" } | ForEach-Object { ($_ -replace "^\s*\u00d7\s+", '') -replace $dur, '' -replace ' \(retry x\d+\)', '' } | Select-Object -Unique) }
   return [pscustomobject]@{ Failed = $failed; Passed = $passed; Names = @($names | Where-Object { $_.Trim() } | Select-Object -Unique) }
 }
 
