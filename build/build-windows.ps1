@@ -372,7 +372,8 @@ function G1-Summary([string[]]$lines) {
 function Step-Test {
   $res = "$State\tests.txt"; Set-Content $res ''
   $env:ELECTRON_RUN_AS_NODE = '1'
-  $got = & "$Out\electron.exe" -p 'process.versions.electron+" "+process.versions.chrome+" "+process.versions.node'
+  # electron.exe is a GUI-subsystem program: without the pipe, PowerShell neither waits for it nor captures its output.
+  $got = (& "$Out\electron.exe" -p 'process.versions.electron+" "+process.versions.chrome+" "+process.versions.node' | Out-String).Trim()
   Remove-Item Env:ELECTRON_RUN_AS_NODE
   $want = "$(Electron-Version) $((Get-Content "$State\chromium-version").Trim())"
   if ("$got".StartsWith($want)) { Add-Content $res "G7 versions: PASS ($got)" } else { Add-Content $res "G7 versions: FAIL (got '$got', want $want)"; Die 'version check' }
