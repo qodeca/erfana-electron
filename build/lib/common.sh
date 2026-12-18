@@ -264,6 +264,28 @@ EOF
   log "package OK: $st"; ls -l "$st" | tee -a "$LOGDIR/main.log" >/dev/null
 }
 
+# G1 summary of one vitest run log (Electron's spec runner). Sets G1_FAILED and G1_PASSED from the last
+# "Tests  N failed | M passed (T)" summary line (a missing count is 0; both "?" when there is no summary
+# line), and G1_NAMES to the failed test names, one per line, from the " FAIL " / "FAIL |project|" lines,
+# or from the "×" lines when there are none. Self-test: bash build/tests/run.sh
+g1_summary() {
+  local clean line
+  clean="$(sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$1")"
+  line="$(printf '%s\n' "$clean" | grep -E '^[[:space:]]*Tests[[:space:]]+[0-9]' | tail -1)"
+  if [ -z "$line" ]; then G1_FAILED="?"; G1_PASSED="?"
+  else
+    G1_FAILED="$(printf '%s' "$line" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+')"; G1_FAILED="${G1_FAILED:-0}"
+    G1_PASSED="$(printf '%s' "$line" | grep -oE '[0-9]+ passed' | grep -oE '[0-9]+')"; G1_PASSED="${G1_PASSED:-0}"
+  fi
+  local dur='[[:space:]]+[0-9]+(\.[0-9]+)?m?s$'
+  G1_NAMES="$(printf '%s\n' "$clean" | grep -E '^[[:space:]]*FAIL[[:space:]]' \
+    | sed -E "s/^[[:space:]]*FAIL[[:space:]]+(\|[^|]*\|[[:space:]]+)?//; s/$dur//" | awk 'NF && !seen[$0]++')"
+  if [ -z "$G1_NAMES" ]; then
+    G1_NAMES="$(printf '%s\n' "$clean" | grep -E '^[[:space:]]*×[[:space:]]' \
+      | sed -E "s/^[[:space:]]*×[[:space:]]+//; s/$dur//" | awk 'NF && !seen[$0]++')"
+  fi
+}
+
 step_test() {
   local res="$STATE/tests.txt"; : > "$res"
   if [ "$SKIP_TESTS" = 1 ]; then echo "G1 spec subset: SKIPPED (--skip-tests)" >> "$res"; log "tests skipped"; fi
@@ -277,10 +299,17 @@ step_test() {
   if [ "$SKIP_TESTS" = 0 ]; then
     ( cd "$EDIR" && run_logged test node script/yarn.js install --immutable ) || die "yarn install in electron/"
     local files="spec/webview.spec.ts spec/api-web-contents.spec.ts spec/api-debugger.spec.ts spec/chromium.spec.ts spec/api-session.spec.ts"
-    if ( cd "$EDIR" && ELECTRON_OUT_DIR="$OUT_NAME" run_logged test $TEST_WRAPPER node script/yarn.js test --runners=main --files $files ); then
-      echo "G1 spec subset: PASS ($files)" >> "$res"
+    # CI=1 so Electron's own CI skip rules apply (e.g. hasCapturableScreen()); BUILD.md § Test gates
+    local start=0 rc=0
+    [ -f "$LOGDIR/test.log" ] && start="$(wc -l < "$LOGDIR/test.log")"
+    ( cd "$EDIR" && CI=1 ELECTRON_OUT_DIR="$OUT_NAME" run_logged test ${TEST_WRAPPER[@]+"${TEST_WRAPPER[@]}"} node script/yarn.js test --runners=main --files $files ) || rc=$?
+    tail -n +"$((start + 1))" "$LOGDIR/test.log" > "$STATE/g1-run.log"
+    g1_summary "$STATE/g1-run.log"
+    if [ "$rc" -eq 0 ] && [ "$G1_FAILED" = 0 ]; then
+      echo "G1 spec subset: PASS ($G1_PASSED passed; $files)" >> "$res"
     else
-      echo "G1 spec subset: FAIL – see $LOGDIR/test.log ($(grep -cE '^\s+[0-9]+\) ' "$LOGDIR/test.log") failing entries)" >> "$res"
+      echo "G1 spec subset: FAIL – $G1_FAILED failed, $G1_PASSED passed, exit $rc – see $LOGDIR/test.log" >> "$res"
+      [ -n "$G1_NAMES" ] && printf '%s\n' "$G1_NAMES" | sed 's/^/  - /' >> "$res"
       [ "${ALLOW_TEST_FAILURES:-0}" = 1 ] || { cat "$res" | tee -a "$LOGDIR/main.log"; die "spec subset failed (known failures: BUILD.md § Test gates)"; }
     fi
   fi

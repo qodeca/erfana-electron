@@ -1,0 +1,21 @@
+RUN (test): node script/yarn.js test --runners=main --files spec/chromium.spec.ts spec/api-session.spec.ts
+
+ RUN  v3.2.4 /b/electron/src/electron/spec
+
+ ✓ |parallel| spec/api-session.spec.ts (212 tests | 4 skipped) 18403ms
+ ❯ |parallel| spec/chromium.spec.ts (301 tests | 2 failed | 12 skipped) 40211ms
+   ✓ chromium features > window.open > inherits the parent's zoom 41ms
+   × navigator.usb > supports device.forget() 12ms
+   × font fallback > should use Helvetica for sans-serif on Mac, and Arial on Windows and Linux 220ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |parallel| spec/chromium.spec.ts > navigator.usb > supports device.forget()
+AssertionError: expected [ 'usb' ] to deeply equal []
+ FAIL |parallel| spec/chromium.spec.ts > font fallback > should use Helvetica for sans-serif on Mac, and Arial on Windows and Linux
+AssertionError: expected 'DejaVu Sans' to equal 'Liberation Sans'
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 497 passed | 16 skipped (515)
+   Start at  10:02:11
+   Duration  61.20s

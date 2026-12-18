@@ -5,7 +5,7 @@ source "$(dirname "$0")/lib/common.sh"
 PLAT=linux; ARCH=x64; ZIP_OS=linux
 KEYPLAT=linux-x64       # names build/keys/<KEYPLAT>.pub, the default key path and SHASUMS256-<KEYPLAT>.txt
 ELECTRON_BIN="electron"
-TEST_WRAPPER="xvfb-run -a"
+TEST_WRAPPER=(env -u WAYLAND_DISPLAY -u DISPLAY xvfb-run -a -s "-screen 0 1280x1024x24 -noreset")   # Xvfb, never the live desktop; screen as Electron CI (BUILD.md § Test gates)
 platform_preflight() {
   [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] || die "this script builds on Linux x86-64"
   for t in zip xvfb-run pkg-config; do command -v "$t" >/dev/null || die "missing tool: $t (BUILD.md § Linux)"; done

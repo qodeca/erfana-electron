@@ -112,6 +112,8 @@ Use **PowerShell 7** (`pwsh`) to start the script; the script runs `e` through `
 | Node.js | 22.18 or newer |
 | gh, minisign | `sudo apt-get install -y gh minisign` (or GitHub's apt repo for a current `gh`); `gh auth login` |
 
+**Fedora** (not Chromium's documented distro, but it builds): for G1 also install `sudo dnf install -y python3-dbusmock dbus-x11 xorg-x11-server-Xvfb dejavu-sans-fonts` (**admin**) – the spec run needs a D-Bus mock, `dbus-launch`, Xvfb (`xvfb-run`) and the DejaVu Sans font.
+
 ## 4. Signing keys
 
 Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that belongs to **that build machine only** and is used only for Electron builds (not Erfana's update key). There is one key pair per platform; no secret key ever moves between machines or enters git.
@@ -144,9 +146,19 @@ Each platform's `SHASUMS256-<platform>.txt` is signed with a minisign key that b
 |---|---|---|---|
 | G0 | Series applies (`port.sh` sanity checks), Electron and our Chromium patches apply during sync, zips match Electron's manifests | Script, every build | Build stops |
 | G7 | `process.versions` of the built binary equals the upstream Electron and Chromium versions (run with `ELECTRON_RUN_AS_NODE=1`, no display needed) | Script, every build | Build stops |
-| G1 | Electron's spec subset: `spec/webview.spec.ts`, `api-web-contents`, `api-debugger`, `chromium`, `api-session` via `node script/yarn.js test --runners=main --files …` (`xvfb-run` on Linux; macOS and Windows need a logged-in desktop) | Script, every build unless `--skip-tests` | Build stops before publish. Known failures from the PR: specs still calling the removed `attachToIframe` (`spec/api-web-contents-view.spec.ts`, `spec/cpp-heap.spec.ts` – not in the subset). If every failure is explained, re-run `--from test` with `ALLOW_TEST_FAILURES=1`; the report must list them |
+| G1 | Electron's spec subset: `spec/webview.spec.ts`, `api-web-contents`, `api-debugger`, `chromium`, `api-session` via `CI=1 node script/yarn.js test --runners=main --files …` (under Xvfb on Linux; macOS and Windows need a logged-in desktop) | Script, every build unless `--skip-tests` | Build stops before publish. G1 is FAIL when the run exits non-zero **or** vitest's summary line (`Tests  N failed | M passed`) counts any failure; `tests.txt` lists the failed tests from the `FAIL` / `×` lines. Known failures: see below. If every failure is explained, re-run `--from test` with `ALLOW_TEST_FAILURES=1`; the report must list them |
 | G3 | Surface Embed probe | Manual, macOS: `surface-embed-pr54314/fixes/retest/run.sh` against the built `Electron.app` (see its header) | Report it; no automatic gate yet |
 | G4–G6 | Erfana's own e2e and packaging smoke against this build | Erfana's CI, after the release exists | Not part of this runbook |
+
+**How G1 runs, and why.** The spec run gets `CI=1` on all three platforms, so Electron's own CI skip rules apply (for example specs guarded by `hasCapturableScreen()`); without it a spec can run on a host it was never meant for and fail for reasons unrelated to our build. On Linux the run is wrapped in `env -u WAYLAND_DISPLAY -u DISPLAY xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"`: unsetting both display variables keeps Electron off the live desktop (a run from a GNOME Wayland session inherited `WAYLAND_DISPLAY` and drew on the real desktop instead of Xvfb), and the screen matches Electron CI (`pipeline-segment-electron-test.yml`) – Fedora's `xvfb-run` otherwise starts a 640x480x24 screen. The G1 summary parser has a self-test: `bash build/tests/run.sh` (it also checks the PowerShell copy when `pwsh` is installed).
+
+**Known host-dependent G1 failures** – explained, not caused by our series:
+
+| Test | When it fails | Why / fix |
+|---|---|---|
+| `spec/api-web-contents-view.spec.ts`, `spec/cpp-heap.spec.ts` (not in the subset) | Always | Still call the removed `attachToIframe` (from the PR) |
+| `chromium.spec.ts` `navigator.usb > supports device.forget()` | Only when the host has a real USB device | The assert runs only if devices exist; CI machines have none |
+| `chromium.spec.ts` `font fallback` | Linux hosts without DejaVu Sans | Install the font (Fedora: `dejavu-sans-fonts`; Ubuntu: `fonts-dejavu-core`) |
 
 ## 6. Run it
 

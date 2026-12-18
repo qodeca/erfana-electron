@@ -351,6 +351,24 @@ function Step-Package {
   Log "package OK: $st"
 }
 
+# G1 summary of one vitest run log (Electron's spec runner), the same rules as g1_summary in build/lib/common.sh:
+# Failed/Passed from the last "Tests  N failed | M passed (T)" line (a missing count is 0; both '?' without a
+# summary line); Names from the " FAIL " / "FAIL |project|" lines, or the "×" lines when there are none.
+# Self-test: bash build/tests/run.sh (needs pwsh)
+function G1-Summary([string[]]$lines) {
+  $clean = @($lines | ForEach-Object { $_ -replace "\x1b\[[0-9;]*[A-Za-z]", '' })
+  $sum = @($clean | Where-Object { $_ -match '^\s*Tests\s+\d' }) | Select-Object -Last 1
+  $failed = '?'; $passed = '?'
+  if ($sum) {
+    $failed = if ($sum -match '(\d+) failed') { $Matches[1] } else { '0' }
+    $passed = if ($sum -match '(\d+) passed') { $Matches[1] } else { '0' }
+  }
+  $dur = '\s+\d+(\.\d+)?m?s$'
+  $names = @($clean | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { ($_ -replace '^\s*FAIL\s+(\|[^|]*\|\s+)?', '') -replace $dur, '' })
+  if ($names.Count -eq 0) { $names = @($clean | Where-Object { $_ -match "^\s*\u00d7\s" } | ForEach-Object { ($_ -replace "^\s*\u00d7\s+", '') -replace $dur, '' }) }
+  return [pscustomobject]@{ Failed = $failed; Passed = $passed; Names = @($names | Where-Object { $_.Trim() } | Select-Object -Unique) }
+}
+
 function Step-Test {
   $res = "$State\tests.txt"; Set-Content $res ''
   $env:ELECTRON_RUN_AS_NODE = '1'
@@ -364,9 +382,15 @@ function Step-Test {
     if (-not (Run 'test' 'node' @('script/yarn.js', 'install', '--immutable') $EDir)) { Die 'yarn install in electron/' }
     $env:ELECTRON_OUT_DIR = $OutName
     $files = 'spec/webview.spec.ts', 'spec/api-web-contents.spec.ts', 'spec/api-debugger.spec.ts', 'spec/chromium.spec.ts', 'spec/api-session.spec.ts'
-    if (Run 'test' 'node' (@('script/yarn.js', 'test', '--runners=main', '--files') + $files) $EDir) { Add-Content $res "G1 spec subset: PASS" }
+    # CI=1 so Electron's own CI skip rules apply (e.g. hasCapturableScreen()); BUILD.md § Test gates
+    $start = 0; if (Test-Path "$LogDir\test.log") { $start = @(Get-Content "$LogDir\test.log").Count }
+    $env:CI = '1'
+    try { $ok = Run 'test' 'node' (@('script/yarn.js', 'test', '--runners=main', '--files') + $files) $EDir } finally { Remove-Item Env:CI -ErrorAction SilentlyContinue }
+    $g1 = G1-Summary (@(Get-Content "$LogDir\test.log") | Select-Object -Skip $start)
+    if ($ok -and $g1.Failed -eq '0') { Add-Content $res "G1 spec subset: PASS ($($g1.Passed) passed)" }
     else {
-      Add-Content $res "G1 spec subset: FAIL – see $LogDir\test.log"
+      Add-Content $res "G1 spec subset: FAIL – $($g1.Failed) failed, $($g1.Passed) passed, exit ok=$ok – see $LogDir\test.log"
+      foreach ($n in $g1.Names) { Add-Content $res "  - $n" }
       if ($env:ALLOW_TEST_FAILURES -ne '1') { Die 'spec subset failed (known failures: BUILD.md § Test gates)' }
     }
   }

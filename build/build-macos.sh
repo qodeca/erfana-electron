@@ -5,7 +5,7 @@ source "$(dirname "$0")/lib/common.sh"
 PLAT=darwin; ARCH=arm64; ZIP_OS=mac
 KEYPLAT=macos-arm64     # names build/keys/<KEYPLAT>.pub, the default key path and SHASUMS256-<KEYPLAT>.txt
 ELECTRON_BIN="Electron.app/Contents/MacOS/Electron"
-TEST_WRAPPER=""
+TEST_WRAPPER=()
 platform_preflight() {
   [ "$(uname -s)-$(uname -m)" = "Darwin-arm64" ] || die "this script builds on an Apple silicon Mac"
   xcode-select -p >/dev/null 2>&1 || die "no Xcode selected (sudo xcode-select -s /Applications/Xcode.app – ask the owner)"
