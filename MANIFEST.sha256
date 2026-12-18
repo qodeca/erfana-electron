@@ -16,8 +16,11 @@ a90f913f66132c28a1462cf0310325df40bf15d163b9131c2a751cd95a5c9ba3  build/build-li
 cbaccca667467b1e344e730381726b56a497d0b3f4a4d87f8b862000b38194a6  build/build-windows.ps1
 3a1a8f5d951d59c67bb2a3fd3a43798a9f6bb9c70010925f0fd3cd9c67ca55f4  build/keys/linux-x64.pub
 8ace9a8a986faedca693e345da3fb0e26af29aebd239f6806c09d26661882d59  build/keys/macos-arm64.pub
+6036b73e3910c715bbaac5b73081c9bdd626203e15b8b70ebdc1e2275f0ac00c  build/keys/windows-x64.pub
 822c6e6c574c92497677e03e94f5618ac7c4ee8a7b7cb07627524c4d2b4de58b  build/lib/common.sh
 9c5d33341e08f7a4b9ba7dc82806aa021ae857ae7910e6c6c6f5bba91bfd4d4f  build/reports/linux-x64-v46.0.0-beta.5-erfana.1.md
+cbf42a3be6061dbb266ffc6ff4f4f28fafd726bd7e211689f66fb790fd5ef504  build/reports/macos-arm64-v46.0.0-beta.5-erfana.1.md
+95ac5c7080c2d3b8aac9936936262531113fa6d0fe3e16a3c72da918ad1781dc  build/reports/windows-x64-v46.0.0-beta.5-erfana.1.md
 491d83668b1f7696e99ecc00d043d366cdbb0cee3287af9fa7fed0ffe75edf5b  build/tests/g1-vitest-fail.log
 1c1d06a0e17b0ff817ef0d90c3728d7c6b6d02fada19414045371774a08f7db3  build/tests/g1-vitest-pass.log
 e12d550dcc76ce46e0bb6b01ea04ca0a3947dac0031e7ab3c62de0eaced9f860  build/tests/run.sh
