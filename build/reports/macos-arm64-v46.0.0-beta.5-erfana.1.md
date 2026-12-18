@@ -20,6 +20,10 @@ TESTS:
     chromium.spec.ts:5393 navigator.serial > does not return a port if select-serial-port event is not defined (timed out; wall time 24,420,719 ms)
     api-web-contents.spec.ts:1712 openDevTools() API > docks bottom (last-used) when openDevTools() is called from dom-ready
     webview.spec.ts:664 <webview> tag > requestFullscreen from webview > should make parent frame element fullscreen too (macOS)
+  G1 awake rerun (2026-12-18 ~07:30, caffeinate -dimsu, only these tests via -g, twice; logs <root>/logs/rerun7/run1.log, run2.log):
+    PASS both runs (environment): the 4 setBackgroundThrottling 'page nobody can see' tests, navigator.serial 'select-serial-port not defined', openDevTools 'docks bottom (last-used) … dom-ready'
+    FAIL both runs (RELATED to our series): webview.spec.ts:664 'should make parent frame element fullscreen too (macOS)' – AssertionError at :673, isIframeFullscreen() false right after the guest's requestFullscreen() resolves.
+      Evidence: the test is unchanged by the series and not skipped upstream; upstream CI at bab941f47f (macos-arm64 test darwin 1/2, mas 1/2) is all green; our commit b67af675eb ("host <webview> guests through Surface Embed") re-implements guest->embedder fullscreen mirroring (lib/renderer/web-view: async internalElement.requestFullscreen() mirror; shell/browser: fullscreen_frame_ / UpdateHtmlApiFullscreen changes), so the embedder iframe becomes fullscreen later than upstream's synchronous Blink path – the test's immediate check sees false.
   G3 probe: not run (manual)
 FILES (sha256  bytes  name):  staged, NOT uploaded:
   d2bb673d415f8b5d21dbe1d2315e9eaac838ccb7fa39b80aaff18888356c96e1  785  BUILD-INFO-darwin-arm64.json
@@ -29,7 +33,7 @@ FILES (sha256  bytes  name):  staged, NOT uploaded:
   c155ff9217cfa3a6f5a1f862cbcf63f67cfa6708924e1b9504510d198f3cb5e2  358611  node-v46.0.0-beta.5-headers.tar.gz
 SIGNATURE: NOT verified (publish step not reached; nothing signed)
 NEW_KEY: none (existing key used)
-WARNINGS: fix-3 typings hotfix applied in place (series 2e6a74a, delta series/electron/hotfix-46-fix3-typings.delta.patch), resumed --from build. Rosetta 2 not installed (not needed). The script's G1 line says "(0 failing entries)" although 7 tests failed – its failure parser missed vitest's "FAIL |parallel|"/"× " lines. Build-only git config (kit 99e21a8) worked; global ~/.gitconfig untouched.
+WARNINGS: Overnight run held caffeinate for its full 7 h 53 min (pmset log: ClientDied at 07:05:56), so no system/display sleep; the 01:00-07:00 test.log gap matches the hung navigator.serial test (24,420,719 ms), though a screen lock cannot be excluded. fix-3 typings hotfix applied in place (series 2e6a74a, delta series/electron/hotfix-46-fix3-typings.delta.patch), resumed --from build. Rosetta 2 not installed (not needed). The script's G1 line says "(0 failing entries)" although 7 tests failed – its failure parser missed vitest's "FAIL |parallel|"/"× " lines. Build-only git config (kit 99e21a8) worked; global ~/.gitconfig untouched.
 ERROR: n/a (FAILED-TESTS) – test log /Users/marcinobel/Projects/erfana-electron-release/.local/build/logs/20261217-231254-v46.0.0-beta.5-erfana.1/test.log
-QUESTIONS: Are these 7 G1 failures acceptable (none is in BUILD.md's known-failure list)? If yes, this machine publishes with `ALLOW_TEST_FAILURES=1 build/build-macos.sh --ref v46.0.0-beta.5 --rev 1 --from test` (re-runs the ~7 h subset) or `--from publish` if skipping the re-run is acceptable.
+QUESTIONS: Not published. webview fullscreen-mirroring (macOS) fails because of our Surface Embed <webview> series (b67af675eb) – decide: fix the series (make the mirror synchronous enough for the spec, or adapt the spec in the series), or accept it as a known failure (BUILD.md § Test gates) and publish with ALLOW_TEST_FAILURES=1 --from publish (staged files are from this build). The other 6 failures are environmental (pass awake). Kit note: the G1 summary parser misses vitest 'FAIL |parallel|' / '×' lines (reported 0 failing entries).
 === END REPORT ===
