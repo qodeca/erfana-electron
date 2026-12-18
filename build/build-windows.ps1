@@ -1,5 +1,5 @@
 # Build Erfana's Electron for Windows x64, test it, sign its own SHASUMS256-<platform>.txt and upload.
-#   pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1 -SubstDrive B        (see BUILD.md)
+#   pwsh -File build\build-windows.ps1 -Ref v46.0.0-beta.5 -Rev 1        (see BUILD.md)
 # Toolchain: Electron's packaged Windows toolchain by default (as stock Electron); -UseLocalVs uses the installed VS 2026.
 # Same steps as build/lib/common.sh (macOS/Linux); keep the two in step.
 # Needs PowerShell 7 (pwsh): Windows PowerShell 5.1 turns native stderr into errors.
@@ -7,17 +7,16 @@
 param(
   [Parameter(Mandatory = $true)][string]$Ref,
   [Parameter(Mandatory = $true)][ValidatePattern('^\d+$')][string]$Rev,
-  # Default <repo>\.local\build (git-ignored). Never the drive root; no node_modules in any parent.
-  [string]$Root = $(if ($env:ERFANA_BUILD_ROOT) { $env:ERFANA_BUILD_ROOT } else { Join-Path $PSScriptRoot '..\.local\build' }),
+  # Default C:\b: a short, real folder outside the clone (BUILD.md § 3 Windows, long paths).
+  # Never the drive root, a subst drive or a junction; no node_modules in any parent.
+  [string]$Root = $(if ($env:ERFANA_BUILD_ROOT) { $env:ERFANA_BUILD_ROOT } else { 'C:\b' }),
   [string]$Version = '',
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$From = '',
   [ValidateSet('', 'preflight', 'tools', 'checkout', 'init', 'sync', 'build', 'package', 'test', 'publish')][string]$Only = '',
   [switch]$SkipTests,
   [switch]$NoUpload,
   # Build with the installed Visual Studio 2026 instead of Electron's packaged Windows toolchain (the default).
-  [switch]$UseLocalVs,
-  # Map the root to this drive letter with `subst` and run every step from <letter>:\ (BUILD.md § Windows, long paths).
-  [ValidatePattern('^[A-Za-z]:?$')][string]$SubstDrive = ''
+  [switch]$UseLocalVs
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3
@@ -36,26 +35,28 @@ New-Item -ItemType Directory -Force -Path $Root | Out-Null
 $Root = (Resolve-Path $Root).Path
 # Long paths: some build tools call ANSI Win32 APIs (GetFullPathNameA, error 206) that stay limited to 260
 # characters even with LongPathsEnabled, and Chromium's generated headers alone reach ~195 characters below src\.
-# -SubstDrive maps the root to a drive letter (`subst B: <root>`) so every path starts at B:\. A subst mapping
-# belongs to the logon session: it ends at logoff, so the build session must stay logged in.
-$RealRoot = $Root
-$SubstLetter = ''
-if ($SubstDrive) {
-  $SubstLetter = $SubstDrive.Substring(0, 1).ToUpper()
-  $mapped = $null
-  foreach ($line in @(& subst.exe)) {
-    if ($line -match '^([A-Za-z]):\\: => (.+)$' -and $Matches[1].ToUpper() -eq $SubstLetter) { $mapped = $Matches[2].TrimEnd('\') }
+# So the root must be short (preflight: <root>\electron\src\ at most 40 characters) and real: Chromium's
+# tools/typescript/ts_library.py calls os.path.realpath and tsc/node resolve real paths, so a subst drive or a
+# junction as the root fails ("path is on mount 'C:', start on mount 'B:'"). Preflight refuses both.
+Add-Type -Namespace ErfanaBuild -Name RealPath -MemberDefinition @'
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr sa, uint disposition, uint flags, IntPtr template);
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle h, System.Text.StringBuilder buf, uint size, uint flags);
+public static string Get(string path) {
+  // FILE_SHARE_READ|WRITE|DELETE, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS (needed to open a directory)
+  using (var h = CreateFileW(path, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero)) {
+    if (h.IsInvalid) { return null; }
+    var sb = new System.Text.StringBuilder(32768);
+    uint n = GetFinalPathNameByHandleW(h, sb, (uint)sb.Capacity, 0);
+    if (n == 0 || n >= sb.Capacity) { return null; }
+    var r = sb.ToString();
+    if (r.StartsWith(@"\\?\UNC\")) { return @"\\" + r.Substring(8); }
+    if (r.StartsWith(@"\\?\")) { return r.Substring(4); }
+    return r;
   }
-  if ($mapped) {
-    if ($mapped -ne $RealRoot.TrimEnd('\')) { throw "drive ${SubstLetter}: is already mapped by subst to $mapped, not to $RealRoot; pick another -SubstDrive letter or remove it with: subst ${SubstLetter}: /d" }
-  } else {
-    if (Test-Path "${SubstLetter}:\") { throw "drive ${SubstLetter}: is already in use; pick a free letter for -SubstDrive" }
-    & subst.exe "${SubstLetter}:" $RealRoot
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path "${SubstLetter}:\")) { throw "subst ${SubstLetter}: $RealRoot failed" }
-  }
-  $Root = "${SubstLetter}:\"
-  Set-Location $Root
 }
+'@
 $GclientRoot = Join-Path $Root 'electron'
 $Src = Join-Path $GclientRoot 'src'
 $EDir = Join-Path $Src 'electron'
@@ -134,6 +135,36 @@ function Tag-Name { "v$(Electron-Version)-erfana.$Rev" }
 function Stage-Dir { Join-Path $Root "release\$(Tag-Name)" }
 function Sha256([string]$f) { (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLower() }
 
+# The root must be a short, real folder (see "Long paths" above). Runs in preflight and, when a run skips
+# preflight (-From/-Only), before its first step.
+function Assert-RootPath {
+  $real = [ErfanaBuild.RealPath]::Get($Root)
+  if (-not $real) { Die "cannot resolve the real path of the root $Root" }
+  if ($real.TrimEnd('\') -ne $Root.TrimEnd('\')) { Die "the root $Root is a subst drive or goes through a junction or link (real path: $real). Chromium's TypeScript steps (tools/typescript/ts_library.py) resolve real paths and fail with 'path is on mount ...'. Pass the real folder as -Root, or move the build to a short real folder (BUILD.md § 3 Windows, long paths)" }
+  if ((Split-Path $Root -Parent) -eq $null -or $Root -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use the default C:\b or another short folder' }
+  # Generated Blink headers reach ~195 characters below src\ and some tools are limited to 260.
+  $srcPrefix = "$Src\"
+  if ($srcPrefix.Length -gt 40) { Die "the source path $srcPrefix is $($srcPrefix.Length) characters (limit 40): Chromium's generated paths would pass 260 characters, which some build tools cannot open even with LongPathsEnabled. Use a short real root such as the default C:\b (-Root <dir>); to keep an existing build, move it (BUILD.md § 3 Windows, long paths)" }
+}
+
+# An existing build-tools config whose root differs (the build was moved): back it up and change only its root
+# and GIT_CACHE_PATH, so the existing checkout is reused without `e init`. Runs in init and before a -From/-Only run.
+function Update-EvmRoot {
+  $cfg = "$BT\configs\evm.erfana-release.json"
+  if (-not (Test-Path $cfg)) { return $false }
+  $c = Get-Content $cfg -Raw | ConvertFrom-Json
+  if (-not ($c.PSObject.Properties['root'] -and $c.root) -or $c.root.TrimEnd('\') -eq $GclientRoot.TrimEnd('\')) { return $false }
+  $bak = "$cfg.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+  Copy-Item $cfg $bak
+  $old = $c.root
+  $c.root = $GclientRoot
+  if ($c.PSObject.Properties['env'] -and $c.env) { $c.env | Add-Member -Force -NotePropertyName GIT_CACHE_PATH -NotePropertyValue $env:GIT_CACHE_PATH }
+  [IO.File]::WriteAllText($cfg, ($c | ConvertTo-Json -Depth 10))
+  Log "build-tools config root: $old -> $GclientRoot (backup $bak); e init not re-run"
+  if (-not (E 'init' @('use', 'erfana-release'))) { Die 'e use erfana-release' }
+  return $true
+}
+
 function Step-Preflight {
   foreach ($d in @($Root, (Get-Location).Path)) {
     $hit = Find-NodeModulesAncestor $d
@@ -142,16 +173,11 @@ function Step-Preflight {
   foreach ($t in 'git', 'node', 'python', 'curl.exe') { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Die "missing tool: $t" } }
   & node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)'
   if ($LASTEXITCODE -ne 0) { Die "Node $(node -v) is too old; need 22.18 or newer" }
-  if ($SubstLetter) { $hit = Find-NodeModulesAncestor $RealRoot; if ($hit) { Die "$RealRoot sits under a folder with $hit – Chromium's TypeScript steps would pick it up. Use a root outside any JavaScript project." } }
-  # The real folder's drive: a subst drive is not a volume, so Get-Volume cannot read it.
-  $drive = (Get-Item $RealRoot).PSDrive
+  Assert-RootPath
+  $drive = (Get-Item $Root).PSDrive
   $free = [int]($drive.Free / 1GB)
   if ($free -lt $MinFreeGB -and -not (Test-Path "$Src\out")) { Die "only $free GB free on $($drive.Name):; need $MinFreeGB GB for a first build" }
   if ((Get-Volume -DriveLetter $drive.Name).FileSystem -ne 'NTFS') { Die "the build drive must be NTFS" }
-  if ((Split-Path $RealRoot -Parent) -eq $null -or $RealRoot -match '^[A-Za-z]:\\?$') { Die 'do not build in a drive root; use the default <repo>\.local\build or another folder' }
-  # Generated Blink headers reach ~195 characters below src\ and some tools are limited to 260 (see -SubstDrive above).
-  $srcPrefix = "$Src\"
-  if ($srcPrefix.Length -gt 40 -and -not $SubstLetter) { Die "the source path $srcPrefix is $($srcPrefix.Length) characters (limit 40): Chromium's generated paths would pass 260 characters, which some build tools cannot open even with LongPathsEnabled. Re-run with -SubstDrive B (or another free letter) to build from B:\ (BUILD.md § Windows, long paths)" }
   # Installed Visual Studio 2026 (18.x) or Build Tools 2026, toolset v145 (Chromium 160 build/vs_toolchain.py),
   # Windows SDK and Debugging Tools: hard requirements with -UseLocalVs; with the packaged toolchain (default)
   # the sync downloads all of them, so a gap here is only a warning.
@@ -184,7 +210,7 @@ function Step-Preflight {
   }
   $dirty = & git -C $Repo status --porcelain -- series tools build/lib
   if ($dirty) { Die 'this repository has local changes under series/, tools/ or build/lib – commit or discard them first' }
-  Log "preflight OK: node $(node -v), toolchain $ToolchainMode, installed VS $vs, $free GB free, root $Root$(if ($SubstLetter) { " (subst of $RealRoot)" })"
+  Log "preflight OK: node $(node -v), toolchain $ToolchainMode, installed VS $vs, $free GB free, root $Root"
 }
 
 function Step-Tools {
@@ -233,18 +259,9 @@ function Write-GnArgs {
 
 function Step-Init {
   New-Item -ItemType Directory -Force -Path $GclientRoot, $env:GIT_CACHE_PATH | Out-Null
-  $cfg = "$BT\configs\evm.erfana-release.json"
-  $c = if (Test-Path $cfg) { Get-Content $cfg -Raw | ConvertFrom-Json } else { $null }
-  if ($c -and $c.PSObject.Properties['root'] -and $c.root -and $c.root.TrimEnd('\') -ne $GclientRoot.TrimEnd('\')) {
-    # Same checkout seen through another path (e.g. a new -SubstDrive): change only the root, keep the rest of the config.
-    $bak = "$cfg.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-    Copy-Item $cfg $bak
-    $old = $c.root
-    $c.root = $GclientRoot
-    [IO.File]::WriteAllText($cfg, ($c | ConvertTo-Json -Depth 10))
-    Log "build-tools config root: $old -> $GclientRoot (backup $bak); e init not re-run"
-    if (-not (E 'init' @('use', 'erfana-release'))) { Die 'e use erfana-release' }
-  } elseif (-not (E 'init' @('init', 'erfana-release', "--root=$GclientRoot", '-i', 'release', '-o', $OutName, '--remote-build', 'none', '--use-https', '--force'))) { Die 'e init' }
+  if (-not (Update-EvmRoot)) {
+    if (-not (E 'init' @('init', 'erfana-release', "--root=$GclientRoot", '-i', 'release', '-o', $OutName, '--remote-build', 'none', '--use-https', '--force'))) { Die 'e init' }
+  }
   Write-GnArgs
 }
 
@@ -327,7 +344,7 @@ function Step-Package {
     chromium_version = $chromium; series_repo_commit = (& git -C $Repo rev-parse HEAD); build_tools_commit = $BuildToolsCommit
     platform = "$Plat-$Arch"; gn_args = (Get-Content "$BT\configs\evm.erfana-release.json" -Raw | ConvertFrom-Json).gen.args
     toolchain = (Toolchain-Info)
-    build_root = $RealRoot; subst_drive = $(if ($SubstLetter) { "${SubstLetter}:" } else { $null })
+    build_root = $Root
     built_at = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
   }
   [IO.File]::WriteAllText("$st\BUILD-INFO-$Plat-$Arch.json", ($info | ConvertTo-Json -Depth 5))
@@ -425,10 +442,16 @@ function Write-Report {
   Set-Content "$LogDir\REPORT-draft.md" $r
 }
 
-Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root$(if ($SubstLetter) { " (subst of $RealRoot)" }) logs=$LogDir toolchain=$ToolchainMode"
+Log "erfana-electron build: $Plat-$Arch ref=$Ref rev=$Rev root=$Root logs=$LogDir toolchain=$ToolchainMode"
 # Every step, including --From/--Only runs that skip preflight, uses the build-only git config.
 if (-not (Test-Path -PathType Leaf $BuildGitConfig)) { Write-BuildGitConfig }
 $env:GIT_CONFIG_GLOBAL = $BuildGitConfig
+# A run that skips preflight still checks the root and picks up a moved build.
+$firstStep = if ($Only) { $Only } elseif ($From) { $From } else { 'preflight' }
+if ($firstStep -ne 'preflight') {
+  Assert-RootPath
+  if ($Steps.IndexOf($firstStep) -gt $Steps.IndexOf('init')) { Update-EvmRoot | Out-Null }
+}
 $started = $false
 foreach ($s in $Steps) {
   if ($Only) { if ($s -ne $Only) { continue } }
